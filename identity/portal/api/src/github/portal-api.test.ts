@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  AllAppsDriftResponseSchema,
+  AppDriftReportSchema,
+  AppsStatusResponseSchema,
   AUTHORIZED_BOT_LOGINS,
   AUTHORIZED_BOT_USER_IDS,
   GITHUB_APP_TIERS,
@@ -11,6 +14,11 @@ import {
 import type { PortalEnv, PrGateParams } from '../types';
 import { handleAppsStatus } from './apps-status';
 import { handleGitHubManifestCallback } from './callback';
+import {
+  computeAppDriftDiffs,
+  handleAdminAppDrift,
+  handleAdminDrift,
+} from './drift';
 import { handleGitHubManifestProvision } from './provision';
 import {
   evaluateBotFileConfinement,
@@ -357,5 +365,287 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
       assert.equal(events.includes('installation'), false);
       assert.equal(events.includes('installation_repositories'), false);
     }
+  });
+});
+
+function toBase64Url(input: Uint8Array | string): string {
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function createTestAccessJwtAndJwks(aud: string, kid = 'test-kid-1') {
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: 'RSASSA-PKCS1-v1_5',
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: 'SHA-256',
+    },
+    true,
+    ['sign', 'verify']
+  );
+  const publicJwk = (await crypto.subtle.exportKey('jwk', keyPair.publicKey)) as Record<string, unknown>;
+  const now = Math.floor(Date.now() / 1000);
+  const header = toBase64Url(JSON.stringify({ alg: 'RS256', kid, typ: 'JWT' }));
+  const payload = toBase64Url(
+    JSON.stringify({
+      aud: [aud],
+      email: 'maintainer@tupynambalucas.dev',
+      iat: now - 30,
+      nbf: now - 30,
+      exp: now + 300,
+    })
+  );
+  const signingInput = `${header}.${payload}`;
+  const sig = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    keyPair.privateKey,
+    new TextEncoder().encode(signingInput)
+  );
+  return {
+    jwt: `${signingInput}.${toBase64Url(new Uint8Array(sig))}`,
+    jwks: { keys: [{ ...publicJwk, kid, alg: 'RS256' }] },
+  };
+}
+
+describe('Immutable App-ID Drift Detection & Zero Trust Admin Endpoints', () => {
+  it('computes exact diffs for name, description, homepage_url, webhook_url, permissions, and events', () => {
+    const guardianManifest = GITHUB_MANIFESTS_BY_SLUG['org-guardian']!;
+    const syncedDiffs = computeAppDriftDiffs(
+      guardianManifest,
+      {
+        id: 5959745,
+        slug: 'tupynambalucas-org-guardian',
+        name: String(guardianManifest.name),
+        description: String(guardianManifest.description),
+        external_url: String(guardianManifest.url),
+        permissions: guardianManifest.default_permissions as Record<string, string>,
+        events: guardianManifest.default_events as string[],
+      },
+      { url: 'https://apps.tupynambalucas.dev/webhooks/github' },
+      { includePrivateFields: true }
+    );
+    assert.equal(syncedDiffs.length, 0);
+
+    const driftedDiffs = computeAppDriftDiffs(
+      guardianManifest,
+      {
+        id: 5959745,
+        slug: 'tupynambalucas-dev-pr-guardian',
+        name: 'tupynambalucas-dev-pr-guardian',
+        description: 'Legacy description',
+        external_url: 'https://apps.tupynambalucas.dev',
+        permissions: { checks: 'read', contents: 'read' },
+        events: ['pull_request'],
+      },
+      { url: 'https://legacy.example.com/hook' },
+      { includePrivateFields: true }
+    );
+    const fields = new Set(driftedDiffs.map((d) => d.field));
+    assert.equal(driftedDiffs.length, 6);
+    assert.ok(fields.has('name'));
+    assert.ok(fields.has('description'));
+    assert.ok(fields.has('homepage_url'));
+    assert.ok(fields.has('webhook_url'));
+    assert.ok(fields.has('permissions'));
+    assert.ok(fields.has('events'));
+  });
+
+  it('detects synced, drifted (by immutable App ID despite legacy slug), and unprovisioned states via Infisical + GET /app', async () => {
+    const guardianManifest = GITHUB_MANIFESTS_BY_SLUG['org-guardian']!;
+    const mockFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url.endsWith('/api/v1/auth/universal-auth/login')) {
+        return Response.json({ accessToken: 'ephemeral-infisical-token' });
+      }
+      if (url.includes('/api/v3/secrets/raw?')) {
+        const parsed = new URL(url);
+        const secretPath = parsed.searchParams.get('secretPath');
+        if (secretPath === '/protection') {
+          return Response.json({
+            secrets: [
+              { secretKey: 'GUARDIAN_APP_ID', secretValue: '5959745' },
+              { secretKey: 'GUARDIAN_APP_PRIVATE_KEY_BASE64', secretValue: 'fake-pem-b64' },
+            ],
+          });
+        }
+        if (secretPath === '/delivery') {
+          return Response.json({
+            secrets: [
+              { secretKey: 'AUTOMATION_APP_ID', secretValue: '5700001' },
+              { secretKey: 'AUTOMATION_APP_PRIVATE_KEY_BASE64', secretValue: 'fake-pem-b64' },
+            ],
+          });
+        }
+        return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+      }
+      if (url === 'https://api.github.com/app') {
+        const auth = new Headers(init?.headers).get('Authorization') || '';
+        if (auth === 'Bearer jwt-5959745') {
+          return Response.json({
+            id: 5959745,
+            slug: 'tupynambalucas-org-guardian',
+            name: String(guardianManifest.name),
+            description: String(guardianManifest.description),
+            external_url: String(guardianManifest.url),
+            html_url: 'https://github.com/apps/tupynambalucas-org-guardian',
+            permissions: guardianManifest.default_permissions,
+            events: guardianManifest.default_events,
+          });
+        }
+        if (auth === 'Bearer jwt-5700001') {
+          return Response.json({
+            id: 5700001,
+            slug: 'tupynambalucas-dev-ci',
+            name: 'tupynambalucas-dev-ci',
+            description: 'Old CI description',
+            external_url: 'https://apps.tupynambalucas.dev',
+            html_url: 'https://github.com/apps/tupynambalucas-dev-ci',
+            permissions: { contents: 'write' },
+            events: [],
+          });
+        }
+      }
+      if (url === 'https://api.github.com/app/hook/config') {
+        return Response.json({ url: 'https://apps.tupynambalucas.dev/webhooks/github' });
+      }
+      return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+    };
+
+    const env = createMockEnv({
+      INFISICAL_CLIENT_ID: 'test-org-operator-id',
+      INFISICAL_CLIENT_SECRET: 'test-org-operator-secret',
+      INFISICAL_PROJECT_ID: 'f61e132a-5c83-4ef1-92af-52c469acecf5',
+    });
+
+    const res = await handleAppsStatus(
+      new Request('https://apps.tupynambalucas.dev/api/apps/status'),
+      env,
+      {
+        fetcher: mockFetch,
+        jwtSigner: async (appId) => `jwt-${appId}`,
+      }
+    );
+    assert.equal(res.status, 200);
+    const parsed = AppsStatusResponseSchema.parse(await res.json());
+    const guardian = parsed.apps.find((a) => a.slug === 'org-guardian');
+    const automation = parsed.apps.find((a) => a.slug === 'org-automation');
+    const orgManager = parsed.apps.find((a) => a.slug === 'org-manager');
+
+    assert.equal(guardian?.state, 'synced');
+    assert.equal(guardian?.provisioned, true);
+    assert.equal(guardian?.driftCount, 0);
+    assert.equal(guardian?.appId, '5959745');
+
+    assert.equal(automation?.state, 'drifted');
+    assert.equal(automation?.provisioned, true);
+    assert.equal(automation?.appId, '5700001');
+    assert.equal(automation?.liveSlug, 'tupynambalucas-dev-ci');
+    assert.ok((automation?.driftCount || 0) > 0);
+
+    assert.equal(orgManager?.state, 'unprovisioned');
+    assert.equal(orgManager?.provisioned, false);
+    assert.equal(orgManager?.appId, null);
+  });
+
+  it('enforces fail-closed Cloudflare Access on /api/admin/drift and /api/admin/apps/:slug/drift', async () => {
+    const unconfiguredEnv = createMockEnv();
+    const blockedUnconfigured = await handleAdminDrift(
+      new Request('https://apps.tupynambalucas.dev/api/admin/drift'),
+      unconfiguredEnv
+    );
+    assert.equal(blockedUnconfigured.status, 403);
+
+    const aud = 'test-access-aud-drift';
+    const { jwt, jwks } = await createTestAccessJwtAndJwks(aud);
+    const accessEnv = createMockEnv({
+      CF_ACCESS_TEAM_DOMAIN: 'tupynambalucas.cloudflareaccess.com',
+      CF_ACCESS_AUD: aud,
+      INFISICAL_CLIENT_ID: 'test-org-operator-admin-id',
+      INFISICAL_CLIENT_SECRET: 'test-org-operator-secret',
+      INFISICAL_PROJECT_ID: 'f61e132a-5c83-4ef1-92af-52c469acecf5',
+    });
+
+    const missingHeader = await handleAdminAppDrift(
+      new Request('https://apps.tupynambalucas.dev/api/admin/apps/org-automation/drift'),
+      'org-automation',
+      accessEnv
+    );
+    assert.equal(missingHeader.status, 401);
+
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.endsWith('/cdn-cgi/access/certs')) {
+        return Response.json(jwks);
+      }
+      if (url.endsWith('/api/v1/auth/universal-auth/login')) {
+        return Response.json({ accessToken: 'ephemeral-token-2' });
+      }
+      if (url.includes('/api/v3/secrets/raw?')) {
+        const parsed = new URL(url);
+        if (parsed.searchParams.get('secretPath') === '/delivery') {
+          return Response.json({
+            secrets: [
+              { secretKey: 'AUTOMATION_APP_ID', secretValue: '5700001' },
+              { secretKey: 'AUTOMATION_APP_PRIVATE_KEY_BASE64', secretValue: 'fake-pem' },
+            ],
+          });
+        }
+        return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+      }
+      if (url === 'https://api.github.com/app') {
+        return Response.json({
+          id: 5700001,
+          slug: 'tupynambalucas-dev-ci',
+          name: 'tupynambalucas-dev-ci',
+          description: 'Old CI description',
+          external_url: 'https://apps.tupynambalucas.dev',
+          permissions: { contents: 'write' },
+          events: [],
+        });
+      }
+      return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+    };
+
+    const invalidToken = await handleAdminAppDrift(
+      new Request('https://apps.tupynambalucas.dev/api/admin/apps/org-automation/drift', {
+        headers: { 'Cf-Access-Jwt-Assertion': 'not.a.valid.jwt' },
+      }),
+      'org-automation',
+      accessEnv,
+      { fetcher: mockFetch }
+    );
+    assert.equal(invalidToken.status, 403);
+
+    const okSingle = await handleAdminAppDrift(
+      new Request('https://apps.tupynambalucas.dev/api/admin/apps/org-automation/drift', {
+        headers: { 'Cf-Access-Jwt-Assertion': jwt },
+      }),
+      'org-automation',
+      accessEnv,
+      { fetcher: mockFetch, jwtSigner: async () => 'signed-jwt' }
+    );
+    assert.equal(okSingle.status, 200);
+    const singleReport = AppDriftReportSchema.parse(await okSingle.json());
+    assert.equal(singleReport.slug, 'org-automation');
+    assert.equal(singleReport.state, 'drifted');
+    assert.equal(
+      singleReport.settingsUrl,
+      'https://github.com/organizations/tupynambalucas-dev/settings/apps/tupynambalucas-dev-ci'
+    );
+    assert.ok(singleReport.diffs.some((d) => d.field === 'name'));
+
+    const okAll = await handleAdminDrift(
+      new Request('https://apps.tupynambalucas.dev/api/admin/drift', {
+        headers: { 'Cf-Access-Jwt-Assertion': jwt },
+      }),
+      accessEnv,
+      { fetcher: mockFetch, jwtSigner: async () => 'signed-jwt' }
+    );
+    assert.equal(okAll.status, 200);
+    const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
+    assert.equal(allReport.apps.length, 4);
   });
 });

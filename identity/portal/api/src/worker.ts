@@ -1,6 +1,7 @@
 import { PORTAL_API_ROUTES } from '@tupynambalucas-dev/identity-portal-core';
 import { handleAppsStatus } from './github/apps-status';
 import { handleGitHubManifestCallback } from './github/callback';
+import { handleAdminAppDrift, handleAdminDrift } from './github/drift';
 import { handleGitHubManifestProvision } from './github/provision';
 import { handleGitHubWebhook } from './github/webhooks';
 import type { PortalEnv } from './types';
@@ -39,6 +40,24 @@ export default {
     if (url.pathname === PORTAL_API_ROUTES.appsStatus) {
       const res = await handleAppsStatus(request, env);
       return applySecurityHeaders(res);
+    }
+
+    if (url.pathname === PORTAL_API_ROUTES.adminDrift) {
+      const res = await handleAdminDrift(request, env);
+      return applySecurityHeaders(res);
+    }
+
+    if (
+      url.pathname.startsWith(PORTAL_API_ROUTES.adminAppDriftPrefix) &&
+      url.pathname.endsWith('/drift')
+    ) {
+      const slug = url.pathname
+        .slice(PORTAL_API_ROUTES.adminAppDriftPrefix.length, -'/drift'.length)
+        .trim();
+      if (slug.length > 0 && !slug.includes('/')) {
+        const res = await handleAdminAppDrift(request, slug, env);
+        return applySecurityHeaders(res);
+      }
     }
 
     if (url.pathname === PORTAL_API_ROUTES.githubWebhook) {

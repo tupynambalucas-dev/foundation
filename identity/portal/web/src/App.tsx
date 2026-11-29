@@ -4,6 +4,7 @@ import { Header } from './shared/ui/Header';
 import { Footer } from './shared/ui/Footer';
 import { AppCatalogView } from './features/app-catalog/AppCatalogView';
 import { AppDetailView } from './features/app-detail/AppDetailView';
+import { AppDriftView } from './features/app-drift/AppDriftView';
 import { PrivacyView } from './features/legal-portal/PrivacyView';
 import { TermsView } from './features/legal-portal/TermsView';
 import { NotFoundView } from './features/not-found/NotFoundView';
@@ -34,8 +35,19 @@ const RouteRenderer: React.FC = () => {
     return <AppDetailView slug="org-workspace" />;
   }
 
+  if (normalizedPath === '/admin/drift') {
+    return <AppDriftView />;
+  }
+
   if (normalizedPath.startsWith('/apps/')) {
-    const rawSlug = normalizedPath.slice('/apps/'.length).replace(/\.html$/, '');
+    const subPath = normalizedPath.slice('/apps/'.length);
+    if (subPath.endsWith('/drift')) {
+      const driftSlug = subPath.slice(0, -'/drift'.length);
+      if (driftSlug.length > 0 && !driftSlug.includes('/')) {
+        return <AppDriftView slug={driftSlug} />;
+      }
+    }
+    const rawSlug = subPath.replace(/\.html$/, '');
     if (rawSlug.length > 0 && !rawSlug.includes('/')) {
       return <AppDetailView slug={rawSlug} />;
     }

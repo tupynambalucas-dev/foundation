@@ -63,9 +63,14 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
       </div>
 
       <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        {app.appId === 'Pending Provisioning' ? (
+        {app.liveState === 'drifted' ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-400">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Drift Detectado ({app.driftCount ?? 0})
+          </span>
+        ) : app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning' ? (
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
             {app.status}
           </span>
         ) : (
@@ -76,15 +81,25 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
         )}
 
         <div className="flex items-center gap-3">
-          {app.provider === 'github' && app.appId === 'Pending Provisioning' && (
-            <a
-              href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}
+          {app.provider === 'github' && app.liveState === 'drifted' && (
+            <Link
+              to={`/apps/${app.slug}/drift`}
               className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"
             >
-              Provisionar
+              Ver Drift
               <ArrowRightIcon size={14} />
-            </a>
+            </Link>
           )}
+          {app.provider === 'github' &&
+            (app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning') && (
+              <a
+                href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"
+              >
+                Provisionar
+                <ArrowRightIcon size={14} />
+              </a>
+            )}
           <Link
             to={app.landingUrl}
             className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
