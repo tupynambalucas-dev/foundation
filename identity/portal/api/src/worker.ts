@@ -4,6 +4,7 @@ import { handleGitHubManifestCallback } from './github/callback';
 import { handleAdminAppDrift, handleAdminDrift } from './github/drift';
 import { handleGitHubManifestProvision } from './github/provision';
 import { handleGitHubWebhook } from './github/webhooks';
+import { handleTurnstileVerify } from './security/turnstile';
 import type { PortalEnv } from './types';
 
 export { PrGateEvaluatorWorkflow } from './workflows/pr-gate-evaluator';
@@ -72,6 +73,11 @@ export default {
 
     if (url.pathname === PORTAL_API_ROUTES.githubCallback) {
       const res = await handleGitHubManifestCallback(request, env);
+      return applySecurityHeaders(res);
+    }
+
+    if (url.pathname === PORTAL_API_ROUTES.turnstileVerify) {
+      const res = await handleTurnstileVerify(request, env);
       return applySecurityHeaders(res);
     }
 

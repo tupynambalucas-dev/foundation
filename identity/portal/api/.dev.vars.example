@@ -1,0 +1,66 @@
+# ============================================================================== #
+#          identity-portal-api - WRANGLER LOCAL SECRETS TEMPLATE (.dev.vars)     #
+# ============================================================================== #
+#                                                                                #
+#  Server-only secrets and runtime bindings for local Cloudflare Workers         #
+#  development via `wrangler dev` (identity/portal/api).                         #
+#                                                                                #
+#  INSTRUCTIONS:                                                                 #
+#  1. Copy this file to .dev.vars in identity/portal/api/ or inject via          #
+#     `infisical run --env=dev --path=/governance -- wrangler dev`.              #
+#  2. Never commit .dev.vars (.gitignore enforces the Zero-.env-Commit rule).    #
+#  3. Populate placeholders (<YOUR_*>) with local dev credentials only.          #
+#                                                                                #
+# ============================================================================== #
+
+
+# ------------------------------------------------------------------------------ #
+# 1. CLOUDFLARE TURNSTILE (SERVER-SIDE SITEVERIFY)
+# ------------------------------------------------------------------------------ #
+
+# -- Cloudflare Turnstile Secret Key (Server-Only)
+# Production: stored in Infisical (tupynambalucas-org) and `wrangler secret put TURNSTILE_SECRET`.
+# Local Development (Official Cloudflare Always-Pass Test Secret): 1x0000000000000000000000000000000AA
+TURNSTILE_SECRET=<YOUR_TURNSTILE_SECRET>
+
+# -- Allowed Turnstile Hostnames (Comma-Separated)
+# Local Development: localhost,127.0.0.1
+# Production (wrangler.jsonc vars): apps.tupynambalucas.dev
+TURNSTILE_HOSTNAMES=<YOUR_TURNSTILE_HOSTNAMES>
+
+
+# ------------------------------------------------------------------------------ #
+# 2. CLOUDFLARE ACCESS ZERO TRUST
+# ------------------------------------------------------------------------------ #
+
+# -- Cloudflare Access Team Domain
+# Example: tupynambalucasdev.cloudflareaccess.com
+CF_ACCESS_TEAM_DOMAIN=<YOUR_CF_ACCESS_TEAM_DOMAIN>
+
+# -- Cloudflare Access Application Audience (AUD) Tag
+CF_ACCESS_AUD=<YOUR_CF_ACCESS_AUD>
+
+
+# ------------------------------------------------------------------------------ #
+# 3. INFISICAL CLOUD VAULT (tupynambalucas-org)
+# ------------------------------------------------------------------------------ #
+
+# -- Infisical Universal Auth Credentials (tupynambalucas-org-operator)
+INFISICAL_CLIENT_ID=<YOUR_INFISICAL_CLIENT_ID>
+INFISICAL_CLIENT_SECRET=<YOUR_INFISICAL_CLIENT_SECRET>
+INFISICAL_PROJECT_ID=<YOUR_INFISICAL_PROJECT_ID>
+INFISICAL_API_URL=<YOUR_INFISICAL_API_URL>
+
+
+# ------------------------------------------------------------------------------ #
+# 4. GITHUB WEBHOOKS, GUARDIAN APP & MANIFEST FLOW
+# ------------------------------------------------------------------------------ #
+
+# -- GitHub Webhook HMAC-SHA256 Secret & Manifest Flow State Signing Secret
+GITHUB_WEBHOOK_SECRET=<YOUR_GITHUB_WEBHOOK_SECRET>
+PORTAL_STATE_SECRET=<YOUR_PORTAL_STATE_SECRET>
+
+# -- Tier-2B Guardian App Credentials (PR 7-Gate Evaluation)
+GUARDIAN_APP_ID=<YOUR_GUARDIAN_APP_ID>
+GUARDIAN_APP_INSTALLATION_ID=<YOUR_GUARDIAN_APP_INSTALLATION_ID>
+GUARDIAN_APP_PRIVATE_KEY_BASE64=<YOUR_GUARDIAN_APP_PRIVATE_KEY_BASE64>

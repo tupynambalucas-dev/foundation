@@ -2,6 +2,7 @@ import React from 'react';
 import { RouterProvider, useRouter } from './shared/router/useRouter';
 import { Header } from './shared/ui/Header';
 import { Footer } from './shared/ui/Footer';
+import { TurnstileWidget } from './shared/security/TurnstileWidget';
 import { AppCatalogView } from './features/app-catalog/AppCatalogView';
 import { AppDetailView } from './features/app-detail/AppDetailView';
 import { AppDriftView } from './features/app-drift/AppDriftView';
@@ -65,6 +66,11 @@ export const App: React.FC<{ initialPath?: string }> = ({ initialPath }) => {
           <RouteRenderer />
         </main>
         <Footer />
+        <TurnstileWidget
+          action="portal-preclearance"
+          appearance="interaction-only"
+          className="fixed bottom-4 right-4 z-40"
+        />
       </div>
     </RouterProvider>
   );

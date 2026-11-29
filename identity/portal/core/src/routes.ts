@@ -10,4 +10,5 @@ export const PORTAL_API_ROUTES = {
   githubProvision: '/api/github/provision',
   githubCallback: '/api/github/callback',
   githubWebhook: '/webhooks/github',
+  turnstileVerify: '/api/turnstile/verify',
 } as const;
