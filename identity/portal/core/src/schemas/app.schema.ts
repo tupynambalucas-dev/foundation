@@ -12,8 +12,12 @@ export const AppTierSchema = z.enum([
 ]);
 export type AppTier = z.infer<typeof AppTierSchema>;
 
+export const AppLiveStateSchema = z.enum(['synced', 'drifted', 'unprovisioned']);
+export type AppLiveState = z.infer<typeof AppLiveStateSchema>;
+
 export const AppStatusSchema = z.enum([
   'Ativo em Produção',
+  'Drift Detectado',
   'Homologado',
   'Em Avaliação',
   'Pendente de Provisionamento',
@@ -51,6 +55,10 @@ export const AppRecordSchema = z.object({
   landingUrl: z.string().min(1),
   docsPath: z.string().min(1),
   infisicalPath: z.string().min(1).optional(),
+  liveState: AppLiveStateSchema.optional(),
+  driftCount: z.number().int().nonnegative().optional(),
+  liveName: z.string().nullable().optional(),
+  liveSlug: z.string().nullable().optional(),
   page: AppPageSpecSchema.optional(),
 });
 export type IAppRecord = z.infer<typeof AppRecordSchema>;
@@ -58,7 +66,11 @@ export type IAppRecord = z.infer<typeof AppRecordSchema>;
 export const AppLiveStatusSchema = z.object({
   slug: z.string().min(1),
   name: z.string().min(1),
+  liveName: z.string().nullable(),
+  liveSlug: z.string().nullable(),
+  state: AppLiveStateSchema,
   provisioned: z.boolean(),
+  driftCount: z.number().int().nonnegative(),
   appId: z.string().nullable(),
   htmlUrl: z.string().nullable(),
   checkedAt: z.string().min(1),

@@ -6,8 +6,8 @@ import {
 } from '@tupynambalucas-dev/identity-portal-core';
 
 /**
- * Hydrates static catalog records with live GitHub App provisioning state from GET /api/apps/status.
- * Falls back gracefully to the initial catalog if the edge status endpoint is unreachable.
+ * Hydrates static catalog records with live GitHub App state (synced | drifted | unprovisioned)
+ * from GET /api/apps/status. Falls back gracefully to the static SSOT catalog on network failure.
  */
 export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
   const [apps, setApps] = useState<IAppRecord[]>(initialApps);
@@ -33,11 +33,27 @@ export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
             const live = bySlug.get(app.slug);
             if (!live) return app;
 
-            if (live.provisioned && live.appId) {
+            if (live.state === 'synced' && live.appId) {
               return {
                 ...app,
                 appId: live.appId,
                 status: 'Ativo em Produção',
+                liveState: 'synced',
+                driftCount: 0,
+                liveName: live.liveName,
+                liveSlug: live.liveSlug,
+              };
+            }
+
+            if (live.state === 'drifted' && live.appId) {
+              return {
+                ...app,
+                appId: live.appId,
+                status: 'Drift Detectado',
+                liveState: 'drifted',
+                driftCount: live.driftCount,
+                liveName: live.liveName,
+                liveSlug: live.liveSlug,
               };
             }
 
@@ -45,6 +61,10 @@ export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
               ...app,
               appId: 'Pending Provisioning',
               status: 'Pendente de Provisionamento',
+              liveState: 'unprovisioned',
+              driftCount: 0,
+              liveName: null,
+              liveSlug: null,
             };
           })
         );

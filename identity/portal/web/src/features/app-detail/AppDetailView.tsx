@@ -84,12 +84,16 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               <span className="text-slate-500 block">Status Operacional:</span>
               <span
                 className={
-                  app.appId === 'Pending Provisioning'
+                  app.liveState === 'drifted'
                     ? 'text-amber-400 font-semibold'
-                    : 'text-emerald-400 font-semibold'
+                    : app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning'
+                      ? 'text-blue-400 font-semibold'
+                      : 'text-emerald-400 font-semibold'
                 }
               >
-                {app.status}
+                {app.liveState === 'drifted'
+                  ? `Drift Detectado (${app.driftCount ?? 0})`
+                  : app.status}
               </span>
             </div>
             {app.appId && (
@@ -163,20 +167,37 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           </div>
         )}
 
-        {app.provider === 'github' && app.appId === 'Pending Provisioning' && (
+        {app.provider === 'github' && app.liveState === 'drifted' && (
           <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
             <div className="text-xs text-amber-200">
-              Este GitHub App está declarado em SSOT e pronto para provisionamento Zero Trust via Manifest Flow.
+              Este GitHub App está provisionado (App ID <code className="font-mono">{app.appId}</code>), porém apresenta{' '}
+              <strong>{app.driftCount ?? 0}</strong> divergência(s) entre o GitHub ao vivo e o manifesto SSOT no Git.
             </div>
-            <a
-              href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}
+            <Link
+              to={`/apps/${app.slug}/drift`}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
             >
-              Provisionar (Zero Trust)
+              Ver Drift (Zero Trust)
               <ArrowRightIcon size={14} />
-            </a>
+            </Link>
           </div>
         )}
+
+        {app.provider === 'github' &&
+          (app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning') && (
+            <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs text-amber-200">
+                Este GitHub App está declarado em SSOT e pronto para provisionamento Zero Trust via Manifest Flow.
+              </div>
+              <a
+                href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
+              >
+                Provisionar (Zero Trust)
+                <ArrowRightIcon size={14} />
+              </a>
+            </div>
+          )}
 
         <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-4">

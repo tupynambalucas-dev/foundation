@@ -1,3 +1,5 @@
+import type { PortalEnv } from '../types';
+
 interface JwkKey {
   kid?: string;
   kty: string;
@@ -32,7 +34,8 @@ export async function verifyCloudflareAccessJwt(
   jwtHeader: string | null,
   teamDomain: string,
   expectedAud: string,
-  nowSeconds = Math.floor(Date.now() / 1000)
+  nowSeconds = Math.floor(Date.now() / 1000),
+  fetcher: typeof fetch = fetch
 ): Promise<{ valid: boolean; email?: string; reason?: string }> {
   if (!jwtHeader) {
     return { valid: false, reason: 'Missing Cf-Access-Jwt-Assertion header.' };
@@ -69,7 +72,7 @@ export async function verifyCloudflareAccessJwt(
   }
 
   const certsUrl = `https://${teamDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/cdn-cgi/access/certs`;
-  const certsRes = await fetch(certsUrl);
+  const certsRes = await fetcher(certsUrl);
   if (!certsRes.ok) {
     return { valid: false, reason: `Failed to fetch Access JWKS (HTTP ${certsRes.status}).` };
   }
@@ -100,4 +103,45 @@ export async function verifyCloudflareAccessJwt(
   }
 
   return { valid: true, email: payload.email };
+}
+
+/**
+ * Fail-closed Cloudflare Access Zero Trust guard for /api/admin/* endpoints.
+ * Returns null when authorized, or an HTTP 401/403 JSON Response when blocked.
+ */
+export async function requireCloudflareAccess(
+  request: Request,
+  env: PortalEnv,
+  fetcher: typeof fetch = fetch
+): Promise<Response | null> {
+  if (!env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD) {
+    return Response.json(
+      { error: 'Cloudflare Access Zero Trust is not configured for admin routes.' },
+      { status: 403 }
+    );
+  }
+
+  const jwtHeader = request.headers.get('Cf-Access-Jwt-Assertion');
+  if (!jwtHeader) {
+    return Response.json(
+      { error: 'Missing Cf-Access-Jwt-Assertion header.' },
+      { status: 401 }
+    );
+  }
+
+  const check = await verifyCloudflareAccessJwt(
+    jwtHeader,
+    env.CF_ACCESS_TEAM_DOMAIN,
+    env.CF_ACCESS_AUD,
+    Math.floor(Date.now() / 1000),
+    fetcher
+  );
+  if (!check.valid) {
+    return Response.json(
+      { error: check.reason || 'Cloudflare Access verification failed.' },
+      { status: 403 }
+    );
+  }
+
+  return null;
 }

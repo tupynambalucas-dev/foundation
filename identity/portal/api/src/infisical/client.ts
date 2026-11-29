@@ -8,15 +8,40 @@ export interface InfisicalUpsertParams {
   secrets: Record<string, string>;
 }
 
+export interface InfisicalListParams {
+  apiUrl?: string;
+  clientId: string;
+  clientSecret: string;
+  projectId: string;
+  environment: string;
+  secretPath: string;
+}
+
+interface CachedToken {
+  accessToken: string;
+  expiresAtMs: number;
+}
+
+const TOKEN_CACHE_TTL_MS = 60_000;
+const tokenCache = new Map<string, CachedToken>();
+
 /**
  * Exchanges Infisical Universal Auth credentials for an ephemeral machine access token.
+ * Caches tokens in memory for 60 seconds per (apiUrl, clientId) pair.
  */
 async function loginUniversalAuth(
   apiUrl: string,
   clientId: string,
-  clientSecret: string
+  clientSecret: string,
+  fetcher: typeof fetch = fetch
 ): Promise<string> {
-  const response = await fetch(`${apiUrl}/api/v1/auth/universal-auth/login`, {
+  const cacheKey = `${apiUrl}|${clientId}`;
+  const cached = tokenCache.get(cacheKey);
+  if (cached && cached.expiresAtMs > Date.now()) {
+    return cached.accessToken;
+  }
+
+  const response = await fetcher(`${apiUrl}/api/v1/auth/universal-auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ clientId, clientSecret }),
@@ -30,7 +55,59 @@ async function loginUniversalAuth(
   if (!data.accessToken) {
     throw new Error('Infisical Universal Auth response missing accessToken.');
   }
+
+  tokenCache.set(cacheKey, {
+    accessToken: data.accessToken,
+    expiresAtMs: Date.now() + TOKEN_CACHE_TTL_MS,
+  });
   return data.accessToken;
+}
+
+/**
+ * Lists secrets at a given Infisical folder path and returns a key-value map.
+ * Returns an empty object when the folder does not exist (HTTP 404).
+ */
+export async function listInfisicalSecrets(
+  params: InfisicalListParams,
+  fetcher: typeof fetch = fetch
+): Promise<Record<string, string>> {
+  const apiUrl = (params.apiUrl || 'https://app.infisical.com').replace(/\/+$/, '');
+  const accessToken = await loginUniversalAuth(apiUrl, params.clientId, params.clientSecret, fetcher);
+
+  const query = new URLSearchParams({
+    workspaceId: params.projectId,
+    environment: params.environment,
+    secretPath: params.secretPath,
+    expandSecretReferences: 'true',
+  });
+
+  const response = await fetcher(`${apiUrl}/api/v3/secrets/raw?${query.toString()}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: 'application/json',
+    },
+  });
+
+  if (response.status === 404) {
+    return {};
+  }
+
+  if (!response.ok) {
+    throw new Error(`Infisical list secrets failed for '${params.secretPath}' (HTTP ${response.status}).`);
+  }
+
+  const data = (await response.json()) as {
+    secrets?: Array<{ secretKey?: string; secretValue?: string }>;
+  };
+
+  const result: Record<string, string> = {};
+  for (const item of data.secrets || []) {
+    if (item.secretKey && typeof item.secretValue === 'string') {
+      result[item.secretKey] = item.secretValue;
+    }
+  }
+  return result;
 }
 
 /**

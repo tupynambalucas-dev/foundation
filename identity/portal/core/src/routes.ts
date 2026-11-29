@@ -5,6 +5,8 @@ export const GITHUB_ORG_SLUG = 'tupynambalucas-dev';
 export const PORTAL_API_ROUTES = {
   health: '/api/health',
   appsStatus: '/api/apps/status',
+  adminDrift: '/api/admin/drift',
+  adminAppDriftPrefix: '/api/admin/apps/',
   githubProvision: '/api/github/provision',
   githubCallback: '/api/github/callback',
   githubWebhook: '/webhooks/github',
