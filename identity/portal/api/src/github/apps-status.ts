@@ -44,7 +44,7 @@ export async function handleAppsStatus(
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}, s-maxage=${CACHE_TTL_SECONDS}`,
+      'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}, s-maxage=${CACHE_TTL_SECONDS * 2}, stale-while-revalidate=${CACHE_TTL_SECONDS}`,
     },
   });
 

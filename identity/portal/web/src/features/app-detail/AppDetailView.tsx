@@ -173,13 +173,13 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               Este GitHub App está provisionado (App ID <code className="font-mono">{app.appId}</code>), porém apresenta{' '}
               <strong>{app.driftCount ?? 0}</strong> divergência(s) entre o GitHub ao vivo e o manifesto SSOT no Git.
             </div>
-            <Link
-              to={`/apps/${app.slug}/drift`}
+            <a
+              href={`/apps/${encodeURIComponent(app.slug)}/drift`}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
             >
               Ver Drift (Zero Trust)
               <ArrowRightIcon size={14} />
-            </Link>
+            </a>
           </div>
         )}
 

@@ -12,6 +12,8 @@ export interface PortalEnv {
   INFISICAL_API_URL?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
+  TURNSTILE_SECRET?: string;
+  TURNSTILE_HOSTNAMES?: string;
   ALERT_WEBHOOK_URL?: string;
 }
 

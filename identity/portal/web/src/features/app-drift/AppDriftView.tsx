@@ -177,15 +177,22 @@ export const AppDriftView: React.FC<{ slug?: string }> = ({ slug }) => {
         const res = await fetch(endpoint, {
           headers: { Accept: 'application/json' },
           credentials: 'same-origin',
+          redirect: 'manual',
         });
 
         if (!active) return;
 
-        if (res.status === 401 || res.status === 403) {
+        if (
+          res.type === 'opaqueredirect' ||
+          res.status === 0 ||
+          (res.status >= 300 && res.status < 400) ||
+          res.status === 401 ||
+          res.status === 403
+        ) {
           setState({
             loading: false,
             error:
-              'Acesso protegido por Cloudflare Access Zero Trust. Autentique-se com sua identidade de mantenedor para inspecionar divergências privadas.',
+              'Sessão Cloudflare Access ausente ou expirada. Autentique-se com sua identidade de mantenedor para inspecionar divergências privadas.',
             authBlocked: true,
             reports: [],
             checkedAt: null,
@@ -263,9 +270,9 @@ export const AppDriftView: React.FC<{ slug?: string }> = ({ slug }) => {
                 Detalhes ({slug})
               </Link>
               <span className="text-slate-600">/</span>
-              <Link to="/admin/drift" className="text-slate-400 hover:text-slate-200">
+              <a href="/admin/drift" className="text-slate-400 hover:text-slate-200">
                 Visão Geral de Drift
-              </Link>
+              </a>
             </>
           )}
         </div>
@@ -298,13 +305,21 @@ export const AppDriftView: React.FC<{ slug?: string }> = ({ slug }) => {
 
       {!state.loading && state.error && (
         <div
-          className={`rounded-2xl p-6 border text-sm ${
+          className={`rounded-2xl p-6 border text-sm flex flex-wrap items-center justify-between gap-4 ${
             state.authBlocked
               ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
               : 'bg-red-500/10 border-red-500/30 text-red-200'
           }`}
         >
-          {state.error}
+          <span>{state.error}</span>
+          {state.authBlocked && (
+            <a
+              href={slug ? `/apps/${encodeURIComponent(slug)}/drift` : '/admin/drift'}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
+            >
+              Autenticar via Cloudflare Access
+            </a>
+          )}
         </div>
       )}
 

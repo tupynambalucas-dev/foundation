@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": ["VITE_TURNSTILE_SITE_KEY"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.production",
+        ".env.local",
+        ".env.production.local"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "VITE_TURNSTILE_SITE_KEY",
+        "VITE_API_PROXY_TARGET"
+      ]
+    },
+    "preview": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["build"],
+      "passThroughEnv": [
+        "VITE_TURNSTILE_SITE_KEY",
+        "VITE_API_PROXY_TARGET"
+      ]
+    }
+  }
+}

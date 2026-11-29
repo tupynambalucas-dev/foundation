@@ -12,6 +12,7 @@ import {
   PORTAL_APPS_CATALOG,
 } from '@tupynambalucas-dev/identity-portal-core';
 import type { PortalEnv, PrGateParams } from '../types';
+import { handleTurnstileVerify } from '../security/turnstile';
 import { handleAppsStatus } from './apps-status';
 import { handleGitHubManifestCallback } from './callback';
 import {
@@ -647,5 +648,98 @@ describe('Immutable App-ID Drift Detection & Zero Trust Admin Endpoints', () => 
     assert.equal(okAll.status, 200);
     const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
     assert.equal(allReport.apps.length, 4);
+  });
+});
+
+describe('Cloudflare Turnstile Server-Side Siteverify', () => {
+  const turnstileEnv = {
+    TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+    TURNSTILE_HOSTNAMES: 'apps.tupynambalucas.dev',
+  } as unknown as PortalEnv;
+
+  it('rejects missing secret/config, invalid tokens, wrong hostname, or mismatched action with HTTP 403', async () => {
+    const noConfig = await handleTurnstileVerify(
+      new Request('https://apps.tupynambalucas.dev/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: 'tok-123' }),
+      }),
+      {} as PortalEnv
+    );
+    assert.equal(noConfig.status, 403);
+
+    const missingToken = await handleTurnstileVerify(
+      new Request('https://apps.tupynambalucas.dev/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: '' }),
+      }),
+      turnstileEnv
+    );
+    assert.equal(missingToken.status, 403);
+
+    const wrongHost = await handleTurnstileVerify(
+      new Request('https://apps.tupynambalucas.dev/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: 'tok-123', action: 'portal-preclearance' }),
+      }),
+      turnstileEnv,
+      async () =>
+        Response.json({
+          success: true,
+          hostname: 'evil.example.com',
+          action: 'portal-preclearance',
+        })
+    );
+    assert.equal(wrongHost.status, 403);
+
+    const wrongAction = await handleTurnstileVerify(
+      new Request('https://apps.tupynambalucas.dev/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: 'tok-123', action: 'portal-preclearance' }),
+      }),
+      turnstileEnv,
+      async () =>
+        Response.json({
+          success: true,
+          hostname: 'apps.tupynambalucas.dev',
+          action: 'other-action',
+        })
+    );
+    assert.equal(wrongAction.status, 403);
+  });
+
+  it('approves valid Turnstile token matching allowed hostname and action with HTTP 200', async () => {
+    let capturedRemoteIp = '';
+    const okRes = await handleTurnstileVerify(
+      new Request('https://apps.tupynambalucas.dev/api/turnstile/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '203.0.113.42',
+        },
+        body: JSON.stringify({ token: 'valid-turnstile-token', action: 'portal-preclearance' }),
+      }),
+      turnstileEnv,
+      async (_input, init) => {
+        const params = new URLSearchParams(String(init?.body ?? ''));
+        capturedRemoteIp = params.get('remoteip') ?? '';
+        assert.equal(params.get('response'), 'valid-turnstile-token');
+        return Response.json({
+          success: true,
+          hostname: 'apps.tupynambalucas.dev',
+          action: 'portal-preclearance',
+        });
+      }
+    );
+
+    assert.equal(okRes.status, 200);
+    assert.equal(capturedRemoteIp, '203.0.113.42');
+    const body = (await okRes.json()) as { verified: boolean; hostname: string; action: string };
+    assert.equal(body.verified, true);
+    assert.equal(body.hostname, 'apps.tupynambalucas.dev');
+    assert.equal(body.action, 'portal-preclearance');
   });
 });

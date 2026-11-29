@@ -26,6 +26,9 @@
       "class_name": "PrGateEvaluatorWorkflow"
     }
   ],
+  "vars": {
+    "TURNSTILE_HOSTNAMES": "apps.tupynambalucas.dev"
+  },
   "observability": {
     "enabled": true,
     "traces": {
