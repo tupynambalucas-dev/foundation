@@ -3,6 +3,7 @@ import { handleAppsStatus } from './github/apps-status';
 import { handleGitHubManifestCallback } from './github/callback';
 import { handleAdminAppDrift, handleAdminDrift } from './github/drift';
 import { handleGitHubManifestProvision } from './github/provision';
+import { runScheduledDriftAudit } from './github/scheduled-drift';
 import { handleGitHubWebhook } from './github/webhooks';
 import { handleTurnstileVerify } from './security/turnstile';
 import type { PortalEnv } from './types';
@@ -84,5 +85,13 @@ export default {
     // Fallback to static SPA assets built by identity/portal/web (../web/dist)
     const assetResponse = await env.ASSETS.fetch(request);
     return applySecurityHeaders(assetResponse);
+  },
+
+  async scheduled(
+    _controller: ScheduledController,
+    env: PortalEnv,
+    ctx: ExecutionContext
+  ): Promise<void> {
+    ctx.waitUntil(runScheduledDriftAudit(env));
   },
 };
