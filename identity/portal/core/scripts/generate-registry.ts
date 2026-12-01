@@ -94,7 +94,7 @@ function discoverApps(): DiscoveredEntry[] {
   const entries: DiscoveredEntry[] = [];
   const seenSlugs = new Set<string>();
 
-  for (const providerDir of ['github', 'gcloud'] as const) {
+  for (const providerDir of ['github', 'gcloud', 'discord'] as const) {
     const groupRoot = path.join(APPS_ROOT, providerDir);
     for (const slug of listSubdirectories(groupRoot)) {
       const appDir = path.join(groupRoot, slug);
@@ -170,7 +170,7 @@ function discoverApps(): DiscoveredEntry[] {
           },
           githubManifest: pureGitHubManifest,
         });
-      } else {
+      } else if (parsed.provider === 'gcloud') {
         const gc = parsed.gcloud;
         const provider: ProviderType =
           portal.displayProvider || (gc.client_type === 'service-account' ? 'workspace' : 'gcloud');
@@ -198,6 +198,35 @@ function discoverApps(): DiscoveredEntry[] {
 
         entries.push({
           order: portal.order ?? 200,
+          slug,
+          record,
+        });
+      } else {
+        const dc = parsed.discord;
+        const provider: ProviderType = portal.displayProvider || 'discord';
+        const tier: AppTier = portal.tier || 'Bot Application';
+        const description = portal.summary || extractedSummary || inferSummaryFromMarkdown(cleanDescription);
+        const appId = portal.fallbackAppId || dc.application_id || 'Pending Provisioning';
+
+        const record: IAppRecord = {
+          id: `discord-${slug}`,
+          slug,
+          name: portal.displayName || dc.app_name,
+          provider,
+          tier,
+          description,
+          appId,
+          status: dc.application_id || portal.fallbackAppId ? 'Ativo em Produção' : 'Pendente de Provisionamento',
+          scopes: dc.permissions,
+          homepageUrl: dc.branding.homepage_url,
+          landingUrl,
+          docsPath: `foundation/identity/apps/discord/${slug}`,
+          ...(portal.infisicalPath ? { infisicalPath: portal.infisicalPath } : {}),
+          ...(portal.page ? { page: portal.page } : {}),
+        };
+
+        entries.push({
+          order: portal.order ?? 300,
           slug,
           record,
         });
@@ -280,10 +309,11 @@ function main(): void {
     fs.writeFileSync(OUTPUT_FILE, nextContent, 'utf8');
   }
 
-  const githubCount = entries.filter((e) => Boolean(e.githubTier)).length;
-  const gcloudCount = entries.length - githubCount;
+  const githubCount = entries.filter((e) => e.record.provider === 'github').length;
+  const discordCount = entries.filter((e) => e.record.provider === 'discord').length;
+  const gcloudCount = entries.length - githubCount - discordCount;
   console.log(
-    `[registry-codegen] Synchronized ${entries.length} apps (${githubCount} github, ${gcloudCount} gcloud) -> ${path.relative(process.cwd(), OUTPUT_FILE)}`
+    `[registry-codegen] Synchronized ${entries.length} apps (${githubCount} github, ${gcloudCount} gcloud, ${discordCount} discord) -> ${path.relative(process.cwd(), OUTPUT_FILE)}`
   );
 }
 

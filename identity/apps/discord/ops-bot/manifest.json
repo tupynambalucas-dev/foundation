@@ -1,0 +1,52 @@
+{
+  "provider": "discord",
+  "scope": "org",
+  "discord": {
+    "app_name": "tupynambalucas-ops-bot",
+    "permissions_bitfield": "536890384",
+    "permissions": [
+      "MANAGE_CHANNELS",
+      "VIEW_CHANNEL",
+      "SEND_MESSAGES",
+      "EMBED_LINKS",
+      "MANAGE_WEBHOOKS"
+    ],
+    "hosting_mode": "rest-control-plane",
+    "consumers": [
+      "agent-mesh/notifications"
+    ],
+    "branding": {
+      "homepage_url": "https://apps.tupynambalucas.dev/apps/ops-bot",
+      "privacy_policy_url": "https://apps.tupynambalucas.dev/privacy",
+      "terms_of_service_url": "https://apps.tupynambalucas.dev/terms"
+    }
+  },
+  "portal": {
+    "order": 6,
+    "displayProvider": "discord",
+    "tier": "Bot Application",
+    "displayName": "tupynambalucas-ops-bot",
+    "infisicalPath": "/communications/notifications",
+    "landingUrl": "/apps/ops-bot",
+    "page": {
+      "subtitle": "Discord Operations Control-Plane Bot (Stateless REST API v10)",
+      "identityType": "Discord Bot Application (tupynambalucas.dev Ops)",
+      "highlights": [
+        {
+          "title": "Zero Hosting Control Plane",
+          "description": "Operates statelessly via Discord REST API v10 through @tupynambalucas-dev/mcp-notifications to provision and audit categories, channels, and webhooks without a 24/7 Gateway server."
+        },
+        {
+          "title": "Least-Privilege Credential Separation",
+          "description": "DISCORD_BOT_TOKEN stays isolated in Infisical for agent control-plane operations; the production Cloudflare Worker tupynambalucas-notifications only holds channel-scoped webhook URLs."
+        },
+        {
+          "title": "Serverless Interactions Ready",
+          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted directly at https://notify.tupynambalucas.dev/api/discord/interactions if slash commands are needed."
+        }
+      ],
+      "externalDocsUrl": "https://docs.discord.com/developers/interactions/overview",
+      "externalDocsLabel": "Discord Interactions Documentation"
+    }
+  }
+}
