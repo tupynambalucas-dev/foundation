@@ -71,3 +71,50 @@ type HostManager interface {
 	StageTerminalAsset(sourceBytes []byte, fileName string) error
 	CheckWSLReadiness() (bool, string, error)
 }
+
+// MeshPluginPin models a single plugin pin inside `.agent-mesh.json`.
+type MeshPluginPin struct {
+	Version string `json:"version"`
+	Sha256  string `json:"sha256,omitempty"`
+	Enabled bool   `json:"enabled"`
+}
+
+// MeshLockfile models the declarative `.agent-mesh.json` workspace lockfile.
+type MeshLockfile struct {
+	SchemaVersion string                   `json:"schemaVersion"`
+	Preset        string                   `json:"preset"`
+	Targets       []string                 `json:"targets"`
+	Plugins       map[string]MeshPluginPin `json:"plugins"`
+}
+
+// MeshPresetDef models a corporate plugin pack definition.
+type MeshPresetDef struct {
+	Name           string   `json:"name"`
+	Description    string   `json:"description"`
+	DefaultEnabled bool     `json:"defaultEnabled"`
+	Plugins        []string `json:"plugins"`
+}
+
+// MeshDoctorCheck represents a single diagnostic gate in `tl mesh doctor`.
+type MeshDoctorCheck struct {
+	Name        string `json:"name"`
+	Status      string `json:"status"` // PASS, WARN, FAIL
+	Detail      string `json:"detail"`
+	Remediation string `json:"remediation,omitempty"`
+}
+
+// MeshInspector segregates read-only agent-mesh inspections (preset list, doctor, lockfile read).
+type MeshInspector interface {
+	ListPresets() []MeshPresetDef
+	ResolvePresetPlugins(presetExpr string) ([]string, error)
+	ReadLockfile(path string) (*MeshLockfile, error)
+	RunDoctor(lockfilePath string) []MeshDoctorCheck
+}
+
+// MeshOperator extends inspection with mutating provisioning operations (init, sync, prune).
+type MeshOperator interface {
+	MeshInspector
+	WriteLockfile(path string, lock *MeshLockfile) error
+	SyncHarness(lock *MeshLockfile, scope string, sourceDir string, dryRun bool) ([]string, error)
+	PruneOrphans(lock *MeshLockfile, scope string, dryRun bool) ([]string, error)
+}
