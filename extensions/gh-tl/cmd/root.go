@@ -4,6 +4,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/domains/distro"
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/domains/host"
+	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/domains/mesh"
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/domains/onboard"
 )
 
@@ -25,4 +26,5 @@ func init() {
 	rootCmd.AddCommand(onboard.NewVerifyCmd())
 	rootCmd.AddCommand(distro.NewDistroCmd())
 	rootCmd.AddCommand(host.NewHostCmd())
+	rootCmd.AddCommand(mesh.NewMeshCmd())
 }
