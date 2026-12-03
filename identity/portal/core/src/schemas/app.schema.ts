@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ProviderTypeSchema = z.enum(['github', 'gcloud', 'workspace']);
+export const ProviderTypeSchema = z.enum(['github', 'gcloud', 'workspace', 'discord']);
 export type ProviderType = z.infer<typeof ProviderTypeSchema>;
 
 export const AppTierSchema = z.enum([
@@ -9,6 +9,7 @@ export const AppTierSchema = z.enum([
   'Tier 3',
   'Desktop App',
   'Service Account',
+  'Bot Application',
 ]);
 export type AppTier = z.infer<typeof AppTierSchema>;
 

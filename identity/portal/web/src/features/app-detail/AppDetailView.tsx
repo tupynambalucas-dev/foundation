@@ -1,8 +1,8 @@
-import React from 'react';
-import { APPS_DATA } from '@/domains/apps/apps.data';
-import { useLiveAppStatus } from '@/domains/apps/hooks/useLiveAppStatus';
-import { Badge } from '@/shared/ui/Badge';
-import { Link } from '@/shared/router/useRouter';
+import React from "react";
+import { APPS_DATA } from "@/domains/apps/apps.data";
+import { useLiveAppStatus } from "@/domains/apps/hooks/useLiveAppStatus";
+import { Badge } from "@/shared/ui/Badge";
+import { Link } from "@/shared/router/useRouter";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -11,8 +11,8 @@ import {
   KeyIcon,
   ServerIcon,
   ShieldCheckIcon,
-} from '@/shared/ui/Icons';
-import { NotFoundView } from '@/features/not-found/NotFoundView';
+} from "@/shared/ui/Icons";
+import { NotFoundView } from "@/features/not-found/NotFoundView";
 
 export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const liveApps = useLiveAppStatus(APPS_DATA);
@@ -23,33 +23,40 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   }
 
   const providerLabel = {
-    github: 'GitHub App',
-    gcloud: 'Google Cloud OAuth',
-    workspace: 'Google Cloud & Workspace',
+    github: "GitHub App",
+    gcloud: "Google Cloud OAuth",
+    workspace: "Google Cloud & Workspace",
+    discord: "Discord Bot",
   }[app.provider];
 
   const badgeVariant = {
-    github: 'blue' as const,
-    gcloud: 'emerald' as const,
-    workspace: 'purple' as const,
+    github: "blue" as const,
+    gcloud: "emerald" as const,
+    workspace: "purple" as const,
+    discord: "purple" as const,
   }[app.provider];
 
   const icon = {
     github: <KeyIcon size={24} />,
     gcloud: <CloudIcon size={24} />,
     workspace: <ServerIcon size={24} />,
+    discord: <ServerIcon size={24} />,
   }[app.provider];
 
   const iconBoxClass = {
-    github: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
-    gcloud: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
-    workspace: 'bg-purple-500/10 border-purple-500/20 text-purple-400',
+    github: "bg-blue-500/10 border-blue-500/20 text-blue-400",
+    gcloud: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
+    workspace: "bg-purple-500/10 border-purple-500/20 text-purple-400",
+    discord: "bg-indigo-500/10 border-indigo-500/20 text-indigo-400",
   }[app.provider];
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="mb-4">
-        <Link to="/" className="text-xs font-mono text-blue-400 hover:text-blue-300">
+        <Link
+          to="/"
+          className="text-xs font-mono text-blue-400 hover:text-blue-300"
+        >
           &larr; Voltar ao Catálogo de Aplicações
         </Link>
       </div>
@@ -57,18 +64,24 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       <div className="glass-card rounded-2xl p-8 sm:p-10 mb-10">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className={`p-3 rounded-xl border ${iconBoxClass}`}>{icon}</div>
+            <div className={`p-3 rounded-xl border ${iconBoxClass}`}>
+              {icon}
+            </div>
             <div>
               <span className="text-xs font-mono text-slate-400 font-semibold uppercase tracking-wider block">
                 {app.page?.subtitle || providerLabel}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">{app.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">
+                {app.name}
+              </h1>
             </div>
           </div>
           <Badge variant={badgeVariant}>{app.tier}</Badge>
         </div>
 
-        <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">{app.description}</p>
+        <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+          {app.description}
+        </p>
 
         <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-6 space-y-4 mb-8">
           <h2 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
@@ -78,20 +91,23 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
             <div>
               <span className="text-slate-500 block">Tipo de Identidade:</span>
-              <span className="text-slate-200 font-semibold">{app.page?.identityType || providerLabel}</span>
+              <span className="text-slate-200 font-semibold">
+                {app.page?.identityType || providerLabel}
+              </span>
             </div>
             <div>
               <span className="text-slate-500 block">Status Operacional:</span>
               <span
                 className={
-                  app.liveState === 'drifted'
-                    ? 'text-amber-400 font-semibold'
-                    : app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning'
-                      ? 'text-blue-400 font-semibold'
-                      : 'text-emerald-400 font-semibold'
+                  app.liveState === "drifted"
+                    ? "text-amber-400 font-semibold"
+                    : app.liveState === "unprovisioned" ||
+                        app.appId === "Pending Provisioning"
+                      ? "text-blue-400 font-semibold"
+                      : "text-emerald-400 font-semibold"
                 }
               >
-                {app.liveState === 'drifted'
+                {app.liveState === "drifted"
                   ? `Drift Detectado (${app.driftCount ?? 0})`
                   : app.status}
               </span>
@@ -105,26 +121,42 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             {app.clientId && (
               <div>
                 <span className="text-slate-500 block">Client ID:</span>
-                <span className="text-emerald-400 font-semibold break-all">{app.clientId}</span>
+                <span className="text-emerald-400 font-semibold break-all">
+                  {app.clientId}
+                </span>
               </div>
             )}
             {app.infisicalPath && (
               <div>
-                <span className="text-slate-500 block">Infisical Vault Path:</span>
-                <span className="text-slate-200 font-semibold">{app.infisicalPath}</span>
+                <span className="text-slate-500 block">
+                  Infisical Vault Path:
+                </span>
+                <span className="text-slate-200 font-semibold">
+                  {app.infisicalPath}
+                </span>
               </div>
             )}
             <div>
-              <span className="text-slate-500 block">Origem Declarativa (SSOT):</span>
+              <span className="text-slate-500 block">
+                Origem Declarativa (SSOT):
+              </span>
               <span className="text-slate-300">{app.docsPath}</span>
             </div>
 
             <div className="sm:col-span-2">
-              <span className="text-slate-500 block">Escopos & Permissões Declaradas:</span>
+              <span className="text-slate-500 block">
+                Escopos & Permissões Declaradas:
+              </span>
               <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {app.scopes.map((scope) => (
-                  <div key={scope} className="flex items-center gap-2 text-slate-300">
-                    <CheckCircleIcon size={14} className="text-emerald-400 shrink-0" />
+                  <div
+                    key={scope}
+                    className="flex items-center gap-2 text-slate-300"
+                  >
+                    <CheckCircleIcon
+                      size={14}
+                      className="text-emerald-400 shrink-0"
+                    />
                     <code className="break-all">{scope}</code>
                   </div>
                 ))}
@@ -133,7 +165,9 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
             {app.events && app.events.length > 0 && (
               <div className="sm:col-span-2">
-                <span className="text-slate-500 block">Eventos de Webhook Assinados:</span>
+                <span className="text-slate-500 block">
+                  Eventos de Webhook Assinados:
+                </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {app.events.map((ev) => (
                     <span
@@ -158,20 +192,29 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {app.page.highlights.map((highlight) => (
-                <div key={highlight.title} className="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                  <div className="text-slate-200 font-semibold text-sm mb-2">{highlight.title}</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{highlight.description}</p>
+                <div
+                  key={highlight.title}
+                  className="p-4 rounded-xl bg-slate-900/50 border border-slate-800"
+                >
+                  <div className="text-slate-200 font-semibold text-sm mb-2">
+                    {highlight.title}
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {highlight.description}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {app.provider === 'github' && app.liveState === 'drifted' && (
+        {app.provider === "github" && app.liveState === "drifted" && (
           <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
             <div className="text-xs text-amber-200">
-              Este GitHub App está provisionado (App ID <code className="font-mono">{app.appId}</code>), porém apresenta{' '}
-              <strong>{app.driftCount ?? 0}</strong> divergência(s) entre o GitHub ao vivo e o manifesto SSOT no Git.
+              Este GitHub App está provisionado (App ID{" "}
+              <code className="font-mono">{app.appId}</code>), porém apresenta{" "}
+              <strong>{app.driftCount ?? 0}</strong> divergência(s) entre o
+              GitHub ao vivo e o manifesto SSOT no Git.
             </div>
             <a
               href={`/apps/${encodeURIComponent(app.slug)}/drift`}
@@ -183,11 +226,13 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           </div>
         )}
 
-        {app.provider === 'github' &&
-          (app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning') && (
+        {app.provider === "github" &&
+          (app.liveState === "unprovisioned" ||
+            app.appId === "Pending Provisioning") && (
             <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
               <div className="text-xs text-amber-200">
-                Este GitHub App está declarado em SSOT e pronto para provisionamento Zero Trust via Manifest Flow.
+                Este GitHub App está declarado em SSOT e pronto para
+                provisionamento Zero Trust via Manifest Flow.
               </div>
               <a
                 href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}
@@ -222,7 +267,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200"
             >
-              {app.page.externalDocsLabel || 'Documentação Externa'}
+              {app.page.externalDocsLabel || "Documentação Externa"}
               <ExternalLinkIcon size={12} />
             </a>
           )}

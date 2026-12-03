@@ -347,13 +347,23 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
     assert.ok(guardianCatalog?.scopes.includes('contents:write'));
     assert.ok(!guardianCatalog?.scopes.includes('contents:read'));
 
-    const gcloudApps = PORTAL_APPS_CATALOG.filter((a) => a.provider !== 'github');
+    const gcloudApps = PORTAL_APPS_CATALOG.filter(
+      (a) => a.provider === 'gcloud' || a.provider === 'workspace'
+    );
     assert.equal(gcloudApps.length, 1);
     assert.equal(gcloudApps[0]?.slug, 'org-workspace');
     assert.equal(gcloudApps[0]?.landingUrl, '/apps/org-workspace');
     const gcloudScopes = new Set(gcloudApps[0]?.scopes || []);
     assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/drive'));
     assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/spreadsheets'));
+
+    const discordApps = PORTAL_APPS_CATALOG.filter((a) => a.provider === 'discord');
+    assert.equal(discordApps.length, 1);
+    assert.equal(discordApps[0]?.slug, 'ops-bot');
+    assert.equal(discordApps[0]?.landingUrl, '/apps/ops-bot');
+    const discordScopes = new Set(discordApps[0]?.scopes || []);
+    assert.ok(discordScopes.has('MANAGE_CHANNELS'));
+    assert.ok(discordScopes.has('MANAGE_WEBHOOKS'));
 
     for (const manifest of Object.values(GITHUB_MANIFESTS_BY_SLUG)) {
       assert.equal('portal' in manifest, false);

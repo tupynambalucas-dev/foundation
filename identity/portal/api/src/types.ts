@@ -1,6 +1,22 @@
+export interface AppDriftPointerAlert {
+  provider: 'github' | 'gcloud';
+  appSlug: string;
+  appName: string;
+  driftCount: number;
+  severity?: 'info' | 'warning' | 'critical' | 'success';
+  trigger?: 'scheduled-drift' | 'manifest-push' | 'manual-audit';
+  portalDriftUrl?: string;
+  checkedAt?: string;
+}
+
+export interface NotificationsServiceBinding {
+  dispatchAppChange(alert: AppDriftPointerAlert): Promise<{ ok: boolean }>;
+}
+
 export interface PortalEnv {
   ASSETS: Fetcher;
   PR_GATE_WORKFLOW: Workflow<PrGateParams>;
+  NOTIFICATIONS?: NotificationsServiceBinding;
   GITHUB_WEBHOOK_SECRET?: string;
   GUARDIAN_APP_ID?: string;
   GUARDIAN_APP_INSTALLATION_ID?: string;
