@@ -19,6 +19,7 @@
     }
   },
   "scripts": {
+    "prepare": "lefthook install",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
@@ -36,6 +37,7 @@
     "eslint": "catalog:tooling-stack",
     "eslint-config-prettier": "catalog:tooling-stack",
     "eslint-plugin-prettier": "catalog:tooling-stack",
+    "lefthook": "catalog:",
     "prettier": "catalog:tooling-stack",
     "rimraf": "catalog:",
     "tsx": "catalog:",
