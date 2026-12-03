@@ -1,38 +1,32 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
 # lefthook.yml - tupynambalucas-dev/foundation
-# Authoritative Git Hook Configuration (Evil Martians Lefthook)
+# Authoritative Git Hook Configuration (Evil Martians Lefthook v2)
 
 pre-commit:
   parallel: true
-  commands:
-    go-lint:
+  jobs:
+    - name: go-lint
       root: "tools/github/extensions/gh-tl/"
       glob: "*.go"
       run: golangci-lint run ./...
-    
-    go-test:
+    - name: go-test
       root: "tools/github/extensions/gh-tl/"
       glob: "*.go"
       run: go test -race ./...
-
-    shellcheck:
+    - name: shellcheck
       glob: "*.{sh,bash}"
       run: shellcheck {staged_files}
-
-    markdownlint:
-      glob: "*.md"
-      run: npx markdownlint-cli2 {staged_files}
+    - name: format
+      glob: "*.{ts,tsx,js,mjs,json,yaml,yml,md,mdx}"
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
 
 commit-msg:
-  commands:
-    commitlint:
-      run: npx --no -- commitlint --edit {1}
+  jobs:
+    - name: commitlint
+      run: pnpm dlx --package @commitlint/cli --package @commitlint/config-conventional commitlint --extends @commitlint/config-conventional --edit {1}
 
 pre-push:
-  commands:
-    prevent-main-push:
-      run: |
-        BRANCH=$(git branch --show-current)
-        if [ "$BRANCH" = "main" ]; then
-          echo "[ERROR] Direct push to main branch is strictly blocked."
-          exit 1
-        fi
+  jobs:
+    - name: prevent-main-push
+      run: node -e "const {execFileSync}=require('node:child_process');const b=execFileSync('git',['branch','--show-current'],{encoding:'utf8'}).trim();if(b==='main'||b==='master'){console.error('[ERROR] Direct push to '+b+' branch is strictly blocked.');process.exit(1);}"
