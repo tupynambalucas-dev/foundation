@@ -1,6 +1,6 @@
 # Identity Portal Web SPA (`@tupynambalucas-dev/identity-portal-web`)
 
-React 19, Vite, and Tailwind CSS v4 Single-Page Application structured with Feature-Sliced Design (FSD) serving the institutional identity catalog, OAuth compliance pages, and Zero Trust provisioning triggers on `https://apps.tupynambalucas.dev`.
+React 19, Vite, and Tailwind CSS v4 Single-Page Application structured with Feature-Sliced Design (FSD) serving the institutional identity catalog, OAuth compliance pages, and Zero Trust provisioning triggers on `https://identity-portal.tupynambalucas.dev`.
 
 ---
 
@@ -12,13 +12,13 @@ Provides the public brand-verification frontend for `tupynambalucas-dev` while d
 
 ## 2. Capabilities & Views
 
-| Route | Feature View | Description |
-| :--- | :--- | :--- |
-| `/` | `AppCatalogView` + `AppCard` | Filterable catalog of GitHub Apps, Google Cloud OAuth, and Workspace identities hydrated via `useLiveAppStatus`. |
-| `/privacy` | `PrivacyView` | Canonical Corporate Privacy Policy (LGPD/GDPR & Google API Limited Use). |
-| `/terms` | `TermsView` | Canonical Terms of Service. |
-| `/rclone` | `RcloneView` | Google OAuth brand-verification landing page for Rclone Desktop Client. |
-| `/workspace` | `WorkspaceView` | Google Workspace & AppSheet automation compliance page. |
+| Route        | Feature View                 | Description                                                                                                      |
+| :----------- | :--------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| `/`          | `AppCatalogView` + `AppCard` | Filterable catalog of GitHub Apps, Google Cloud OAuth, and Workspace identities hydrated via `useLiveAppStatus`. |
+| `/privacy`   | `PrivacyView`                | Canonical Corporate Privacy Policy (LGPD/GDPR & Google API Limited Use).                                         |
+| `/terms`     | `TermsView`                  | Canonical Terms of Service.                                                                                      |
+| `/rclone`    | `RcloneView`                 | Google OAuth brand-verification landing page for Rclone Desktop Client.                                          |
+| `/workspace` | `WorkspaceView`              | Google Workspace & AppSheet automation compliance page.                                                          |
 
 ---
 

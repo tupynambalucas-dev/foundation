@@ -12,13 +12,11 @@
       "MANAGE_WEBHOOKS"
     ],
     "hosting_mode": "rest-control-plane",
-    "consumers": [
-      "agent-mesh/notifications"
-    ],
+    "consumers": ["agent-mesh/notifications"],
     "branding": {
-      "homepage_url": "https://apps.tupynambalucas.dev/apps/ops-bot",
-      "privacy_policy_url": "https://apps.tupynambalucas.dev/privacy",
-      "terms_of_service_url": "https://apps.tupynambalucas.dev/terms"
+      "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/ops-bot",
+      "privacy_policy_url": "https://identity-portal.tupynambalucas.dev/privacy",
+      "terms_of_service_url": "https://identity-portal.tupynambalucas.dev/terms"
     }
   },
   "portal": {

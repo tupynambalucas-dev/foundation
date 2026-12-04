@@ -1,14 +1,17 @@
-import React from 'react';
-import { TERMS_CONTENT } from '@tupynambalucas-dev/identity-portal-core';
-import { Link } from '@/shared/router/useRouter';
-import { FileTextIcon } from '@/shared/ui/Icons';
-import { Badge } from '@/shared/ui/Badge';
+import React from "react";
+import { TERMS_CONTENT } from "@tupynambalucas-dev/identity-portal-core";
+import { Link } from "@/shared/router/useRouter";
+import { FileTextIcon } from "@/shared/ui/Icons";
+import { Badge } from "@/shared/ui/Badge";
 
 export const TermsView: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="mb-4">
-        <Link to="/" className="text-xs font-mono text-blue-400 hover:text-blue-300">
+        <Link
+          to="/"
+          className="text-xs font-mono text-blue-400 hover:text-blue-300"
+        >
           &larr; Voltar ao Catálogo de Aplicações
         </Link>
       </div>
@@ -23,7 +26,9 @@ export const TermsView: React.FC = () => {
               <span className="text-xs font-mono text-purple-400 font-semibold uppercase tracking-wider block">
                 Termos & Condições de Uso de Software
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">{TERMS_CONTENT.title}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">
+                {TERMS_CONTENT.title}
+              </h1>
             </div>
           </div>
           <Badge variant="purple">Versão Vigente: 2026.11</Badge>
@@ -38,7 +43,9 @@ export const TermsView: React.FC = () => {
           {TERMS_CONTENT.sections.map((section) => (
             <section key={section.id} id={section.id} className="scroll-mt-24">
               <h2 className="text-lg sm:text-xl font-bold text-slate-100 mb-4 flex items-baseline gap-2">
-                <span className="text-purple-400 font-mono text-sm">{section.number}.</span>
+                <span className="text-purple-400 font-mono text-sm">
+                  {section.number}.
+                </span>
                 {section.title}
               </h2>
               <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
@@ -54,7 +61,7 @@ export const TermsView: React.FC = () => {
           <Link to="/privacy" className="text-blue-400 hover:text-blue-300">
             &larr; Consultar Política de Privacidade
           </Link>
-          <span>apps.tupynambalucas.dev</span>
+          <span>identity-portal.tupynambalucas.dev</span>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
   "name": "@tupynambalucas-dev/identity-portal-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Cloudflare Workers, Workflows, Zero Trust Manifest Flow, and live GitHub App status edge backend for apps.tupynambalucas.dev.",
+  "description": "Cloudflare Workers, Workflows, Zero Trust Manifest Flow, and live GitHub App status edge backend for identity-portal.tupynambalucas.dev.",
   "author": "Tupynamba Lucas Varela Rodrigues <tupynambalucas.dev>",
   "license": "Apache-2.0",
   "type": "module",

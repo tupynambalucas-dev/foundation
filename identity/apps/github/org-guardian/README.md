@@ -1,6 +1,6 @@
 # Organizational PR Quality Gate Guardian (`tupynambalucas-org-guardian`)
 
-Tier-2B protection and verification GitHub App (`App ID: 5959745`, `Bot User ID: 362146655`) evaluating all 7 Enterprise Quality Gates via Cloudflare Workflows (`apps.tupynambalucas.dev`).
+Tier-2B protection and verification GitHub App (`App ID: 5959745`, `Bot User ID: 362146655`) evaluating all 7 Enterprise Quality Gates via Cloudflare Workflows (`identity-portal.tupynambalucas.dev`).
 
 ---
 
@@ -12,14 +12,14 @@ Tier-2B protection and verification GitHub App (`App ID: 5959745`, `Bot User ID:
 
 ## 2. Identity & Vault Specification
 
-| Property | Value |
-| :--- | :--- |
-| **Provider / Scope** | `github` / `org` |
-| **GitHub App Name** | `tupynambalucas-org-guardian` |
-| **App ID / Bot User ID** | `5959745` / `362146655` |
-| **Infisical Vault Path** | `/protection` (`GUARDIAN_*`) |
-| **Webhook Endpoint** | `https://apps.tupynambalucas.dev/webhooks/github` (`active: true`) |
-| **Portal Detail Page** | `https://apps.tupynambalucas.dev/apps/org-guardian` |
+| Property                 | Value                                                                         |
+| :----------------------- | :---------------------------------------------------------------------------- |
+| **Provider / Scope**     | `github` / `org`                                                              |
+| **GitHub App Name**      | `tupynambalucas-org-guardian`                                                 |
+| **App ID / Bot User ID** | `5959745` / `362146655`                                                       |
+| **Infisical Vault Path** | `/protection` (`GUARDIAN_*`)                                                  |
+| **Webhook Endpoint**     | `https://identity-portal.tupynambalucas.dev/webhooks/github` (`active: true`) |
+| **Portal Detail Page**   | `https://identity-portal.tupynambalucas.dev/apps/org-guardian`                |
 
 ---
 

@@ -15,27 +15,19 @@
       "oauth_desktop": {
         "name": "Rclone & Local CLI Desktop Client",
         "client_id": "614272183592-tupynambalucas.apps.googleusercontent.com",
-        "redirect_uris": [
-          "http://localhost:53682/",
-          "http://127.0.0.1:53682/"
-        ]
+        "redirect_uris": ["http://localhost:53682/", "http://127.0.0.1:53682/"]
       },
       "service_account": {
         "account_id": "org-workspace",
         "email": "org-workspace@tupynambalucas-dev-core.iam.gserviceaccount.com",
-        "consumers": [
-          "agent-mesh/gwork",
-          "agent-mesh/appsheet"
-        ]
+        "consumers": ["agent-mesh/gwork", "agent-mesh/appsheet"]
       }
     },
     "branding": {
-      "homepage_url": "https://apps.tupynambalucas.dev/apps/org-workspace",
-      "privacy_policy_url": "https://apps.tupynambalucas.dev/privacy",
-      "terms_of_service_url": "https://apps.tupynambalucas.dev/terms",
-      "authorized_domains": [
-        "tupynambalucas.dev"
-      ]
+      "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/org-workspace",
+      "privacy_policy_url": "https://identity-portal.tupynambalucas.dev/privacy",
+      "terms_of_service_url": "https://identity-portal.tupynambalucas.dev/terms",
+      "authorized_domains": ["tupynambalucas.dev"]
     },
     "scopes": [
       {

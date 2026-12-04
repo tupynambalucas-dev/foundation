@@ -3,12 +3,12 @@
   "scope": "dev",
   "github": {
     "name": "tupynambalucas-developer-tools",
-    "url": "https://apps.tupynambalucas.dev/apps/developer-tools",
+    "url": "https://identity-portal.tupynambalucas.dev/apps/developer-tools",
     "hook_attributes": {
-      "url": "https://apps.tupynambalucas.dev/webhooks/github",
+      "url": "https://identity-portal.tupynambalucas.dev/webhooks/github",
       "active": false
     },
-    "redirect_url": "https://apps.tupynambalucas.dev/api/github/callback",
+    "redirect_url": "https://identity-portal.tupynambalucas.dev/api/github/callback",
     "public": false,
     "default_permissions": {
       "contents": "write",

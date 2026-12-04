@@ -1,24 +1,24 @@
 # Identity Portal Edge API (`@tupynambalucas-dev/identity-portal-api`)
 
-Cloudflare Workers and Workflows edge runtime powering `tupynambalucas-apps-portal` (`https://apps.tupynambalucas.dev`), serving static SPA assets (`../web/dist`), Zero Trust GitHub App Manifest Flow provisioning, live app status discovery, and autonomous 7-Gate PR approvals.
+Cloudflare Workers and Workflows edge runtime powering `tupynambalucas-identity-portal` (`https://identity-portal.tupynambalucas.dev`), serving static SPA assets (`../web/dist`), Zero Trust GitHub App Manifest Flow provisioning, live app status discovery, and autonomous 7-Gate PR approvals.
 
 ---
 
 ## 1. Overview
 
-Encapsulates all server-side edge logic for `apps.tupynambalucas.dev` using native Web Crypto (`crypto.subtle`) and `fetch()` (zero heavy Node SDKs), staying strictly within Cloudflare Workers Free CPU limits (`< 10ms` CPU/step).
+Encapsulates all server-side edge logic for `identity-portal.tupynambalucas.dev` using native Web Crypto (`crypto.subtle`) and `fetch()` (zero heavy Node SDKs), staying strictly within Cloudflare Workers Free CPU limits (`< 10ms` CPU/step).
 
 ---
 
 ## 2. Edge Routes & Bindings
 
-| Route | Auth Layer | Handler | Responsibility |
-| :--- | :--- | :--- | :--- |
-| `GET /api/health` | Public | `worker.ts` | Returns service health and `workflowsBound: true`. |
-| `GET /api/apps/status` | Public (60s edge cache) | `github/apps-status.ts` | Queries live GitHub App IDs via ephemeral Guardian IAT for all 4 private org apps. |
-| `GET /api/github/provision` | Cloudflare Access + JWKS | `github/provision.ts` | Signs CSRF `state` and submits authoritative `manifest.json` to GitHub Manifest Flow. |
-| `GET /api/github/callback` | Cloudflare Access + HMAC `state` | `github/callback.ts` | Converts manifest `code`, auto-creates Infisical folders, upserts secrets (`dev`/`prod`), redirects to Install. |
-| `POST /webhooks/github` | Constant-time HMAC-SHA256 | `github/webhooks.ts` | Verifies `X-Hub-Signature-256` and dispatches `PrGateEvaluatorWorkflow`. |
+| Route                       | Auth Layer                       | Handler                 | Responsibility                                                                                                  |
+| :-------------------------- | :------------------------------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`           | Public                           | `worker.ts`             | Returns service health and `workflowsBound: true`.                                                              |
+| `GET /api/apps/status`      | Public (60s edge cache)          | `github/apps-status.ts` | Queries live GitHub App IDs via ephemeral Guardian IAT for all 4 private org apps.                              |
+| `GET /api/github/provision` | Cloudflare Access + JWKS         | `github/provision.ts`   | Signs CSRF `state` and submits authoritative `manifest.json` to GitHub Manifest Flow.                           |
+| `GET /api/github/callback`  | Cloudflare Access + HMAC `state` | `github/callback.ts`    | Converts manifest `code`, auto-creates Infisical folders, upserts secrets (`dev`/`prod`), redirects to Install. |
+| `POST /webhooks/github`     | Constant-time HMAC-SHA256        | `github/webhooks.ts`    | Verifies `X-Hub-Signature-256` and dispatches `PrGateEvaluatorWorkflow`.                                        |
 
 ---
 

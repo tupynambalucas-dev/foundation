@@ -25,7 +25,7 @@ TURNSTILE_SECRET=<YOUR_TURNSTILE_SECRET>
 
 # -- Allowed Turnstile Hostnames (Comma-Separated)
 # Local Development: localhost,127.0.0.1
-# Production (wrangler.jsonc vars): apps.tupynambalucas.dev
+# Production (wrangler.jsonc vars): identity-portal.tupynambalucas.dev
 TURNSTILE_HOSTNAMES=<YOUR_TURNSTILE_HOSTNAMES>
 
 

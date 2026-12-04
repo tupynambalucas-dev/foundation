@@ -85,7 +85,7 @@ jobs:
               app_name=$(node -e "const m = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(m.name || process.argv[2]);" "$manifest_path" "$slug")
             fi
 
-            payload=$(node -e "console.log(JSON.stringify({ provider: process.argv[1], appSlug: process.argv[2], appName: process.argv[3], driftCount: 1, severity: 'warning', trigger: 'manifest-push', portalDriftUrl: 'https://apps.tupynambalucas.dev/apps/' + encodeURIComponent(process.argv[2]) + '/drift' }))" "$provider" "$slug" "$app_name")
+            payload=$(node -e "console.log(JSON.stringify({ provider: process.argv[1], appSlug: process.argv[2], appName: process.argv[3], driftCount: 1, severity: 'warning', trigger: 'manifest-push', portalDriftUrl: 'https://identity-portal.tupynambalucas.dev/apps/' + encodeURIComponent(process.argv[2]) + '/drift' }))" "$provider" "$slug" "$app_name")
 
             curl -fsS -X POST "${NOTIFICATIONS_BASE_URL}/api/notify/app-change" \
               -H "Authorization: Bearer ${NOTIFICATIONS_API_KEY}" \

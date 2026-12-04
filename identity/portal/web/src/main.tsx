@@ -1,9 +1,9 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './main.css';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./main.css";
 
-const rootElement = document.getElementById('root');
+const rootElement = document.getElementById("root");
 
 if (rootElement) {
   const appNode = (
@@ -12,9 +12,13 @@ if (rootElement) {
     </React.StrictMode>
   );
 
-  if (rootElement.hasChildNodes()) {
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const prerenderedRoute = rootElement.dataset.prerenderedRoute;
+
+  if (rootElement.hasChildNodes() && prerenderedRoute === currentPath) {
     ReactDOM.hydrateRoot(rootElement, appNode);
   } else {
+    rootElement.textContent = "";
     ReactDOM.createRoot(rootElement).render(appNode);
   }
 }

@@ -12,13 +12,13 @@ Tier-2A headless execution and release automation GitHub App (`App ID: 5650100`,
 
 ## 2. Identity & Vault Specification
 
-| Property | Value |
-| :--- | :--- |
-| **Provider / Scope** | `github` / `org` |
-| **GitHub App Name** | `tupynambalucas-org-automation` |
-| **App ID / Bot User ID** | `5650100` / `353557933` |
-| **Infisical Vault Path** | `/delivery` (`AUTOMATION_*`) |
-| **Portal Detail Page** | `https://apps.tupynambalucas.dev/apps/org-automation` |
+| Property                 | Value                                                            |
+| :----------------------- | :--------------------------------------------------------------- |
+| **Provider / Scope**     | `github` / `org`                                                 |
+| **GitHub App Name**      | `tupynambalucas-org-automation`                                  |
+| **App ID / Bot User ID** | `5650100` / `353557933`                                          |
+| **Infisical Vault Path** | `/delivery` (`AUTOMATION_*`)                                     |
+| **Portal Detail Page**   | `https://identity-portal.tupynambalucas.dev/apps/org-automation` |
 
 ---
 
