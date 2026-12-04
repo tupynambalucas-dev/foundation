@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tupynambalucas-apps-portal",
+  "name": "tupynambalucas-identity-portal",
   "main": "src/worker.ts",
   "upload_source_maps": true,
   "compatibility_date": "2026-11-27",
@@ -15,7 +15,7 @@
   },
   "routes": [
     {
-      "pattern": "apps.tupynambalucas.dev",
+      "pattern": "identity-portal.tupynambalucas.dev",
       "custom_domain": true
     }
   ],
@@ -36,7 +36,7 @@
     "crons": ["0 12 * * *"]
   },
   "vars": {
-    "TURNSTILE_HOSTNAMES": "apps.tupynambalucas.dev"
+    "TURNSTILE_HOSTNAMES": "identity-portal.tupynambalucas.dev"
   },
   "observability": {
     "enabled": true,

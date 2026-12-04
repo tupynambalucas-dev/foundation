@@ -3,12 +3,12 @@
   "scope": "org",
   "github": {
     "name": "tupynambalucas-org-guardian",
-    "url": "https://apps.tupynambalucas.dev/apps/org-guardian",
+    "url": "https://identity-portal.tupynambalucas.dev/apps/org-guardian",
     "hook_attributes": {
-      "url": "https://apps.tupynambalucas.dev/webhooks/github",
+      "url": "https://identity-portal.tupynambalucas.dev/webhooks/github",
       "active": true
     },
-    "redirect_url": "https://apps.tupynambalucas.dev/api/github/callback",
+    "redirect_url": "https://identity-portal.tupynambalucas.dev/api/github/callback",
     "public": false,
     "default_permissions": {
       "checks": "read",

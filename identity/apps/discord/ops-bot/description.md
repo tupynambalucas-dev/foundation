@@ -17,5 +17,5 @@ Corporate machine identity for managing the private `tupynambalucas.dev Ops` Dis
 
 ## Compliance
 
-- Terms of Service: `https://apps.tupynambalucas.dev/terms`
-- Privacy Policy: `https://apps.tupynambalucas.dev/privacy`
+- Terms of Service: `https://identity-portal.tupynambalucas.dev/terms`
+- Privacy Policy: `https://identity-portal.tupynambalucas.dev/privacy`

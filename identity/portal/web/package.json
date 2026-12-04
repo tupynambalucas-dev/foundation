@@ -2,7 +2,7 @@
   "name": "@tupynambalucas-dev/identity-portal-web",
   "version": "1.0.0",
   "private": true,
-  "description": "React 19 + Vite + FSD frontend SPA for the tupynambalucas.dev Identity Portal (apps.tupynambalucas.dev).",
+  "description": "React 19 + Vite + FSD frontend SPA for the tupynambalucas.dev Identity Portal (identity-portal.tupynambalucas.dev).",
   "author": "Tupynamba Lucas Varela Rodrigues <tupynambalucas.dev>",
   "license": "Apache-2.0",
   "type": "module",

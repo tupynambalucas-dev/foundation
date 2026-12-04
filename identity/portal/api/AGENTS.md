@@ -8,7 +8,7 @@
 
 # Identity Portal API Agent Context Router (`@tupynambalucas-dev/identity-portal-api`)
 
-This document serves as the Layer-3 context router for `@tupynambalucas-dev/identity-portal-api`, the Cloudflare Workers + Workflows edge runtime powering `tupynambalucas-apps-portal` (`https://apps.tupynambalucas.dev`).
+This document serves as the Layer-3 context router for `@tupynambalucas-dev/identity-portal-api`, the Cloudflare Workers + Workflows edge runtime powering `tupynambalucas-identity-portal` (`https://identity-portal.tupynambalucas.dev`).
 
 ## Architectural Boundaries & Ubiquitous Language
 

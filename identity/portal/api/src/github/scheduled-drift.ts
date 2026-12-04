@@ -2,13 +2,13 @@ import {
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
   type IGitHubAppTierSpec,
-} from '@tupynambalucas-dev/identity-portal-core';
-import { listInfisicalSecrets } from '../infisical/client';
-import type { AppDriftPointerAlert, PortalEnv } from '../types';
-import { evaluateAllTiers, type EvaluateDriftOptions } from './drift';
-import { GITHUB_API_VERSION, signGitHubAppJwt } from './jwt';
+} from "@tupynambalucas-dev/identity-portal-core";
+import { listInfisicalSecrets } from "../infisical/client";
+import type { AppDriftPointerAlert, PortalEnv } from "../types";
+import { evaluateAllTiers, type EvaluateDriftOptions } from "./drift";
+import { GITHUB_API_VERSION, signGitHubAppJwt } from "./jwt";
 
-const PORTAL_BASE_URL = 'https://apps.tupynambalucas.dev';
+const PORTAL_BASE_URL = "https://identity-portal.tupynambalucas.dev";
 
 export interface ScheduledDriftSummary {
   checkedAt: string;
@@ -22,12 +22,16 @@ async function resolveAppJwtForWebhookReconcile(
   tier: IGitHubAppTierSpec,
   env: PortalEnv,
   fetcher: typeof fetch,
-  jwtSigner: (appId: string, privateKeyBase64: string) => Promise<string>
+  jwtSigner: (appId: string, privateKeyBase64: string) => Promise<string>,
 ): Promise<string | null> {
   let appId: string | null = null;
   let privateKeyBase64: string | null = null;
 
-  if (env.INFISICAL_CLIENT_ID && env.INFISICAL_CLIENT_SECRET && env.INFISICAL_PROJECT_ID) {
+  if (
+    env.INFISICAL_CLIENT_ID &&
+    env.INFISICAL_CLIENT_SECRET &&
+    env.INFISICAL_PROJECT_ID
+  ) {
     try {
       const secrets = await listInfisicalSecrets(
         {
@@ -35,10 +39,10 @@ async function resolveAppJwtForWebhookReconcile(
           clientId: env.INFISICAL_CLIENT_ID,
           clientSecret: env.INFISICAL_CLIENT_SECRET,
           projectId: env.INFISICAL_PROJECT_ID,
-          environment: 'prod',
+          environment: "prod",
           secretPath: tier.infisicalPath,
         },
-        fetcher
+        fetcher,
       );
       appId = secrets[`${tier.secretPrefix}_APP_ID`] || null;
       privateKeyBase64 =
@@ -50,9 +54,10 @@ async function resolveAppJwtForWebhookReconcile(
     }
   }
 
-  if (tier.slug === 'org-guardian') {
+  if (tier.slug === "org-guardian") {
     appId = appId || env.GUARDIAN_APP_ID || null;
-    privateKeyBase64 = privateKeyBase64 || env.GUARDIAN_APP_PRIVATE_KEY_BASE64 || null;
+    privateKeyBase64 =
+      privateKeyBase64 || env.GUARDIAN_APP_PRIVATE_KEY_BASE64 || null;
   }
 
   if (!appId || !privateKeyBase64) {
@@ -70,27 +75,32 @@ async function reconcileWebhookConfig(
   expectedWebhookUrl: string,
   env: PortalEnv,
   fetcher: typeof fetch,
-  jwtSigner: (appId: string, privateKeyBase64: string) => Promise<string>
+  jwtSigner: (appId: string, privateKeyBase64: string) => Promise<string>,
 ): Promise<boolean> {
   try {
-    const jwt = await resolveAppJwtForWebhookReconcile(tier, env, fetcher, jwtSigner);
+    const jwt = await resolveAppJwtForWebhookReconcile(
+      tier,
+      env,
+      fetcher,
+      jwtSigner,
+    );
     if (!jwt) {
       return false;
     }
 
-    const res = await fetcher('https://api.github.com/app/hook/config', {
-      method: 'PATCH',
+    const res = await fetcher("https://api.github.com/app/hook/config", {
+      method: "PATCH",
       headers: {
-        Accept: 'application/vnd.github+json',
+        Accept: "application/vnd.github+json",
         Authorization: `Bearer ${jwt}`,
-        'Content-Type': 'application/json',
-        'X-GitHub-Api-Version': GITHUB_API_VERSION,
-        'User-Agent': 'tupynambalucas-apps-portal/1.0',
+        "Content-Type": "application/json",
+        "X-GitHub-Api-Version": GITHUB_API_VERSION,
+        "User-Agent": "tupynambalucas-identity-portal/1.0",
       },
       body: JSON.stringify({
         url: expectedWebhookUrl,
-        content_type: 'json',
-        insecure_ssl: '0',
+        content_type: "json",
+        insecure_ssl: "0",
       }),
     });
 
@@ -109,7 +119,7 @@ async function reconcileWebhookConfig(
  */
 export async function runScheduledDriftAudit(
   env: PortalEnv,
-  options: EvaluateDriftOptions = {}
+  options: EvaluateDriftOptions = {},
 ): Promise<ScheduledDriftSummary> {
   const fetcher = options.fetcher ?? fetch;
   const jwtSigner = options.jwtSigner ?? signGitHubAppJwt;
@@ -121,7 +131,7 @@ export async function runScheduledDriftAudit(
 
   for (const item of results) {
     const report = item.driftReport;
-    if (report.state !== 'drifted' || report.diffs.length === 0) {
+    if (report.state !== "drifted" || report.diffs.length === 0) {
       continue;
     }
 
@@ -129,23 +139,27 @@ export async function runScheduledDriftAudit(
     let remainingDiffs = [...report.diffs];
 
     // Auto-reconcile webhook_url if flagged as autoReconcilable
-    const webhookDiff = remainingDiffs.find((d) => d.field === 'webhook_url' && d.autoReconcilable);
+    const webhookDiff = remainingDiffs.find(
+      (d) => d.field === "webhook_url" && d.autoReconcilable,
+    );
     if (webhookDiff && tier) {
       const manifest = GITHUB_MANIFESTS_BY_SLUG[tier.slug] as
-        | { hook_attributes?: { url?: string } }
-        | undefined;
-      const expectedHookUrl = manifest?.hook_attributes?.url || webhookDiff.expected;
+        { hook_attributes?: { url?: string } } | undefined;
+      const expectedHookUrl =
+        manifest?.hook_attributes?.url || webhookDiff.expected;
       if (expectedHookUrl) {
         const reconciled = await reconcileWebhookConfig(
           tier,
           expectedHookUrl,
           env,
           fetcher,
-          jwtSigner
+          jwtSigner,
         );
         if (reconciled) {
           webhooksReconciled.push(report.slug);
-          remainingDiffs = remainingDiffs.filter((d) => d.field !== 'webhook_url');
+          remainingDiffs = remainingDiffs.filter(
+            (d) => d.field !== "webhook_url",
+          );
         }
       }
     }
@@ -158,17 +172,20 @@ export async function runScheduledDriftAudit(
 
     if (env.NOTIFICATIONS) {
       const pointerAlert: AppDriftPointerAlert = {
-        provider: 'github',
+        provider: "github",
         appSlug: report.slug,
         appName: report.expectedName,
         driftCount: remainingDiffs.length,
-        severity: remainingDiffs.some((d) => d.field === 'permissions') ? 'critical' : 'warning',
-        trigger: 'scheduled-drift',
+        severity: remainingDiffs.some((d) => d.field === "permissions")
+          ? "critical"
+          : "warning",
+        trigger: "scheduled-drift",
         portalDriftUrl: `${PORTAL_BASE_URL}/apps/${encodeURIComponent(report.slug)}/drift`,
         checkedAt,
       };
 
-      const dispatchResult = await env.NOTIFICATIONS.dispatchAppChange(pointerAlert);
+      const dispatchResult =
+        await env.NOTIFICATIONS.dispatchAppChange(pointerAlert);
       if (dispatchResult.ok) {
         alertsDispatched.push(report.slug);
       }

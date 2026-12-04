@@ -7,7 +7,7 @@
 
 # Machine Identities & Portal Bounded Context Agent Context Router
 
-This document serves as the Layer-2 context router for `foundation/identity/`, governing the 4-Tier GitHub App declarative manifests, Google Cloud/Workspace identity specifications, corporate compliance pages, the Go Token Broker STS, and the Cloudflare Workers Identity Portal (`apps.tupynambalucas.dev`).
+This document serves as the Layer-2 context router for `foundation/identity/`, governing the 4-Tier GitHub App declarative manifests, Google Cloud/Workspace identity specifications, corporate compliance pages, the Go Token Broker STS, and the Cloudflare Workers Identity Portal (`identity-portal.tupynambalucas.dev`).
 
 ## Architectural Boundaries & Ubiquitous Language
 
@@ -22,13 +22,13 @@ This document serves as the Layer-2 context router for `foundation/identity/`, g
 
 ## Navigation Table (Layer 3 Sovereign Packages & Assets)
 
-| Layer | Structural Unit | Context Router | Documentation | Responsibility |
-| :-: | :--- | :--- | :--- | :--- |
-| **3** | **Go Token Broker (`broker/`)** | [`broker/AGENTS.md`](./broker/AGENTS.md) | [`broker/README.md`](./broker/README.md) | Go STS vending down-scoped 1h GitHub IATs with OIDC JWKS and 55m memory cache. |
-| **3** | **Portal Core (`portal/core/`)** | [`portal/core/AGENTS.md`](./portal/core/AGENTS.md) | [`portal/core/README.md`](./portal/core/README.md) | Shared TypeScript contracts (`IAppRecord`, `IAppLiveStatus`, `PORTAL_API_ROUTES`). |
-| **3** | **Portal Web (`portal/web/`)** | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md) | [`portal/web/README.md`](./portal/web/README.md) | React 19 + Vite + FSD frontend SPA (`apps.tupynambalucas.dev`). |
-| **3** | **Portal API (`portal/api/`)** | [`portal/api/AGENTS.md`](./portal/api/AGENTS.md) | [`portal/api/README.md`](./portal/api/README.md) | Cloudflare Worker, `PrGateEvaluatorWorkflow`, Zero Trust Manifest Flow, and `/api/apps/status`. |
-| **Asset** | **App Manifests (`apps/`)** | Governed by this router | [`README.md`](./README.md) | Declarative GitHub App (`apps/github/*`) and Google Cloud (`apps/gcloud/org-workspace`) manifests + `description.md`. |
+|   Layer   | Structural Unit                  | Context Router                                     | Documentation                                      | Responsibility                                                                                                        |
+| :-------: | :------------------------------- | :------------------------------------------------- | :------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+|   **3**   | **Go Token Broker (`broker/`)**  | [`broker/AGENTS.md`](./broker/AGENTS.md)           | [`broker/README.md`](./broker/README.md)           | Go STS vending down-scoped 1h GitHub IATs with OIDC JWKS and 55m memory cache.                                        |
+|   **3**   | **Portal Core (`portal/core/`)** | [`portal/core/AGENTS.md`](./portal/core/AGENTS.md) | [`portal/core/README.md`](./portal/core/README.md) | Shared TypeScript contracts (`IAppRecord`, `IAppLiveStatus`, `PORTAL_API_ROUTES`).                                    |
+|   **3**   | **Portal Web (`portal/web/`)**   | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md)   | [`portal/web/README.md`](./portal/web/README.md)   | React 19 + Vite + FSD frontend SPA (`identity-portal.tupynambalucas.dev`).                                            |
+|   **3**   | **Portal API (`portal/api/`)**   | [`portal/api/AGENTS.md`](./portal/api/AGENTS.md)   | [`portal/api/README.md`](./portal/api/README.md)   | Cloudflare Worker, `PrGateEvaluatorWorkflow`, Zero Trust Manifest Flow, and `/api/apps/status`.                       |
+| **Asset** | **App Manifests (`apps/`)**      | Governed by this router                            | [`README.md`](./README.md)                         | Declarative GitHub App (`apps/github/*`) and Google Cloud (`apps/gcloud/org-workspace`) manifests + `description.md`. |
 
 ## Operational & Security Guardrails
 

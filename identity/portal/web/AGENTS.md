@@ -8,7 +8,7 @@
 
 # Identity Portal Web SPA Agent Context Router (`@tupynambalucas-dev/identity-portal-web`)
 
-This document serves as the Layer-3 context router for `@tupynambalucas-dev/identity-portal-web`, the React 19 + Vite + Tailwind CSS v4 Feature-Sliced Design (FSD) frontend served as static assets on `https://apps.tupynambalucas.dev`.
+This document serves as the Layer-3 context router for `@tupynambalucas-dev/identity-portal-web`, the React 19 + Vite + Tailwind CSS v4 Feature-Sliced Design (FSD) frontend served as static assets on `https://identity-portal.tupynambalucas.dev`.
 
 ## Architectural Boundaries & Ubiquitous Language
 

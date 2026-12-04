@@ -247,13 +247,13 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
         <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <a
-              href="https://apps.tupynambalucas.dev/privacy"
+              href="https://identity-portal.tupynambalucas.dev/privacy"
               className="text-blue-400 hover:text-blue-300 font-medium"
             >
               Política de Privacidade &rarr;
             </a>
             <a
-              href="https://apps.tupynambalucas.dev/terms"
+              href="https://identity-portal.tupynambalucas.dev/terms"
               className="text-slate-400 hover:text-slate-200 font-medium"
             >
               Termos de Serviço
