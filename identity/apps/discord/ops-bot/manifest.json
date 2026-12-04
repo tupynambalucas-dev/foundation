@@ -28,7 +28,7 @@
     "landingUrl": "/apps/ops-bot",
     "page": {
       "subtitle": "Discord Operations Control-Plane Bot (Stateless REST API v10)",
-      "identityType": "Discord Bot Application (tupynambalucas.dev Ops)",
+      "identityType": "Discord Bot Application (tupynambalucas.dev)",
       "highlights": [
         {
           "title": "Zero Hosting Control Plane",
@@ -40,7 +40,7 @@
         },
         {
           "title": "Serverless Interactions Ready",
-          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted directly at https://notify.tupynambalucas.dev/api/discord/interactions if slash commands are needed."
+          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-discord Worker at https://discord.tupynambalucas.dev/api/interactions/ops-bot."
         }
       ],
       "externalDocsUrl": "https://docs.discord.com/developers/interactions/overview",
