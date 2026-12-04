@@ -1,12 +1,12 @@
-<!-- portal-summary: Corporate Discord Operations Bot managing channel topology and scoped webhooks for tupynambalucas.dev Ops via stateless REST API v10. -->
+<!-- portal-summary: Corporate Discord Operations Bot managing hybrid server channel topology, RBAC, and scoped webhooks for tupynambalucas.dev via stateless REST API v10. -->
 
 # `tupynambalucas-ops-bot`
 
-Corporate machine identity for managing the private `tupynambalucas.dev Ops` Discord server through the `@tupynambalucas-dev/mcp-notifications` control plane.
+Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord server (public `Community` + private `Operations` RBAC) through the `@tupynambalucas-dev/mcp-notifications` control plane.
 
 ## Purpose & Scope
 
-- Provisions and reconciles the `Operations` category and operational alert channels (`#contact-inbox`, `#identity-alerts`, `#security-gates`, `#deployments`).
+- Provisions and reconciles the private `Operations` category (`@everyone: VIEW_CHANNEL = Deny`) and operational alert channels (`#identity-alerts`, `#pull-requests`, `#contact-inbox`, `#security-gates`, `#deployments`).
 - Creates, audits, and rotates channel-scoped incoming webhooks consumed by the `tupynambalucas-notifications` Cloudflare Edge Worker (`platform/communications/notifications/`).
 - Operates with zero persistent hosting in REST control-plane mode (`https://discord.com/api/v10`).
 
