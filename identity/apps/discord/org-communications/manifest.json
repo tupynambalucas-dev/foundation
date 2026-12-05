@@ -2,7 +2,7 @@
   "provider": "discord",
   "scope": "org",
   "discord": {
-    "app_name": "tupynambalucas-ops-bot",
+    "app_name": "tupynambalucas-org-communications",
     "permissions_bitfield": "536890384",
     "permissions": [
       "MANAGE_CHANNELS",
@@ -12,9 +12,9 @@
       "MANAGE_WEBHOOKS"
     ],
     "hosting_mode": "rest-control-plane",
-    "consumers": ["agent-mesh/notifications"],
+    "consumers": ["agent-mesh/communications"],
     "branding": {
-      "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/ops-bot",
+      "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/org-communications",
       "privacy_policy_url": "https://identity-portal.tupynambalucas.dev/privacy",
       "terms_of_service_url": "https://identity-portal.tupynambalucas.dev/terms"
     }
@@ -23,16 +23,16 @@
     "order": 6,
     "displayProvider": "discord",
     "tier": "Bot Application",
-    "displayName": "tupynambalucas-ops-bot",
+    "displayName": "tupynambalucas-org-communications",
     "infisicalPath": "/communications/notifications",
-    "landingUrl": "/apps/ops-bot",
+    "landingUrl": "/apps/org-communications",
     "page": {
-      "subtitle": "Discord Operations Control-Plane Bot (Stateless REST API v10)",
-      "identityType": "Discord Bot Application (tupynambalucas.dev)",
+      "subtitle": "Discord Communications Control-Plane Application (Stateless REST API v10)",
+      "identityType": "Discord Application (tupynambalucas.dev)",
       "highlights": [
         {
           "title": "Zero Hosting Control Plane",
-          "description": "Operates statelessly via Discord REST API v10 through @tupynambalucas-dev/mcp-notifications to provision and audit categories, channels, and webhooks without a 24/7 Gateway server."
+          "description": "Operates statelessly via Discord REST API v10 through @tupynambalucas-dev/mcp-communications to provision and audit categories, channels, and webhooks without a 24/7 Gateway server."
         },
         {
           "title": "Least-Privilege Credential Separation",
@@ -40,7 +40,7 @@
         },
         {
           "title": "Serverless Interactions Ready",
-          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-discord Worker at https://discord.tupynambalucas.dev/api/interactions/ops-bot."
+          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-discord Worker at https://discord.tupynambalucas.dev/api/interactions/org-communications."
         }
       ],
       "externalDocsUrl": "https://docs.discord.com/developers/interactions/overview",

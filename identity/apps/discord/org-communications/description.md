@@ -1,8 +1,8 @@
-<!-- portal-summary: Corporate Discord Operations Bot managing hybrid server channel topology, RBAC, and scoped webhooks for tupynambalucas.dev via stateless REST API v10. -->
+<!-- portal-summary: Corporate Discord Communications Application managing hybrid server channel topology, RBAC, and scoped webhooks for tupynambalucas.dev via stateless REST API v10. -->
 
-# `tupynambalucas-ops-bot`
+# `tupynambalucas-org-communications`
 
-Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord server (public `Community` + private `Operations` RBAC) through the `@tupynambalucas-dev/mcp-notifications` control plane.
+Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord server (public `Community` + private `Operations` RBAC) through the `@tupynambalucas-dev/mcp-communications` control plane.
 
 ## Purpose & Scope
 
