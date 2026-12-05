@@ -467,8 +467,8 @@ describe("HTTP Handlers (Webhooks & Manifest Callback)", () => {
       (a) => a.provider === "discord",
     );
     assert.equal(discordApps.length, 1);
-    assert.equal(discordApps[0]?.slug, "ops-bot");
-    assert.equal(discordApps[0]?.landingUrl, "/apps/ops-bot");
+    assert.equal(discordApps[0]?.slug, "org-communications");
+    assert.equal(discordApps[0]?.landingUrl, "/apps/org-communications");
     const discordScopes = new Set(discordApps[0]?.scopes || []);
     assert.ok(discordScopes.has("MANAGE_CHANNELS"));
     assert.ok(discordScopes.has("MANAGE_WEBHOOKS"));
