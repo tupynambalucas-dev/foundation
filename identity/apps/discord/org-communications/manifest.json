@@ -12,7 +12,7 @@
       "MANAGE_WEBHOOKS"
     ],
     "hosting_mode": "rest-control-plane",
-    "consumers": ["agent-mesh/communications"],
+    "consumers": ["agent-mesh/discord"],
     "branding": {
       "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/org-communications",
       "privacy_policy_url": "https://identity-portal.tupynambalucas.dev/privacy",
@@ -24,7 +24,7 @@
     "displayProvider": "discord",
     "tier": "Bot Application",
     "displayName": "tupynambalucas-org-communications",
-    "infisicalPath": "/communications/notifications",
+    "infisicalPath": "/communications/discord",
     "landingUrl": "/apps/org-communications",
     "page": {
       "subtitle": "Discord Communications Control-Plane Application (Stateless REST API v10)",
@@ -32,15 +32,15 @@
       "highlights": [
         {
           "title": "Zero Hosting Control Plane",
-          "description": "Operates statelessly via Discord REST API v10 through @tupynambalucas-dev/mcp-communications to provision and audit categories, channels, and webhooks without a 24/7 Gateway server."
+          "description": "Operates statelessly via Discord REST API v10 through @tupynambalucas-dev/mcp-discord to provision and audit categories, channels, and webhooks without a 24/7 Gateway server."
         },
         {
           "title": "Least-Privilege Credential Separation",
-          "description": "DISCORD_BOT_TOKEN stays isolated in Infisical for agent control-plane operations; the production Cloudflare Worker tupynambalucas-notifications only holds channel-scoped webhook URLs."
+          "description": "DISCORD_BOT_TOKEN stays isolated in Infisical for agent control-plane operations; the production Cloudflare Worker tupynambalucas-communications-notifications only holds channel-scoped webhook URLs."
         },
         {
           "title": "Serverless Interactions Ready",
-          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-discord Worker at https://discord.tupynambalucas.dev/api/interactions/org-communications."
+          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-communications-discord Worker at https://discord.tupynambalucas.dev/api/interactions/org-communications."
         }
       ],
       "externalDocsUrl": "https://docs.discord.com/developers/interactions/overview",
