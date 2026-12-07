@@ -11,6 +11,6 @@ Declarative Single Source of Truth (SSOT) manifest for the corporate Discord Com
 
 - **Permission Integer**: `536890384` (`MANAGE_CHANNELS` | `VIEW_CHANNEL` | `SEND_MESSAGES` | `EMBED_LINKS` | `MANAGE_WEBHOOKS`)
 - **OAuth2 Scopes**: `bot applications.commands` (ready for serverless HTTP Interactions)
-- **Hosting Mode**: `rest-control-plane` (zero server required; future HTTP Interactions in dedicated `tupynambalucas-discord` Worker at `https://discord.tupynambalucas.dev/api/interactions/org-communications`)
-- **Infisical Vault Path**: `/communications/notifications` (`DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`)
-- **Consumer**: `@tupynambalucas-dev/mcp-communications` (`agent-mesh`)
+- **Hosting Mode**: `rest-control-plane` (zero server required; future HTTP Interactions in dedicated `tupynambalucas-communications-discord` Worker at `https://discord.tupynambalucas.dev/api/interactions/org-communications`)
+- **Infisical Vault Path**: `/communications/discord` (`DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`)
+- **Consumer**: `@tupynambalucas-dev/mcp-discord` (`agent-mesh`)

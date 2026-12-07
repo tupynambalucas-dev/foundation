@@ -29,7 +29,7 @@
   "services": [
     {
       "binding": "NOTIFICATIONS",
-      "service": "tupynambalucas-notifications"
+      "service": "tupynambalucas-communications-notifications"
     }
   ],
   "triggers": {

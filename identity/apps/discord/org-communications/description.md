@@ -2,18 +2,18 @@
 
 # `tupynambalucas-org-communications`
 
-Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord server (public `Community` + private `Operations` RBAC) through the `@tupynambalucas-dev/mcp-communications` control plane.
+Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord server (public `Community` + private `Operations` RBAC) through the `@tupynambalucas-dev/mcp-discord` control plane.
 
 ## Purpose & Scope
 
 - Provisions and reconciles the private `Operations` category (`@everyone: VIEW_CHANNEL = Deny`) and operational alert channels (`#identity-alerts`, `#pull-requests`, `#contact-inbox`, `#security-gates`, `#deployments`).
-- Creates, audits, and rotates channel-scoped incoming webhooks consumed by the `tupynambalucas-notifications` Cloudflare Edge Worker (`platform/communications/notifications/`).
+- Creates, audits, and rotates channel-scoped incoming webhooks consumed by the `tupynambalucas-communications-notifications` Cloudflare Edge Worker (`platform/communications/notifications/`).
 - Operates with zero persistent hosting in REST control-plane mode (`https://discord.com/api/v10`).
 
 ## Security & Privilege Separation
 
 - Permission bitfield `536890384` grants strictly `MANAGE_CHANNELS`, `VIEW_CHANNEL`, `SEND_MESSAGES`, `EMBED_LINKS`, and `MANAGE_WEBHOOKS` (no Administrator permission, no privileged intents).
-- `DISCORD_BOT_TOKEN` is stored exclusively in Infisical Cloud (`/communications/notifications`) and never injected into production Cloudflare Workers.
+- `DISCORD_BOT_TOKEN` is stored exclusively in Infisical Cloud (`/communications/discord`) and never injected into production Cloudflare Workers.
 
 ## Compliance
 
