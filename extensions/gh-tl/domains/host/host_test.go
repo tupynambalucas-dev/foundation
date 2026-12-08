@@ -73,3 +73,15 @@ func TestNewHostCmdWiring(t *testing.T) {
 		t.Fatalf("expected host prepare to execute without error, got: %v", err)
 	}
 }
+
+func TestClassifyCFVersionOutput(t *testing.T) {
+	if got := classifyCFVersionOutput("cf · v0.15.0"); got != cfCLIOfficial {
+		t.Fatalf("expected official Cloudflare cf CLI, got %v", got)
+	}
+	if got := classifyCFVersionOutput("cf version 8.7.5+abc123"); got != cfCLICloudFoundryCollision {
+		t.Fatalf("expected Cloud Foundry collision detection, got %v", got)
+	}
+	if got := classifyCFVersionOutput(""); got != cfCLIMissing {
+		t.Fatalf("expected missing status for empty output, got %v", got)
+	}
+}

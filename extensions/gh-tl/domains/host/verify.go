@@ -3,6 +3,7 @@ package host
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -11,6 +12,47 @@ import (
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/internal/contracts"
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/internal/ui"
 )
+
+type cfCLIProbeStatus int
+
+const (
+	cfCLIMissing cfCLIProbeStatus = iota
+	cfCLIOfficial
+	cfCLICloudFoundryCollision
+)
+
+func classifyCFVersionOutput(output string) cfCLIProbeStatus {
+	lower := strings.ToLower(output)
+	if strings.Contains(lower, "cloud foundry") || strings.Contains(lower, "cf.exe version") || strings.Contains(lower, "cf version ") {
+		return cfCLICloudFoundryCollision
+	}
+	if strings.Contains(lower, "cf") {
+		return cfCLIOfficial
+	}
+	return cfCLIMissing
+}
+
+func probeCloudflareCLI() (cfCLIProbeStatus, string) {
+	for _, bin := range []string{"cloudflare", "cf"} {
+		path, err := exec.LookPath(bin)
+		if err != nil {
+			continue
+		}
+		out, err := exec.Command(path, "--version").CombinedOutput()
+		if err != nil {
+			continue
+		}
+		trimmed := strings.TrimSpace(string(out))
+		status := classifyCFVersionOutput(trimmed)
+		if bin == "cloudflare" || status == cfCLIOfficial {
+			return cfCLIOfficial, trimmed
+		}
+		if status == cfCLICloudFoundryCollision {
+			return cfCLICloudFoundryCollision, trimmed
+		}
+	}
+	return cfCLIMissing, ""
+}
 
 func newVerifyCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 	return &cobra.Command{
@@ -78,6 +120,17 @@ func newVerifyCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 				allPassed = false
 			} else {
 				ui.PrintPass(fmt.Sprintf("Gate 5 [WSL Engine]: wsl.exe responsive (%d distributions registered)", len(distros)))
+			}
+
+			// Gate 6: Recommended Cloudflare CLI (cf / cloudflare)
+			switch status, detail := probeCloudflareCLI(); status {
+			case cfCLIOfficial:
+				firstLine := strings.Split(detail, "\n")[0]
+				ui.PrintPass(fmt.Sprintf("Gate 6 [Cloudflare CLI]: Official cf CLI detected (%s)", strings.TrimSpace(firstLine)))
+			case cfCLICloudFoundryCollision:
+				ui.PrintWarn("Gate 6 [Cloudflare CLI]: 'cf' on PATH appears to be Cloud Foundry CLI. Install official Cloudflare CLI via 'npm install --global cf' and invoke 'cloudflare'.")
+			default:
+				ui.PrintInfo("Gate 6 [Cloudflare CLI]: Official cf CLI not detected (recommended: run 'npm install --global cf && cf telemetry disable').")
 			}
 
 			fmt.Println()

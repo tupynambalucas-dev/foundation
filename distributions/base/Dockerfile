@@ -6,6 +6,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LC_ALL=en_US.UTF-8 \
     NODE_MAJOR=22 \
     PNPM_VERSION=12.6.0 \
+    CF_CLI_VERSION=0.15.0 \
+    CF_SEND_TELEMETRY=false \
     GO_VERSION=1.27.3 \
     MANI_VERSION=0.30.0
 
@@ -54,11 +56,15 @@ RUN install -m 0755 -d /etc/apt/keyrings \
     && systemctl disable docker.service \
     && systemctl enable docker.socket
 
-# 3. Node.js v22 LTS & pnpm v12
+# 3. Node.js v22 LTS, pnpm v12, and official Cloudflare CLI (cf / cloudflare)
 RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && corepack enable \
-    && corepack prepare pnpm@${PNPM_VERSION} --activate
+    && corepack prepare pnpm@${PNPM_VERSION} --activate \
+    && npm install --global cf@${CF_CLI_VERSION} \
+    && printf 'export CF_SEND_TELEMETRY=false\n' > /etc/profile.d/cloudflare-cf.sh \
+    && chmod 0644 /etc/profile.d/cloudflare-cf.sh \
+    && cf --version && cloudflare --version
 
 # 4. Go Runtime & Mani CLI Orchestrator
 RUN ARCH=$(dpkg --print-architecture) \
