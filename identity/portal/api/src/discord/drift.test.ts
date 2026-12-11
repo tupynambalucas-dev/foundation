@@ -59,16 +59,11 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
 
     const patchBody = buildDiscordPatchPayload(orgCommsTier, diffs);
     assert.equal(patchBody.description, orgCommsTier.description);
-    assert.deepEqual(patchBody.install_params, {
-      scopes: ["bot", "applications.commands"],
-      permissions: "19099617980159",
-    });
+    assert.equal(patchBody.install_params, null);
+    assert.equal(patchBody.custom_install_url, null);
     assert.deepEqual(patchBody.integration_types_config, {
       "0": {
-        oauth2_install_params: {
-          scopes: ["bot", "applications.commands"],
-          permissions: "19099617980159",
-        },
+        oauth2_install_params: null,
       },
     });
     assert.deepEqual(patchBody.tags, orgCommsTier.tags);
@@ -98,10 +93,7 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
           privacy_policy_url: orgCommsTier.privacyPolicyUrl,
           bot_public: false,
           tags: orgCommsTier.tags,
-          install_params: {
-            scopes: orgCommsTier.oauthScopes,
-            permissions: orgCommsTier.permissionsBitfield,
-          },
+          install_params: null,
         });
       }
 
