@@ -3,6 +3,7 @@
   "scope": "org",
   "discord": {
     "app_name": "tupynambalucas-org-comms",
+    "application_id": "1580966648729309277",
     "permissions_bitfield": "805325968",
     "permissions": [
       "MANAGE_CHANNELS",
