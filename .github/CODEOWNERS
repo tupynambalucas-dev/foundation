@@ -1,2 +1,6 @@
-# Global Ownership - tupynambalucas-dev/workstation
+# Global Ownership - tupynambalucas-dev/foundation
 * @tupynambalucas-dev/core-maintainers
+
+# Critical Identity, Workflows, and Governance
+/.github/ @tupynambalucas-dev/core-maintainers @tupynambalucas-dev/lead-architects
+/identity/ @tupynambalucas-dev/core-maintainers @tupynambalucas-dev/lead-architects

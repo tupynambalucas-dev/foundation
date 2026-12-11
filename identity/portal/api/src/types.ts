@@ -9,8 +9,28 @@ export interface AppDriftPointerAlert {
   checkedAt?: string;
 }
 
+export interface PlatformAlertDispatchPayload {
+  channel:
+    | "contact"
+    | "identity"
+    | "prs"
+    | "security"
+    | "deploys"
+    | "releases"
+    | "changelogs";
+  severity?: "info" | "warning" | "critical" | "success";
+  title: string;
+  summary: string;
+  source?: string;
+  details?: Record<string, string>;
+  actionUrl?: string;
+  sendEmail?: boolean;
+  sendDiscord?: boolean;
+}
+
 export interface NotificationsServiceBinding {
   dispatchAppChange(alert: AppDriftPointerAlert): Promise<{ ok: boolean }>;
+  dispatchAlert?(alert: PlatformAlertDispatchPayload): Promise<{ ok: boolean }>;
 }
 
 export interface PortalEnv {
