@@ -3,12 +3,14 @@
   "scope": "org",
   "discord": {
     "app_name": "tupynambalucas-org-communications",
-    "permissions_bitfield": "536890384",
+    "permissions_bitfield": "805325968",
     "permissions": [
       "MANAGE_CHANNELS",
+      "VIEW_AUDIT_LOG",
       "VIEW_CHANNEL",
       "SEND_MESSAGES",
       "EMBED_LINKS",
+      "MANAGE_ROLES",
       "MANAGE_WEBHOOKS"
     ],
     "hosting_mode": "rest-control-plane",
