@@ -1,4 +1,5 @@
 import React from "react";
+import { DISCORD_APP_TIERS } from "@tupynambalucas-dev/identity-portal-core";
 import { APPS_DATA } from "@/domains/apps/apps.data";
 import { useLiveAppStatus } from "@/domains/apps/hooks/useLiveAppStatus";
 import { Badge } from "@/shared/ui/Badge";
@@ -21,6 +22,19 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   if (!app) {
     return <NotFoundView />;
   }
+
+  const discordTier =
+    app.provider === "discord"
+      ? DISCORD_APP_TIERS.find((item) => item.slug === app.slug)
+      : undefined;
+  const discordAppId =
+    app.appId && /^\d+$/.test(app.appId)
+      ? app.appId
+      : discordTier?.applicationId;
+  const discordInstallUrl =
+    discordTier && discordAppId
+      ? `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(discordAppId)}&permissions=${encodeURIComponent(discordTier.permissionsBitfield)}&integration_type=0&scope=${encodeURIComponent(discordTier.oauthScopes.join(" "))}`
+      : null;
 
   const providerLabel = {
     github: "GitHub App",
@@ -227,6 +241,39 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               </a>
             </div>
           )}
+
+        {app.provider === "discord" && discordTier && discordInstallUrl && (
+          <div className="mb-8 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-indigo-200">
+              Bot Discord declarado em SSOT (Application ID{" "}
+              <code className="font-mono">{discordAppId}</code>, bitfield{" "}
+              <code className="font-mono">
+                {discordTier.permissionsBitfield}
+              </code>
+              ). Instalacao restrita ao servidor organizacional (Guild Install).
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={discordInstallUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-500 text-white hover:bg-indigo-400 transition-colors"
+              >
+                Instalar no Servidor (OAuth2)
+                <ExternalLinkIcon size={12} />
+              </a>
+              <a
+                href={`https://discord.com/developers/applications/${encodeURIComponent(discordAppId ?? "")}/information`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors"
+              >
+                Developer Portal
+                <ExternalLinkIcon size={12} />
+              </a>
+            </div>
+          </div>
+        )}
 
         {app.provider === "github" &&
           (app.liveState === "unprovisioned" ||
