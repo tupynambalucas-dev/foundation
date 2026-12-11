@@ -12,7 +12,7 @@ Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord 
 
 ## Security & Privilege Separation
 
-- Permission bitfield `536890384` grants strictly `MANAGE_CHANNELS`, `VIEW_CHANNEL`, `SEND_MESSAGES`, `EMBED_LINKS`, and `MANAGE_WEBHOOKS` (no Administrator permission, no privileged intents).
+- Permission bitfield `805325968` grants strictly `MANAGE_CHANNELS`, `VIEW_AUDIT_LOG`, `VIEW_CHANNEL`, `SEND_MESSAGES`, `EMBED_LINKS`, `MANAGE_ROLES` (required by Discord REST API v10 for `PUT /channels/{id}/permissions/{overwrite}`), and `MANAGE_WEBHOOKS` (no `Administrator`, no `Manage Guild`, no privileged intents).
 - `DISCORD_BOT_TOKEN` is stored exclusively in Infisical Cloud (`/communications/discord`) and never injected into production Cloudflare Workers.
 
 ## Compliance
