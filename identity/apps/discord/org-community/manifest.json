@@ -3,6 +3,7 @@
   "scope": "org",
   "discord": {
     "app_name": "tupynambalucas-org-community",
+    "application_id": "1581000101382459445",
     "permissions_bitfield": "19028852730944",
     "permissions": [
       "ADD_REACTIONS",

@@ -3,6 +3,7 @@
   "scope": "org",
   "discord": {
     "app_name": "tupynambalucas-org-ops",
+    "application_id": "1581000517096570933",
     "permissions_bitfield": "2147568640",
     "permissions": [
       "VIEW_CHANNEL",
@@ -15,7 +16,6 @@
     "public_bot": false,
     "tags": ["ops", "slash-commands", "devops", "serverless"],
     "hosting_mode": "http-interactions",
-    "interactions_endpoint_url": "https://discord.tupynambalucas.dev/api/interactions/org-ops",
     "consumers": ["platform/communications/discord"],
     "branding": {
       "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/org-ops",

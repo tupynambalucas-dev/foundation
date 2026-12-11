@@ -279,9 +279,7 @@ export function buildDiscordPatchPayload(
       payload.install_params = null;
       payload.custom_install_url = null;
       payload.integration_types_config = {
-        "0": {
-          oauth2_install_params: null,
-        },
+        "0": {},
       };
     } else {
       const installParams = {
@@ -376,7 +374,7 @@ export async function resolveDiscordBotToken(
       );
       const token =
         secrets[`${tier.secretPrefix}_DISCORD_BOT_TOKEN`] ||
-        secrets.DISCORD_BOT_TOKEN ||
+        (tier.slug === "org-comms" ? secrets.DISCORD_BOT_TOKEN : null) ||
         null;
       if (token) return token;
     } catch {
