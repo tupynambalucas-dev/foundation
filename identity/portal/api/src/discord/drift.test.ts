@@ -12,11 +12,11 @@ import {
 describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
   const orgCommsTier = DISCORD_APP_TIERS.find((t) => t.slug === "org-comms");
 
-  it("auto-discovers org-comms Discord tier with canonical bitfield 805325968", () => {
+  it("auto-discovers org-comms Discord tier with canonical bitfield 19099617980151", () => {
     assert.ok(orgCommsTier, "org-comms tier must exist in registry");
     assert.equal(orgCommsTier.name, "tupynambalucas-org-comms");
     assert.ok(orgCommsTier.name.length >= 2 && orgCommsTier.name.length <= 32);
-    assert.equal(orgCommsTier.permissionsBitfield, "805325968");
+    assert.equal(orgCommsTier.permissionsBitfield, "19099617980151");
     assert.equal(orgCommsTier.publicBot, false);
   });
 
@@ -49,13 +49,13 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
     assert.equal(patchBody.description, orgCommsTier.description);
     assert.deepEqual(patchBody.install_params, {
       scopes: ["bot", "applications.commands"],
-      permissions: "805325968",
+      permissions: "19099617980151",
     });
     assert.deepEqual(patchBody.integration_types_config, {
       "0": {
         oauth2_install_params: {
           scopes: ["bot", "applications.commands"],
-          permissions: "805325968",
+          permissions: "19099617980151",
         },
       },
     });
