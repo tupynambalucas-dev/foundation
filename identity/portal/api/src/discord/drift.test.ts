@@ -23,11 +23,13 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
       (t) => t.slug === "org-community",
     );
     assert.ok(orgCommunityTier, "org-community tier must exist in registry");
+    assert.equal(orgCommunityTier.applicationId, "1581000101382459445");
     assert.equal(orgCommunityTier.permissionsBitfield, "19028852730944");
     assert.equal(orgCommunityTier.hostingMode, "gateway");
 
     const orgOpsTier = DISCORD_APP_TIERS.find((t) => t.slug === "org-ops");
     assert.ok(orgOpsTier, "org-ops tier must exist in registry");
+    assert.equal(orgOpsTier.applicationId, "1581000517096570933");
     assert.equal(orgOpsTier.permissionsBitfield, "2147568640");
     assert.equal(orgOpsTier.hostingMode, "http-interactions");
   });
@@ -62,9 +64,7 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
     assert.equal(patchBody.install_params, null);
     assert.equal(patchBody.custom_install_url, null);
     assert.deepEqual(patchBody.integration_types_config, {
-      "0": {
-        oauth2_install_params: null,
-      },
+      "0": {},
     });
     assert.deepEqual(patchBody.tags, orgCommsTier.tags);
     assert.equal("name" in patchBody, false);

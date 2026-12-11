@@ -60,6 +60,8 @@ jobs:
         if: github.event_name == 'push'
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          ORG_COMMUNITY_DISCORD_BOT_TOKEN: ${{ secrets.ORG_COMMUNITY_DISCORD_BOT_TOKEN }}
+          ORG_OPS_DISCORD_BOT_TOKEN: ${{ secrets.ORG_OPS_DISCORD_BOT_TOKEN }}
         run: |
           CHANGED_DISCORD=$(git diff --name-only HEAD~1 HEAD -- 'identity/apps/discord/*/*' || true)
           if [ -z "$CHANGED_DISCORD" ]; then
