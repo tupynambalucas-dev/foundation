@@ -354,7 +354,7 @@ export async function resolveDiscordBotToken(
     }
   }
 
-  if (tier.slug === "org-communications" && env?.DISCORD_BOT_TOKEN) {
+  if (tier.slug === "org-comms" && env?.DISCORD_BOT_TOKEN) {
     return env.DISCORD_BOT_TOKEN;
   }
 

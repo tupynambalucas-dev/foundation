@@ -2,7 +2,7 @@
   "provider": "discord",
   "scope": "org",
   "discord": {
-    "app_name": "tupynambalucas-org-communications",
+    "app_name": "tupynambalucas-org-comms",
     "permissions_bitfield": "805325968",
     "permissions": [
       "MANAGE_CHANNELS",
@@ -19,7 +19,7 @@
     "hosting_mode": "rest-control-plane",
     "consumers": ["agent-mesh/discord"],
     "branding": {
-      "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/org-communications",
+      "homepage_url": "https://identity-portal.tupynambalucas.dev/apps/org-comms",
       "privacy_policy_url": "https://identity-portal.tupynambalucas.dev/privacy",
       "terms_of_service_url": "https://identity-portal.tupynambalucas.dev/terms"
     }
@@ -28,9 +28,9 @@
     "order": 6,
     "displayProvider": "discord",
     "tier": "Bot Application",
-    "displayName": "tupynambalucas-org-communications",
+    "displayName": "tupynambalucas-org-comms",
     "infisicalPath": "/communications/discord",
-    "landingUrl": "/apps/org-communications",
+    "landingUrl": "/apps/org-comms",
     "page": {
       "subtitle": "Discord Communications Control-Plane Application (Stateless REST API v10)",
       "identityType": "Discord Application (tupynambalucas.dev)",
@@ -45,7 +45,7 @@
         },
         {
           "title": "Serverless Interactions Ready",
-          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-communications-discord Worker at https://discord.tupynambalucas.dev/api/interactions/org-communications."
+          "description": "Designed to evolve into HTTP Interactions (Ed25519 signature verification) hosted in the dedicated tupynambalucas-communications-discord Worker at https://discord.tupynambalucas.dev/api/interactions/org-comms."
         }
       ],
       "externalDocsUrl": "https://docs.discord.com/developers/interactions/overview",

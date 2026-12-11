@@ -110,7 +110,7 @@ describe("scheduled-drift: daily audit, webhook auto-reconcile, and zero-leakage
       ) {
         return Response.json({
           id: "777666555444333222",
-          name: "tupynambalucas-org-communications",
+          name: "tupynambalucas-org-comms",
           description: "Outdated Discord description",
           terms_of_service_url:
             "https://identity-portal.tupynambalucas.dev/terms",
@@ -140,18 +140,15 @@ describe("scheduled-drift: daily audit, webhook auto-reconcile, and zero-leakage
 
     const summary = await runScheduledDriftAudit(env, { fetcher });
 
-    assert.equal(
-      summary.discordAppsReconciled.includes("org-communications"),
-      true,
-    );
+    assert.equal(summary.discordAppsReconciled.includes("org-comms"), true);
     assert.equal(discordPatches.length, 1);
     assert.equal("description" in discordPatches[0], true);
     assert.equal("install_params" in discordPatches[0], true);
     assert.equal("tags" in discordPatches[0], true);
 
-    assert.equal(summary.alertsDispatched.includes("org-communications"), true);
+    assert.equal(summary.alertsDispatched.includes("org-comms"), true);
     const discordAlert = dispatchedAlerts.find(
-      (a) => a.appSlug === "org-communications",
+      (a) => a.appSlug === "org-comms",
     );
     assert.ok(discordAlert);
     assert.equal(discordAlert.provider, "discord");
@@ -159,7 +156,7 @@ describe("scheduled-drift: daily audit, webhook auto-reconcile, and zero-leakage
     assert.equal(discordAlert.driftCount, 1);
     assert.equal(
       discordAlert.portalDriftUrl,
-      "https://identity-portal.tupynambalucas.dev/apps/org-communications/drift",
+      "https://identity-portal.tupynambalucas.dev/apps/org-comms/drift",
     );
   });
 });
