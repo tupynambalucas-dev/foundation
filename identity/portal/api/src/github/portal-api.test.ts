@@ -808,7 +808,8 @@ describe("Immutable App-ID Drift Detection & Zero Trust Admin Endpoints", () => 
     );
     assert.equal(okAll.status, 200);
     const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
-    assert.equal(allReport.apps.length, 4);
+    assert.equal(allReport.apps.length, 5);
+    assert.ok(allReport.apps.some((a) => a.slug === "org-communications"));
   });
 });
 

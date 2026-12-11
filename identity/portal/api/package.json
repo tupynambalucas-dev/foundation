@@ -12,6 +12,7 @@
     "build": "tsc -b",
     "typecheck": "tsc -b",
     "test": "node --import tsx --test src/**/*.test.ts",
+    "reconcile:discord": "tsx ./src/discord/reconcile-cli.ts",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

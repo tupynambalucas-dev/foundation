@@ -99,15 +99,16 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
         )}
 
         <div className="flex items-center gap-3">
-          {app.provider === "github" && app.liveState === "drifted" && (
-            <a
-              href={`/apps/${encodeURIComponent(app.slug)}/drift`}
-              className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"
-            >
-              Ver Drift
-              <ArrowRightIcon size={14} />
-            </a>
-          )}
+          {(app.provider === "github" || app.provider === "discord") &&
+            app.liveState === "drifted" && (
+              <a
+                href={`/apps/${encodeURIComponent(app.slug)}/drift`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"
+              >
+                Ver Drift
+                <ArrowRightIcon size={14} />
+              </a>
+            )}
           {app.provider === "github" &&
             (app.liveState === "unprovisioned" ||
               app.appId === "Pending Provisioning") && (

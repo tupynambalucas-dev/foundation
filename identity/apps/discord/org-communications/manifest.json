@@ -13,6 +13,9 @@
       "MANAGE_ROLES",
       "MANAGE_WEBHOOKS"
     ],
+    "oauth_scopes": ["bot", "applications.commands"],
+    "public_bot": false,
+    "tags": ["ops", "devops", "notifications", "rbac"],
     "hosting_mode": "rest-control-plane",
     "consumers": ["agent-mesh/discord"],
     "branding": {
