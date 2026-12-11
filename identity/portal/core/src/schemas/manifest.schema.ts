@@ -132,7 +132,10 @@ export const GCloudAppManifestFileSchema = z.object({
 });
 
 export const DiscordManifestPayloadSchema = z.object({
-  app_name: z.string().min(1),
+  app_name: z
+    .string()
+    .min(2, "Discord Application name must be at least 2 characters.")
+    .max(32, "Discord Application name must be at most 32 characters."),
   application_id: z.string().min(1).optional(),
   description: z.string().min(1).max(400).optional(),
   permissions_bitfield: z

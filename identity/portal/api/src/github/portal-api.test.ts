@@ -467,8 +467,8 @@ describe("HTTP Handlers (Webhooks & Manifest Callback)", () => {
       (a) => a.provider === "discord",
     );
     assert.equal(discordApps.length, 1);
-    assert.equal(discordApps[0]?.slug, "org-communications");
-    assert.equal(discordApps[0]?.landingUrl, "/apps/org-communications");
+    assert.equal(discordApps[0]?.slug, "org-comms");
+    assert.equal(discordApps[0]?.landingUrl, "/apps/org-comms");
     const discordScopes = new Set(discordApps[0]?.scopes || []);
     assert.ok(discordScopes.has("MANAGE_CHANNELS"));
     assert.ok(discordScopes.has("MANAGE_WEBHOOKS"));
@@ -809,7 +809,7 @@ describe("Immutable App-ID Drift Detection & Zero Trust Admin Endpoints", () => 
     assert.equal(okAll.status, 200);
     const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
     assert.equal(allReport.apps.length, 5);
-    assert.ok(allReport.apps.some((a) => a.slug === "org-communications"));
+    assert.ok(allReport.apps.some((a) => a.slug === "org-comms"));
   });
 });
 

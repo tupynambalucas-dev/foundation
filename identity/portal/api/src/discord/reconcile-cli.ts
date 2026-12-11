@@ -24,7 +24,7 @@ async function main(): Promise<void> {
     const envKey = `${tier.secretPrefix}_DISCORD_BOT_TOKEN`;
     const botToken =
       process.env[envKey]?.trim() ||
-      (tier.slug === "org-communications"
+      (tier.slug === "org-comms"
         ? process.env.DISCORD_BOT_TOKEN?.trim()
         : undefined);
 

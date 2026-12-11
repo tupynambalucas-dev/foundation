@@ -10,13 +10,12 @@ import {
 } from "./drift";
 
 describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
-  const orgCommsTier = DISCORD_APP_TIERS.find(
-    (t) => t.slug === "org-communications",
-  );
+  const orgCommsTier = DISCORD_APP_TIERS.find((t) => t.slug === "org-comms");
 
-  it("auto-discovers org-communications Discord tier with canonical bitfield 805325968", () => {
-    assert.ok(orgCommsTier, "org-communications tier must exist in registry");
-    assert.equal(orgCommsTier.name, "tupynambalucas-org-communications");
+  it("auto-discovers org-comms Discord tier with canonical bitfield 805325968", () => {
+    assert.ok(orgCommsTier, "org-comms tier must exist in registry");
+    assert.equal(orgCommsTier.name, "tupynambalucas-org-comms");
+    assert.ok(orgCommsTier.name.length >= 2 && orgCommsTier.name.length <= 32);
     assert.equal(orgCommsTier.permissionsBitfield, "805325968");
     assert.equal(orgCommsTier.publicBot, false);
   });
