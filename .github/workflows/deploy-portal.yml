@@ -56,6 +56,18 @@ jobs:
           packageManager: "pnpm"
           command: deploy
 
+      - name: Auto-Reconcile Discord Applications via PATCH /applications/@me
+        if: github.event_name == 'push'
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          CHANGED_DISCORD=$(git diff --name-only HEAD~1 HEAD -- 'identity/apps/discord/*/*' || true)
+          if [ -z "$CHANGED_DISCORD" ]; then
+            echo "No Discord app manifest changes detected."
+            exit 0
+          fi
+          pnpm --filter @tupynambalucas-dev/identity-portal-api reconcile:discord
+
       - name: Notify Edge Notifications Worker on App Manifest Changes
         if: github.event_name == 'push' && env.NOTIFICATIONS_API_KEY != ''
         env:
@@ -82,7 +94,7 @@ jobs:
             manifest_path="identity/apps/${provider}/${slug}/manifest.json"
             app_name="$slug"
             if [ -f "$manifest_path" ]; then
-              app_name=$(node -e "const m = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(m.name || process.argv[2]);" "$manifest_path" "$slug")
+              app_name=$(node -e "const m = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(m.github?.name || m.discord?.app_name || m.gcloud?.app_name || m.name || process.argv[2]);" "$manifest_path" "$slug")
             fi
 
             payload=$(node -e "console.log(JSON.stringify({ provider: process.argv[1], appSlug: process.argv[2], appName: process.argv[3], driftCount: 1, severity: 'warning', trigger: 'manifest-push', portalDriftUrl: 'https://identity-portal.tupynambalucas.dev/apps/' + encodeURIComponent(process.argv[2]) + '/drift' }))" "$provider" "$slug" "$app_name")

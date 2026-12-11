@@ -1,8 +1,13 @@
 import {
+  DISCORD_APP_TIERS,
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
   type IGitHubAppTierSpec,
 } from "@tupynambalucas-dev/identity-portal-core";
+import {
+  reconcileDiscordApplication,
+  resolveDiscordBotToken,
+} from "../discord/drift";
 import { listInfisicalSecrets } from "../infisical/client";
 import type { AppDriftPointerAlert, PortalEnv } from "../types";
 import { evaluateAllTiers, type EvaluateDriftOptions } from "./drift";
@@ -15,6 +20,7 @@ export interface ScheduledDriftSummary {
   totalApps: number;
   driftedApps: number;
   webhooksReconciled: string[];
+  discordAppsReconciled: string[];
   alertsDispatched: string[];
 }
 
@@ -126,6 +132,7 @@ export async function runScheduledDriftAudit(
   const { checkedAt, results } = await evaluateAllTiers(env, options);
 
   const webhooksReconciled: string[] = [];
+  const discordAppsReconciled: string[] = [];
   const alertsDispatched: string[] = [];
   let driftedApps = 0;
 
@@ -135,21 +142,22 @@ export async function runScheduledDriftAudit(
       continue;
     }
 
-    const tier = GITHUB_APP_TIERS.find((t) => t.slug === report.slug);
+    const githubTier = GITHUB_APP_TIERS.find((t) => t.slug === report.slug);
+    const discordTier = DISCORD_APP_TIERS.find((t) => t.slug === report.slug);
     let remainingDiffs = [...report.diffs];
 
-    // Auto-reconcile webhook_url if flagged as autoReconcilable
+    // Auto-reconcile GitHub App webhook_url if flagged as autoReconcilable
     const webhookDiff = remainingDiffs.find(
       (d) => d.field === "webhook_url" && d.autoReconcilable,
     );
-    if (webhookDiff && tier) {
-      const manifest = GITHUB_MANIFESTS_BY_SLUG[tier.slug] as
+    if (webhookDiff && githubTier) {
+      const manifest = GITHUB_MANIFESTS_BY_SLUG[githubTier.slug] as
         { hook_attributes?: { url?: string } } | undefined;
       const expectedHookUrl =
         manifest?.hook_attributes?.url || webhookDiff.expected;
       if (expectedHookUrl) {
         const reconciled = await reconcileWebhookConfig(
-          tier,
+          githubTier,
           expectedHookUrl,
           env,
           fetcher,
@@ -164,6 +172,33 @@ export async function runScheduledDriftAudit(
       }
     }
 
+    // Auto-reconcile Discord Application editable fields via PATCH /applications/@me
+    if (discordTier) {
+      const autoDiscordDiffs = remainingDiffs.filter((d) => d.autoReconcilable);
+      if (autoDiscordDiffs.length > 0) {
+        const botToken = await resolveDiscordBotToken(
+          discordTier,
+          env,
+          fetcher,
+        );
+        if (botToken) {
+          const patchResult = await reconcileDiscordApplication(
+            discordTier,
+            autoDiscordDiffs,
+            botToken,
+            fetcher,
+          );
+          if (patchResult.ok && patchResult.reconciledFields.length > 0) {
+            discordAppsReconciled.push(report.slug);
+            const reconciledSet = new Set(patchResult.reconciledFields);
+            remainingDiffs = remainingDiffs.filter(
+              (d) => !reconciledSet.has(d.field),
+            );
+          }
+        }
+      }
+    }
+
     if (remainingDiffs.length === 0) {
       continue;
     }
@@ -171,14 +206,18 @@ export async function runScheduledDriftAudit(
     driftedApps += 1;
 
     if (env.NOTIFICATIONS) {
+      const provider: AppDriftPointerAlert["provider"] = discordTier
+        ? "discord"
+        : "github";
+      const isCritical = remainingDiffs.some(
+        (d) => d.field === "permissions" || d.field === "bot_public",
+      );
       const pointerAlert: AppDriftPointerAlert = {
-        provider: "github",
+        provider,
         appSlug: report.slug,
         appName: report.expectedName,
         driftCount: remainingDiffs.length,
-        severity: remainingDiffs.some((d) => d.field === "permissions")
-          ? "critical"
-          : "warning",
+        severity: isCritical ? "critical" : "warning",
         trigger: "scheduled-drift",
         portalDriftUrl: `${PORTAL_BASE_URL}/apps/${encodeURIComponent(report.slug)}/drift`,
         checkedAt,
@@ -197,6 +236,7 @@ export async function runScheduledDriftAudit(
     totalApps: results.length,
     driftedApps,
     webhooksReconciled,
+    discordAppsReconciled,
     alertsDispatched,
   };
 }

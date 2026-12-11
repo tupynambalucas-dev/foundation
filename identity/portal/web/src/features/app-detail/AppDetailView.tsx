@@ -208,23 +208,25 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           </div>
         )}
 
-        {app.provider === "github" && app.liveState === "drifted" && (
-          <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs text-amber-200">
-              Este GitHub App está provisionado (App ID{" "}
-              <code className="font-mono">{app.appId}</code>), porém apresenta{" "}
-              <strong>{app.driftCount ?? 0}</strong> divergência(s) entre o
-              GitHub ao vivo e o manifesto SSOT no Git.
+        {(app.provider === "github" || app.provider === "discord") &&
+          app.liveState === "drifted" && (
+            <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs text-amber-200">
+                Este {app.provider === "discord" ? "Discord Bot" : "GitHub App"}{" "}
+                está provisionado (App ID{" "}
+                <code className="font-mono">{app.appId}</code>), porém apresenta{" "}
+                <strong>{app.driftCount ?? 0}</strong> divergência(s) entre a
+                plataforma ao vivo e o manifesto SSOT no Git.
+              </div>
+              <a
+                href={`/apps/${encodeURIComponent(app.slug)}/drift`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
+              >
+                Ver Drift (Zero Trust)
+                <ArrowRightIcon size={14} />
+              </a>
             </div>
-            <a
-              href={`/apps/${encodeURIComponent(app.slug)}/drift`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
-            >
-              Ver Drift (Zero Trust)
-              <ArrowRightIcon size={14} />
-            </a>
-          </div>
-        )}
+          )}
 
         {app.provider === "github" &&
           (app.liveState === "unprovisioned" ||

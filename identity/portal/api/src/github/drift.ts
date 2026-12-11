@@ -1,4 +1,5 @@
 import {
+  DISCORD_APP_TIERS,
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
   GITHUB_ORG_SLUG,
@@ -9,6 +10,10 @@ import {
   type IAppLiveStatus,
   type IGitHubAppTierSpec,
 } from "@tupynambalucas-dev/identity-portal-core";
+import {
+  evaluateAllDiscordTiers,
+  evaluateDiscordTierDrift,
+} from "../discord/drift";
 import { listInfisicalSecrets } from "../infisical/client";
 import type { PortalEnv } from "../types";
 import { requireCloudflareAccess } from "./access";
@@ -510,12 +515,15 @@ export async function evaluateAllTiers(
 ): Promise<{ checkedAt: string; results: TierEvaluationResult[] }> {
   const checkedAt = new Date().toISOString();
   const guardianToken = await mintOptionalGuardianToken(env);
-  const results = await Promise.all(
-    GITHUB_APP_TIERS.map((tier) =>
-      evaluateTierDrift(tier, env, checkedAt, guardianToken, options),
+  const [githubResults, discordResults] = await Promise.all([
+    Promise.all(
+      GITHUB_APP_TIERS.map((tier) =>
+        evaluateTierDrift(tier, env, checkedAt, guardianToken, options),
+      ),
     ),
-  );
-  return { checkedAt, results };
+    evaluateAllDiscordTiers(env, checkedAt, options),
+  ]);
+  return { checkedAt, results: [...githubResults, ...discordResults] };
 }
 
 /**
@@ -574,25 +582,41 @@ export async function handleAdminAppDrift(
   }
 
   const tier = GITHUB_APP_TIERS.find((item) => item.slug === slug);
-  if (!tier) {
-    return Response.json(
-      { error: `Unknown GitHub App tier '${slug}'.` },
-      { status: 404 },
+  if (tier) {
+    const checkedAt = new Date().toISOString();
+    const guardianToken = await mintOptionalGuardianToken(env);
+    const evaluation = await evaluateTierDrift(
+      tier,
+      env,
+      checkedAt,
+      guardianToken,
+      options,
     );
+
+    return Response.json(evaluation.driftReport, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
-  const checkedAt = new Date().toISOString();
-  const guardianToken = await mintOptionalGuardianToken(env);
-  const evaluation = await evaluateTierDrift(
-    tier,
-    env,
-    checkedAt,
-    guardianToken,
-    options,
-  );
+  const discordTier = DISCORD_APP_TIERS.find((item) => item.slug === slug);
+  if (discordTier) {
+    const checkedAt = new Date().toISOString();
+    const evaluation = await evaluateDiscordTierDrift(
+      discordTier,
+      env,
+      checkedAt,
+      options,
+    );
 
-  return Response.json(evaluation.driftReport, {
-    status: 200,
-    headers: { "Cache-Control": "no-store" },
-  });
+    return Response.json(evaluation.driftReport, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  return Response.json(
+    { error: `Unknown app tier '${slug}'.` },
+    { status: 404 },
+  );
 }

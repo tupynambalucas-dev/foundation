@@ -83,4 +83,83 @@ describe("scheduled-drift: daily audit, webhook auto-reconcile, and zero-leakage
     assert.equal("diffs" in alert, false);
     assert.equal("permissions" in alert, false);
   });
+
+  it("auto-reconciles Discord editable fields via PATCH /applications/@me and alerts critical on bot_public drift", async () => {
+    const dispatchedAlerts: AppDriftPointerAlert[] = [];
+    const discordPatches: Array<Record<string, unknown>> = [];
+
+    const env: PortalEnv = {
+      ASSETS: {} as Fetcher,
+      PR_GATE_WORKFLOW: {} as Workflow<never>,
+      DISCORD_BOT_TOKEN: "mock-discord-token",
+      NOTIFICATIONS: {
+        dispatchAppChange: async (alert) => {
+          dispatchedAlerts.push(alert);
+          return { ok: true };
+        },
+      },
+    };
+
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+
+      if (
+        url === "https://discord.com/api/v10/applications/@me" &&
+        method === "GET"
+      ) {
+        return Response.json({
+          id: "777666555444333222",
+          name: "tupynambalucas-org-communications",
+          description: "Outdated Discord description",
+          terms_of_service_url:
+            "https://identity-portal.tupynambalucas.dev/terms",
+          privacy_policy_url:
+            "https://identity-portal.tupynambalucas.dev/privacy",
+          bot_public: true,
+          tags: ["ops"],
+          install_params: {
+            scopes: ["bot"],
+            permissions: "536890384",
+          },
+        });
+      }
+
+      if (
+        url === "https://discord.com/api/v10/applications/@me" &&
+        method === "PATCH"
+      ) {
+        discordPatches.push(
+          JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+        );
+        return Response.json({ id: "777666555444333222" });
+      }
+
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch;
+
+    const summary = await runScheduledDriftAudit(env, { fetcher });
+
+    assert.equal(
+      summary.discordAppsReconciled.includes("org-communications"),
+      true,
+    );
+    assert.equal(discordPatches.length, 1);
+    assert.equal("description" in discordPatches[0], true);
+    assert.equal("install_params" in discordPatches[0], true);
+    assert.equal("tags" in discordPatches[0], true);
+
+    assert.equal(summary.alertsDispatched.includes("org-communications"), true);
+    const discordAlert = dispatchedAlerts.find(
+      (a) => a.appSlug === "org-communications",
+    );
+    assert.ok(discordAlert);
+    assert.equal(discordAlert.provider, "discord");
+    assert.equal(discordAlert.severity, "critical");
+    assert.equal(discordAlert.driftCount, 1);
+    assert.equal(
+      discordAlert.portalDriftUrl,
+      "https://identity-portal.tupynambalucas.dev/apps/org-communications/drift",
+    );
+  });
 });

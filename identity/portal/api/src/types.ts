@@ -1,10 +1,10 @@
 export interface AppDriftPointerAlert {
-  provider: 'github' | 'gcloud';
+  provider: "github" | "gcloud" | "discord";
   appSlug: string;
   appName: string;
   driftCount: number;
-  severity?: 'info' | 'warning' | 'critical' | 'success';
-  trigger?: 'scheduled-drift' | 'manifest-push' | 'manual-audit';
+  severity?: "info" | "warning" | "critical" | "success";
+  trigger?: "scheduled-drift" | "manifest-push" | "manual-audit";
   portalDriftUrl?: string;
   checkedAt?: string;
 }
@@ -25,7 +25,9 @@ export interface PortalEnv {
   INFISICAL_CLIENT_ID?: string;
   INFISICAL_CLIENT_SECRET?: string;
   INFISICAL_PROJECT_ID?: string;
+  INFISICAL_PLATFORM_PROJECT_ID?: string;
   INFISICAL_API_URL?: string;
+  DISCORD_BOT_TOKEN?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
   TURNSTILE_SECRET?: string;

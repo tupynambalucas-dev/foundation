@@ -1,10 +1,23 @@
-import { z } from 'zod';
-import { AppPageSpecSchema, AppTierSchema, ProviderTypeSchema } from './app.schema';
+import { z } from "zod";
+import {
+  AppPageSpecSchema,
+  AppTierSchema,
+  ProviderTypeSchema,
+} from "./app.schema";
 
-export const FORBIDDEN_GITHUB_PERMISSIONS = new Set(['team_discussions']);
-export const FORBIDDEN_GITHUB_EVENTS = new Set(['installation', 'installation_repositories']);
+export const FORBIDDEN_GITHUB_PERMISSIONS = new Set(["team_discussions"]);
+export const FORBIDDEN_GITHUB_EVENTS = new Set([
+  "installation",
+  "installation_repositories",
+]);
 
-export const AppScopeNamespaceSchema = z.enum(['org', 'saas', 'client', 'oss', 'dev']);
+export const AppScopeNamespaceSchema = z.enum([
+  "org",
+  "saas",
+  "client",
+  "oss",
+  "dev",
+]);
 export type AppScopeNamespace = z.infer<typeof AppScopeNamespaceSchema>;
 
 export const PortalMetadataSchema = z.object({
@@ -14,10 +27,10 @@ export const PortalMetadataSchema = z.object({
   displayName: z.string().min(1).optional(),
   summary: z.string().min(1).optional(),
   secretPrefix: z.string().min(1).optional(),
-  infisicalPath: z.string().startsWith('/').optional(),
+  infisicalPath: z.string().startsWith("/").optional(),
   fallbackAppId: z.string().min(1).optional(),
   clientId: z.string().min(1).optional(),
-  landingUrl: z.string().startsWith('/').optional(),
+  landingUrl: z.string().startsWith("/").optional(),
   botUserId: z.number().int().positive().optional(),
   canOpenAutomatedPrs: z.boolean().optional(),
   isPrApprover: z.boolean().optional(),
@@ -30,8 +43,11 @@ export const GitHubManifestPayloadSchema = z
     name: z
       .string()
       .min(1)
-      .max(34, 'GitHub App name must be at most 34 characters.')
-      .refine((val) => !val.endsWith('-bot'), 'GitHub App name must not end with -bot.'),
+      .max(34, "GitHub App name must be at most 34 characters.")
+      .refine(
+        (val) => !val.endsWith("-bot"),
+        "GitHub App name must not end with -bot.",
+      ),
     url: z.url(),
     hook_attributes: z
       .object({
@@ -45,14 +61,15 @@ export const GitHubManifestPayloadSchema = z
     default_permissions: z
       .record(z.string(), z.string())
       .refine(
-        (perms) => !Object.keys(perms).some((p) => FORBIDDEN_GITHUB_PERMISSIONS.has(p)),
-        'Manifest declares forbidden/sunset permission (team_discussions).'
+        (perms) =>
+          !Object.keys(perms).some((p) => FORBIDDEN_GITHUB_PERMISSIONS.has(p)),
+        "Manifest declares forbidden/sunset permission (team_discussions).",
       ),
     default_events: z
       .array(z.string())
       .refine(
         (events) => !events.some((e) => FORBIDDEN_GITHUB_EVENTS.has(e)),
-        'Manifest declares built-in event rejected by GitHub Manifest Flow (installation/installation_repositories).'
+        "Manifest declares built-in event rejected by GitHub Manifest Flow (installation/installation_repositories).",
       )
       .optional(),
     description: z.string().optional(),
@@ -68,7 +85,7 @@ export const GCloudScopeEntrySchema = z.object({
 
 export const GCloudManifestPayloadSchema = z.object({
   app_name: z.string().min(1),
-  client_type: z.enum(['desktop', 'service-account', 'hybrid', 'web']),
+  client_type: z.enum(["desktop", "service-account", "hybrid", "web"]),
   project_id: z.string().min(6).max(30),
   support_email: z.email(),
   enabled_apis: z.array(z.string().min(1)).optional(),
@@ -101,14 +118,14 @@ export const GCloudManifestPayloadSchema = z.object({
 export type GCloudManifestPayload = z.infer<typeof GCloudManifestPayloadSchema>;
 
 export const GitHubAppManifestFileSchema = z.object({
-  provider: z.literal('github'),
+  provider: z.literal("github"),
   scope: AppScopeNamespaceSchema,
   github: GitHubManifestPayloadSchema,
   portal: PortalMetadataSchema.default({}),
 });
 
 export const GCloudAppManifestFileSchema = z.object({
-  provider: z.literal('gcloud'),
+  provider: z.literal("gcloud"),
   scope: AppScopeNamespaceSchema,
   gcloud: GCloudManifestPayloadSchema,
   portal: PortalMetadataSchema.default({}),
@@ -117,10 +134,20 @@ export const GCloudAppManifestFileSchema = z.object({
 export const DiscordManifestPayloadSchema = z.object({
   app_name: z.string().min(1),
   application_id: z.string().min(1).optional(),
-  permissions_bitfield: z.string().regex(/^\d+$/, 'permissions_bitfield must be a numeric string'),
+  description: z.string().min(1).max(400).optional(),
+  permissions_bitfield: z
+    .string()
+    .regex(/^\d+$/, "permissions_bitfield must be a numeric string"),
   permissions: z.array(z.string().min(1)).min(1),
-  hosting_mode: z.enum(['rest-control-plane', 'http-interactions', 'gateway']),
+  oauth_scopes: z
+    .array(z.string().min(1))
+    .min(1)
+    .default(["bot", "applications.commands"]),
+  public_bot: z.boolean().default(false),
+  tags: z.array(z.string().min(1).max(20)).max(5).optional(),
+  hosting_mode: z.enum(["rest-control-plane", "http-interactions", "gateway"]),
   interactions_endpoint_url: z.url().optional(),
+  custom_install_url: z.url().optional(),
   consumers: z.array(z.string().min(1)).optional(),
   branding: z.object({
     homepage_url: z.url(),
@@ -128,16 +155,18 @@ export const DiscordManifestPayloadSchema = z.object({
     terms_of_service_url: z.url(),
   }),
 });
-export type DiscordManifestPayload = z.infer<typeof DiscordManifestPayloadSchema>;
+export type DiscordManifestPayload = z.infer<
+  typeof DiscordManifestPayloadSchema
+>;
 
 export const DiscordAppManifestFileSchema = z.object({
-  provider: z.literal('discord'),
+  provider: z.literal("discord"),
   scope: AppScopeNamespaceSchema,
   discord: DiscordManifestPayloadSchema,
   portal: PortalMetadataSchema.default({}),
 });
 
-export const UnifiedAppManifestSchema = z.discriminatedUnion('provider', [
+export const UnifiedAppManifestSchema = z.discriminatedUnion("provider", [
   GitHubAppManifestFileSchema,
   GCloudAppManifestFileSchema,
   DiscordAppManifestFileSchema,

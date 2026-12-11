@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { DISCORD_APP_TIERS } from "@tupynambalucas-dev/identity-portal-core";
+import type { PortalEnv } from "../types";
+import {
+  buildDiscordPatchPayload,
+  computeDiscordAppDriftDiffs,
+  evaluateDiscordTierDrift,
+  reconcileDiscordApplication,
+} from "./drift";
+
+describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
+  const orgCommsTier = DISCORD_APP_TIERS.find(
+    (t) => t.slug === "org-communications",
+  );
+
+  it("auto-discovers org-communications Discord tier with canonical bitfield 805325968", () => {
+    assert.ok(orgCommsTier, "org-communications tier must exist in registry");
+    assert.equal(orgCommsTier.name, "tupynambalucas-org-communications");
+    assert.equal(orgCommsTier.permissionsBitfield, "805325968");
+    assert.equal(orgCommsTier.publicBot, false);
+  });
+
+  it("separates auto-reconcilable fields from Developer-Portal-only manual fields", () => {
+    assert.ok(orgCommsTier);
+    const diffs = computeDiscordAppDriftDiffs(orgCommsTier, {
+      id: "123456789012345678",
+      name: "legacy-bot-name",
+      description: "Outdated description",
+      terms_of_service_url: "https://old.example.com/terms",
+      privacy_policy_url: orgCommsTier.privacyPolicyUrl,
+      bot_public: true,
+      tags: ["old-tag"],
+      install_params: {
+        scopes: ["bot"],
+        permissions: "536890384",
+      },
+    });
+
+    const byField = new Map(diffs.map((d) => [d.field, d]));
+    assert.equal(byField.get("description")?.autoReconcilable, true);
+    assert.equal(byField.get("install_params")?.autoReconcilable, true);
+    assert.equal(byField.get("tags")?.autoReconcilable, true);
+    assert.equal(byField.get("name")?.autoReconcilable, false);
+    assert.equal(byField.get("terms_of_service_url")?.autoReconcilable, false);
+    assert.equal(byField.get("bot_public")?.autoReconcilable, false);
+    assert.equal(byField.has("privacy_policy_url"), false);
+
+    const patchBody = buildDiscordPatchPayload(orgCommsTier, diffs);
+    assert.equal(patchBody.description, orgCommsTier.description);
+    assert.deepEqual(patchBody.install_params, {
+      scopes: ["bot", "applications.commands"],
+      permissions: "805325968",
+    });
+    assert.deepEqual(patchBody.integration_types_config, {
+      "0": {
+        oauth2_install_params: {
+          scopes: ["bot", "applications.commands"],
+          permissions: "805325968",
+        },
+      },
+    });
+    assert.deepEqual(patchBody.tags, orgCommsTier.tags);
+    assert.equal("name" in patchBody, false);
+    assert.equal("terms_of_service_url" in patchBody, false);
+    assert.equal("bot_public" in patchBody, false);
+  });
+
+  it("patches auto-reconcilable fields via PATCH /applications/@me and evaluates live state", async () => {
+    assert.ok(orgCommsTier);
+    const patchCalls: Array<{ url: string; body: Record<string, unknown> }> =
+      [];
+
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+
+      if (
+        url === "https://discord.com/api/v10/applications/@me" &&
+        method === "GET"
+      ) {
+        return Response.json({
+          id: "999888777666555444",
+          name: orgCommsTier.name,
+          description: "Stale description",
+          terms_of_service_url: orgCommsTier.termsOfServiceUrl,
+          privacy_policy_url: orgCommsTier.privacyPolicyUrl,
+          bot_public: false,
+          tags: orgCommsTier.tags,
+          install_params: {
+            scopes: orgCommsTier.oauthScopes,
+            permissions: orgCommsTier.permissionsBitfield,
+          },
+        });
+      }
+
+      if (
+        url === "https://discord.com/api/v10/applications/@me" &&
+        method === "PATCH"
+      ) {
+        patchCalls.push({
+          url,
+          body: JSON.parse(String(init?.body ?? "{}")) as Record<
+            string,
+            unknown
+          >,
+        });
+        return Response.json({ id: "999888777666555444" }, { status: 200 });
+      }
+
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch;
+
+    const env: PortalEnv = {
+      ASSETS: {} as Fetcher,
+      PR_GATE_WORKFLOW: {} as Workflow<never>,
+      DISCORD_BOT_TOKEN: "mock-discord-bot-token",
+    };
+
+    const evaluation = await evaluateDiscordTierDrift(
+      orgCommsTier,
+      env,
+      "2026-12-11T12:00:00.000Z",
+      { fetcher },
+    );
+    assert.equal(evaluation.liveStatus.state, "drifted");
+    assert.equal(evaluation.liveStatus.appId, "999888777666555444");
+    assert.equal(evaluation.driftReport.diffs.length, 1);
+    assert.equal(evaluation.driftReport.diffs[0].field, "description");
+
+    const reconcile = await reconcileDiscordApplication(
+      orgCommsTier,
+      evaluation.driftReport.diffs,
+      "mock-discord-bot-token",
+      fetcher,
+    );
+    assert.equal(reconcile.ok, true);
+    assert.deepEqual(reconcile.reconciledFields, ["description"]);
+    assert.equal(patchCalls.length, 1);
+    assert.equal(patchCalls[0].body.description, orgCommsTier.description);
+  });
+
+  it("gracefully returns unprovisioned when DISCORD_BOT_TOKEN is not yet configured", async () => {
+    assert.ok(orgCommsTier);
+    const env: PortalEnv = {
+      ASSETS: {} as Fetcher,
+      PR_GATE_WORKFLOW: {} as Workflow<never>,
+    };
+    const evaluation = await evaluateDiscordTierDrift(
+      orgCommsTier,
+      env,
+      "2026-12-11T12:00:00.000Z",
+    );
+    assert.equal(evaluation.liveStatus.state, "unprovisioned");
+    assert.equal(evaluation.liveStatus.provisioned, false);
+    assert.equal(evaluation.driftReport.diffs.length, 0);
+  });
+});
