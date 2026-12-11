@@ -181,24 +181,44 @@ export function computeDiscordAppDriftDiffs(
   }
 
   // Auto-reconcilable: Default Install Params & Guild Install context (PATCH /applications/@me)
+  // Discord strictly forbids default install links on Private Bots (publicBot === false).
   const liveInstall = extractLiveInstallParams(liveApp);
-  const expectedInstallStr = formatInstallParams(
-    tier.oauthScopes,
-    tier.permissionsBitfield,
+  const hasLiveInstallLink = Boolean(
+    liveInstall || normalizeUrl(liveApp.custom_install_url),
   );
-  const actualInstallStr = liveInstall
-    ? formatInstallParams(liveInstall.scopes, liveInstall.permissions)
-    : "(not configured)";
-  if (expectedInstallStr !== actualInstallStr) {
-    diffs.push({
-      field: "install_params",
-      label: "Default Install Params (Scopes & Permissions Bitfield)",
-      expected: expectedInstallStr,
-      actual: actualInstallStr,
-      autoReconcilable: true,
-      manualInstruction:
-        "Auto-reconcilable via PATCH /applications/@me (install_params + integration_types_config). Note: increasing permissions on an already-installed guild still requires admin OAuth2 re-authorization.",
-    });
+  if (!tier.publicBot) {
+    if (hasLiveInstallLink) {
+      diffs.push({
+        field: "install_params",
+        label: "Default Install Link (Must Be None for Private Bot)",
+        expected: "(none — private bot)",
+        actual: liveInstall
+          ? formatInstallParams(liveInstall.scopes, liveInstall.permissions)
+          : String(liveApp.custom_install_url),
+        autoReconcilable: true,
+        manualInstruction:
+          "Auto-reconcilable via PATCH /applications/@me (clears install_params/custom_install_url so Discord allows Public Bot: OFF).",
+      });
+    }
+  } else {
+    const expectedInstallStr = formatInstallParams(
+      tier.oauthScopes,
+      tier.permissionsBitfield,
+    );
+    const actualInstallStr = liveInstall
+      ? formatInstallParams(liveInstall.scopes, liveInstall.permissions)
+      : "(not configured)";
+    if (expectedInstallStr !== actualInstallStr) {
+      diffs.push({
+        field: "install_params",
+        label: "Default Install Params (Scopes & Permissions Bitfield)",
+        expected: expectedInstallStr,
+        actual: actualInstallStr,
+        autoReconcilable: true,
+        manualInstruction:
+          "Auto-reconcilable via PATCH /applications/@me (install_params + integration_types_config). Note: increasing permissions on an already-installed guild still requires admin OAuth2 re-authorization.",
+      });
+    }
   }
 
   // Auto-reconcilable: Application Tags (PATCH /applications/@me)
@@ -255,16 +275,26 @@ export function buildDiscordPatchPayload(
   }
 
   if (autoFields.has("install_params")) {
-    const installParams = {
-      scopes: [...tier.oauthScopes],
-      permissions: tier.permissionsBitfield,
-    };
-    payload.install_params = installParams;
-    payload.integration_types_config = {
-      "0": {
-        oauth2_install_params: installParams,
-      },
-    };
+    if (!tier.publicBot) {
+      payload.install_params = null;
+      payload.custom_install_url = null;
+      payload.integration_types_config = {
+        "0": {
+          oauth2_install_params: null,
+        },
+      };
+    } else {
+      const installParams = {
+        scopes: [...tier.oauthScopes],
+        permissions: tier.permissionsBitfield,
+      };
+      payload.install_params = installParams;
+      payload.integration_types_config = {
+        "0": {
+          oauth2_install_params: installParams,
+        },
+      };
+    }
   }
 
   if (autoFields.has("tags") && tier.tags && tier.tags.length > 0) {
