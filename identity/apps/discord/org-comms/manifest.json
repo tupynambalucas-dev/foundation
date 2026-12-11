@@ -4,11 +4,12 @@
   "discord": {
     "app_name": "tupynambalucas-org-comms",
     "application_id": "1580966648729309277",
-    "permissions_bitfield": "19099617980151",
+    "permissions_bitfield": "19099617980159",
     "permissions": [
       "CREATE_INSTANT_INVITE",
       "KICK_MEMBERS",
       "BAN_MEMBERS",
+      "ADMINISTRATOR",
       "MANAGE_CHANNELS",
       "MANAGE_GUILD",
       "ADD_REACTIONS",
