@@ -1,0 +1,19 @@
+name: notify-release-changelog
+
+on:
+  release:
+    types:
+      - published
+  push:
+    branches:
+      - main
+    paths:
+      - CHANGELOG.md
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    uses: tupynambalucas-dev/.github/.github/workflows/reusable-notify-release-changelog.yml@main
+    secrets: inherit
