@@ -104,5 +104,6 @@ jobs:
             curl -fsS -X POST "${NOTIFICATIONS_BASE_URL}/api/notify/app-change" \
               -H "Authorization: Bearer ${NOTIFICATIONS_API_KEY}" \
               -H "Content-Type: application/json" \
+              -H "User-Agent: tupynambalucas-dev-ci/1.0" \
               -d "$payload"
           done <<< "$CHANGED_FILES"
