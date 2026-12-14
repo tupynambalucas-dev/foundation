@@ -323,15 +323,18 @@ export class PrGateEvaluatorWorkflow extends WorkflowEntrypoint<
         gates: gatesSummary,
       };
       await step.do("notify-discord-pr-blocked", async () => {
-        const dispatch = this.env.NOTIFICATIONS?.dispatchAlert?.bind(
-          this.env.NOTIFICATIONS,
-        );
-        if (!dispatch) return { dispatched: 0 };
+        if (!this.env.NOTIFICATIONS?.dispatchAlert) return { dispatched: 0 };
         const alerts = buildPrGateAlerts(event.payload, blockedResult);
+        let dispatched = 0;
         for (const alert of alerts) {
-          await dispatch(alert).catch(() => undefined);
+          try {
+            const res = await this.env.NOTIFICATIONS.dispatchAlert(alert);
+            if (res?.ok !== false) dispatched += 1;
+          } catch {
+            // Non-blocking notification failure
+          }
         }
-        return { dispatched: alerts.length };
+        return { dispatched };
       });
       return blockedResult;
     }
@@ -396,15 +399,18 @@ export class PrGateEvaluatorWorkflow extends WorkflowEntrypoint<
     };
 
     await step.do("notify-discord-pr-ready", async () => {
-      const dispatch = this.env.NOTIFICATIONS?.dispatchAlert?.bind(
-        this.env.NOTIFICATIONS,
-      );
-      if (!dispatch) return { dispatched: 0 };
+      if (!this.env.NOTIFICATIONS?.dispatchAlert) return { dispatched: 0 };
       const alerts = buildPrGateAlerts(event.payload, approvedResult);
+      let dispatched = 0;
       for (const alert of alerts) {
-        await dispatch(alert).catch(() => undefined);
+        try {
+          const res = await this.env.NOTIFICATIONS.dispatchAlert(alert);
+          if (res?.ok !== false) dispatched += 1;
+        } catch {
+          // Non-blocking notification failure
+        }
       }
-      return { dispatched: alerts.length };
+      return { dispatched };
     });
 
     return approvedResult;
