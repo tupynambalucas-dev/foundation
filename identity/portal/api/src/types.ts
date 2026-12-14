@@ -48,6 +48,8 @@ export interface PortalEnv {
   INFISICAL_PLATFORM_PROJECT_ID?: string;
   INFISICAL_API_URL?: string;
   DISCORD_BOT_TOKEN?: string;
+  ORG_COMMUNITY_DISCORD_BOT_TOKEN?: string;
+  ORG_OPS_DISCORD_BOT_TOKEN?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
   TURNSTILE_SECRET?: string;

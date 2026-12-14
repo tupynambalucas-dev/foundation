@@ -385,6 +385,12 @@ export async function resolveDiscordBotToken(
   if (tier.slug === "org-comms" && env?.DISCORD_BOT_TOKEN) {
     return env.DISCORD_BOT_TOKEN;
   }
+  if (tier.slug === "org-community" && env?.ORG_COMMUNITY_DISCORD_BOT_TOKEN) {
+    return env.ORG_COMMUNITY_DISCORD_BOT_TOKEN;
+  }
+  if (tier.slug === "org-ops" && env?.ORG_OPS_DISCORD_BOT_TOKEN) {
+    return env.ORG_OPS_DISCORD_BOT_TOKEN;
+  }
 
   return null;
 }
