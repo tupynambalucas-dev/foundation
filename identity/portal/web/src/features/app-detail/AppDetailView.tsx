@@ -41,6 +41,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     gcloud: "Google Cloud OAuth",
     workspace: "Google Cloud & Workspace",
     discord: "Discord Bot",
+    meta: "Meta Business App",
   }[app.provider];
 
   const badgeVariant = {
@@ -48,6 +49,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     gcloud: "emerald" as const,
     workspace: "purple" as const,
     discord: "purple" as const,
+    meta: "blue" as const,
   }[app.provider];
 
   const icon = {
@@ -55,6 +57,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     gcloud: <CloudIcon size={24} />,
     workspace: <ServerIcon size={24} />,
     discord: <ServerIcon size={24} />,
+    meta: <CloudIcon size={24} />,
   }[app.provider];
 
   const iconBoxClass = {
@@ -62,6 +65,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     gcloud: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
     workspace: "bg-purple-500/10 border-purple-500/20 text-purple-400",
     discord: "bg-indigo-500/10 border-indigo-500/20 text-indigo-400",
+    meta: "bg-sky-500/10 border-sky-500/20 text-sky-400",
   }[app.provider];
 
   return (

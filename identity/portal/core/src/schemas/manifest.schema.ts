@@ -170,9 +170,35 @@ export const DiscordAppManifestFileSchema = z.object({
   portal: PortalMetadataSchema.default({}),
 });
 
+export const MetaManifestPayloadSchema = z.object({
+  app_name: z.string().min(2).max(64),
+  app_id: z.string().regex(/^\d+$/).optional(),
+  graph_api_version: z.string().min(2).default("v21.0"),
+  webhook_callback_url: z.url(),
+  products: z.array(z.enum(["whatsapp", "instagram"])).min(1),
+  permissions: z.array(z.string().min(1)).min(1),
+  forbidden_permissions: z.array(z.string().min(1)).optional(),
+  consumers: z.array(z.string().min(1)).optional(),
+  branding: z.object({
+    homepage_url: z.url(),
+    privacy_policy_url: z.url(),
+    terms_of_service_url: z.url(),
+    data_deletion_url: z.url(),
+  }),
+});
+export type MetaManifestPayload = z.infer<typeof MetaManifestPayloadSchema>;
+
+export const MetaAppManifestFileSchema = z.object({
+  provider: z.literal("meta"),
+  scope: AppScopeNamespaceSchema,
+  meta: MetaManifestPayloadSchema,
+  portal: PortalMetadataSchema.default({}),
+});
+
 export const UnifiedAppManifestSchema = z.discriminatedUnion("provider", [
   GitHubAppManifestFileSchema,
   GCloudAppManifestFileSchema,
   DiscordAppManifestFileSchema,
+  MetaAppManifestFileSchema,
 ]);
 export type UnifiedAppManifest = z.infer<typeof UnifiedAppManifestSchema>;

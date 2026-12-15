@@ -7,7 +7,7 @@
 
 # Machine Identities & Portal Bounded Context Agent Context Router
 
-Layer-2 context router for `foundation/identity/`, governing multi-provider declarative app manifests (`apps/{github,gcloud,discord}/`), the Go Token Broker STS (`broker/`), and the Cloudflare Workers Identity Portal (`portal/{core,web,api}/` -> `identity-portal.tupynambalucas.dev`).
+Layer-2 context router for `foundation/identity/`, governing multi-provider declarative app manifests (`apps/{github,gcloud,discord,meta}/`), the Go Token Broker STS (`broker/`), and the Cloudflare Workers Identity Portal (`portal/{core,web,api}/` -> `identity-portal.tupynambalucas.dev`).
 
 ## Verification Commands (Commands-First)
 
@@ -25,7 +25,8 @@ pnpm --filter @tupynambalucas-dev/identity-portal-api typecheck
   - Tier 1 (`org-comms`, `1580966648729309277`): Private REST Control Plane (`19099617980159`, `ADMINISTRATOR` for native `COMMUNITY` + MCP Discord).
   - Tier 2 (`org-community`, `1581000101382459445`): Member Lifecycle Bot (`19028852730944`, `GUILD_MEMBERS` intent only, zero admin perms).
   - Tier 3 (`org-ops`, `1581000517096570933`): Serverless Ed25519 HTTP Interactions Bot (`2147568640`, `https://discord.tupynambalucas.dev/api/interactions/org-ops`).
-- **3-File App Anatomy (`apps/{github,gcloud,discord}/<slug>/`)**: Strictly `manifest.json`, `description.md` (`<!-- portal-summary: ... -->`), and Archetype D `README.md`. NEVER create per-app `AGENTS.md` files inside declarative asset folders.
+- **Meta Business App (`apps/meta/`)**: `org-meta` (`tupynambalucas-org-meta`, Graph API `v21.0`, outbound WhatsApp HSM + Instagram editorial only; 1:1 chat stays in `ecosystem/commercial/omnichannel`).
+- **3-File App Anatomy (`apps/{github,gcloud,discord,meta}/<slug>/`)**: Strictly `manifest.json`, `description.md` (`<!-- portal-summary: ... -->`), and Archetype D `README.md`. NEVER create per-app `AGENTS.md` files inside declarative asset folders.
 - **Modular Edge Portal (`portal/{core,web,api}/`)**: `portal/` and `apps/` are intermediate grouping folders and MUST NOT declare `AGENTS.md`.
 
 ## Navigation Table (Layer 3 Sovereign Executable Packages)

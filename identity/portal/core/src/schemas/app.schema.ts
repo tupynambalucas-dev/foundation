@@ -5,6 +5,7 @@ export const ProviderTypeSchema = z.enum([
   "gcloud",
   "workspace",
   "discord",
+  "meta",
 ]);
 export type ProviderType = z.infer<typeof ProviderTypeSchema>;
 
@@ -15,6 +16,7 @@ export const AppTierSchema = z.enum([
   "Desktop App",
   "Service Account",
   "Bot Application",
+  "Meta Business App",
 ]);
 export type AppTier = z.infer<typeof AppTierSchema>;
 
@@ -124,3 +126,19 @@ export const DiscordAppTierSpecSchema = z.object({
   homepageUrl: z.url(),
 });
 export type IDiscordAppTierSpec = z.infer<typeof DiscordAppTierSpecSchema>;
+
+export const MetaAppTierSpecSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  appId: z.string().min(1).optional(),
+  secretPrefix: z.string().min(1),
+  infisicalPath: z.string().min(1),
+  graphApiVersion: z.string().min(2),
+  webhookCallbackUrl: z.url(),
+  permissions: z.array(z.string().min(1)).min(1),
+  termsOfServiceUrl: z.url(),
+  privacyPolicyUrl: z.url(),
+  dataDeletionUrl: z.url(),
+  homepageUrl: z.url(),
+});
+export type IMetaAppTierSpec = z.infer<typeof MetaAppTierSpecSchema>;
