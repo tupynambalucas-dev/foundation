@@ -117,6 +117,7 @@ describe("scheduled-drift: daily audit, webhook auto-reconcile, and zero-leakage
           privacy_policy_url:
             "https://identity-portal.tupynambalucas.dev/privacy",
           bot_public: true,
+          team: { id: "1582260665576587364", name: "tupynambalucas.dev" },
           tags: ["ops"],
           install_params: {
             scopes: ["bot"],

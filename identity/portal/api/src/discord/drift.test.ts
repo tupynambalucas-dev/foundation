@@ -24,14 +24,54 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
     );
     assert.ok(orgCommunityTier, "org-community tier must exist in registry");
     assert.equal(orgCommunityTier.applicationId, "1581000101382459445");
+    assert.equal(orgCommunityTier.teamId, "1582260665576587364");
     assert.equal(orgCommunityTier.permissionsBitfield, "19028852730944");
     assert.equal(orgCommunityTier.hostingMode, "gateway");
 
     const orgOpsTier = DISCORD_APP_TIERS.find((t) => t.slug === "org-ops");
     assert.ok(orgOpsTier, "org-ops tier must exist in registry");
     assert.equal(orgOpsTier.applicationId, "1581000517096570933");
+    assert.equal(orgOpsTier.teamId, "1582260665576587364");
+    assert.equal(
+      orgOpsTier.interactionsEndpointUrl,
+      "https://discord.tupynambalucas.dev/api/interactions/org-ops",
+    );
     assert.equal(orgOpsTier.permissionsBitfield, "2147568640");
     assert.equal(orgOpsTier.hostingMode, "http-interactions");
+  });
+
+  it("detects missing GUILD_MEMBERS intent on gateway bots and missing team ownership", () => {
+    const orgCommunityTier = DISCORD_APP_TIERS.find(
+      (t) => t.slug === "org-community",
+    );
+    assert.ok(orgCommunityTier);
+    const diffs = computeDiscordAppDriftDiffs(orgCommunityTier, {
+      id: "1581000101382459445",
+      name: orgCommunityTier.name,
+      description: orgCommunityTier.description,
+      terms_of_service_url: orgCommunityTier.termsOfServiceUrl,
+      privacy_policy_url: orgCommunityTier.privacyPolicyUrl,
+      bot_public: false,
+      tags: orgCommunityTier.tags,
+      flags: 0,
+      team: null,
+    });
+    const fields = new Set(diffs.map((d) => d.field));
+    assert.equal(fields.has("guild_members_intent"), true);
+    assert.equal(fields.has("team_owner"), true);
+
+    const syncedDiffs = computeDiscordAppDriftDiffs(orgCommunityTier, {
+      id: "1581000101382459445",
+      name: orgCommunityTier.name,
+      description: orgCommunityTier.description,
+      terms_of_service_url: orgCommunityTier.termsOfServiceUrl,
+      privacy_policy_url: orgCommunityTier.privacyPolicyUrl,
+      bot_public: false,
+      tags: orgCommunityTier.tags,
+      flags: 1 << 15,
+      team: { id: "1582260665576587364", name: "tupynambalucas.dev" },
+    });
+    assert.equal(syncedDiffs.length, 0);
   });
 
   it("separates auto-reconcilable fields from Developer-Portal-only manual fields", () => {
@@ -94,6 +134,7 @@ describe("Discord Application Drift Detection & GitOps Auto-Reconcile", () => {
           bot_public: false,
           tags: orgCommsTier.tags,
           install_params: null,
+          team: { id: "1582260665576587364", name: "tupynambalucas.dev" },
         });
       }
 

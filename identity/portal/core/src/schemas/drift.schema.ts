@@ -14,6 +14,8 @@ export const DriftFieldKeySchema = z.enum([
   "install_params",
   "tags",
   "bot_public",
+  "guild_members_intent",
+  "team_owner",
 ]);
 export type DriftFieldKey = z.infer<typeof DriftFieldKeySchema>;
 

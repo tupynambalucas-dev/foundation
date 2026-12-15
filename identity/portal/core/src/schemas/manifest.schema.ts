@@ -137,6 +137,7 @@ export const DiscordManifestPayloadSchema = z.object({
     .min(2, "Discord Application name must be at least 2 characters.")
     .max(32, "Discord Application name must be at most 32 characters."),
   application_id: z.string().min(1).optional(),
+  team_id: z.string().regex(/^\d+$/).optional(),
   description: z.string().min(1).max(400).optional(),
   permissions_bitfield: z
     .string()

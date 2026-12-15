@@ -287,6 +287,7 @@ function discoverApps(): DiscoveredEntry[] {
           slug,
           name: dc.app_name,
           ...(dc.application_id ? { applicationId: dc.application_id } : {}),
+          ...(dc.team_id ? { teamId: dc.team_id } : {}),
           secretPrefix,
           infisicalPath,
           permissionsBitfield: dc.permissions_bitfield,

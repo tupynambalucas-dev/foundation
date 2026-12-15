@@ -35,7 +35,15 @@ export interface LiveDiscordApplicationPayload {
     { oauth2_install_params?: DiscordInstallParams | null } | undefined
   > | null;
   verify_key?: string;
+  flags?: number;
+  team?: {
+    id?: string;
+    name?: string;
+  } | null;
 }
+
+const DISCORD_FLAG_GATEWAY_GUILD_MEMBERS_LIMITED = 1 << 15;
+const DISCORD_FLAG_GATEWAY_GUILD_MEMBERS = 1 << 14;
 
 export interface DiscordTierEvaluationResult {
   liveStatus: IAppLiveStatus;
@@ -251,6 +259,44 @@ export function computeDiscordAppDriftDiffs(
         autoReconcilable: true,
         manualInstruction:
           "Auto-reconcilable via PATCH /applications/@me once the target HTTPS endpoint validates Ed25519 PING handshakes.",
+      });
+    }
+  }
+
+  // UI-only: Discord Developer Team ownership
+  if (tier.teamId) {
+    const liveTeamId = liveApp.team?.id || "";
+    if (liveTeamId !== tier.teamId) {
+      diffs.push({
+        field: "team_owner",
+        label: "Discord Developer Team Ownership",
+        expected: `team_id=${tier.teamId}`,
+        actual: liveTeamId
+          ? `team_id=${liveTeamId}${liveApp.team?.name ? ` (${liveApp.team.name})` : ""}`
+          : "(personal account)",
+        autoReconcilable: false,
+        manualInstruction:
+          'Open Discord Developer Portal -> General Information and transfer ownership to the canonical "tupynambalucas.dev" Developer Team.',
+      });
+    }
+  }
+
+  // UI-only: Server Members Intent (GUILD_MEMBERS) for gateway-mode bots (e.g. org-community)
+  if (tier.hostingMode === "gateway") {
+    const flags = liveApp.flags ?? 0;
+    const hasGuildMembersIntent = Boolean(
+      flags & DISCORD_FLAG_GATEWAY_GUILD_MEMBERS_LIMITED ||
+      flags & DISCORD_FLAG_GATEWAY_GUILD_MEMBERS,
+    );
+    if (!hasGuildMembersIntent) {
+      diffs.push({
+        field: "guild_members_intent",
+        label: "Server Members Intent (GUILD_MEMBERS)",
+        expected: "enabled (ON)",
+        actual: "disabled (OFF)",
+        autoReconcilable: false,
+        manualInstruction:
+          'Open Discord Developer Portal -> Bot -> Privileged Gateway Intents, enable ONLY "Server Members Intent" (GUILD_MEMBERS), and save changes.',
       });
     }
   }
