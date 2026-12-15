@@ -4,6 +4,7 @@
   "discord": {
     "app_name": "tupynambalucas-org-comms",
     "application_id": "1580966648729309277",
+    "team_id": "1582260665576587364",
     "permissions_bitfield": "19099617980159",
     "permissions": [
       "CREATE_INSTANT_INVITE",

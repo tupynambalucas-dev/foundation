@@ -108,6 +108,7 @@ export const DiscordAppTierSpecSchema = z.object({
   slug: z.string().min(1),
   name: z.string().min(1),
   applicationId: z.string().min(1).optional(),
+  teamId: z.string().regex(/^\d+$/).optional(),
   secretPrefix: z.string().min(1),
   infisicalPath: z.string().min(1),
   permissionsBitfield: z.string().regex(/^\d+$/),
