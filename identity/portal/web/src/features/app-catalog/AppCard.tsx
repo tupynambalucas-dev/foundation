@@ -15,6 +15,7 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
     gcloud: <CloudIcon className="text-emerald-400" size={18} />,
     workspace: <ServerIcon className="text-purple-400" size={18} />,
     discord: <ServerIcon className="text-indigo-400" size={18} />,
+    meta: <CloudIcon className="text-sky-400" size={18} />,
   }[app.provider];
 
   const providerBadgeVariant = {
@@ -22,6 +23,7 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
     gcloud: "emerald" as const,
     workspace: "purple" as const,
     discord: "purple" as const,
+    meta: "blue" as const,
   }[app.provider];
 
   return (
