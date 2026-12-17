@@ -10,6 +10,12 @@
 
 Manages enterprise Visual Studio Code configurations, official profiles, keybindings, and extension matrices.
 
+## Verification Commands (Commands-First)
+
+```bash
+pnpm format:check
+```
+
 ## Sub-path Layout
 
 - **`shared/`**: Common VS Code templates (`settings.template.json`, `extensions.template.json`).

@@ -9,8 +9,14 @@
 
 Governs modular developer CLI extensions maintained by `tupynambalucas-dev`.
 
+## Verification Commands (Commands-First)
+
+```bash
+cd extensions/gh-tl && go vet ./... && go test -v ./...
+```
+
 ## Navigation
 
-| Extension | Router | Documentation | Responsibility |
-| :--- | :--- | :--- | :--- |
+| Extension   | Router                                 | Documentation                          | Responsibility                            |
+| :---------- | :------------------------------------- | :------------------------------------- | :---------------------------------------- |
 | **`gh-tl`** | [`gh-tl/AGENTS.md`](./gh-tl/AGENTS.md) | [`gh-tl/README.md`](./gh-tl/README.md) | Multi-platform GitHub CLI extension (Go). |

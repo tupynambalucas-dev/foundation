@@ -7,6 +7,12 @@
 
 This document serves as the Layer-3 bounded context router for `workstation/distributions/base/`, governing the `tupynambalucas-dev` Ubuntu 26.04 LTS daily developer workstation distribution.
 
+## Verification Commands (Commands-First)
+
+```bash
+shellcheck *.sh
+```
+
 ## Package Assets
 
 - [`Dockerfile`](./Dockerfile): Multi-stage Ubuntu 26.04 LTS rootfs builder (`FROM scratch AS rootfs`).
