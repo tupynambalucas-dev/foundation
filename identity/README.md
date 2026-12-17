@@ -19,6 +19,7 @@ Sovereign Layer-2 bounded context consolidating multi-provider declarative app m
 
 | Layer | Package / Directory              | Package Name                               | Documentation                                      | Agent Context                                      | Responsibility                                                                          |
 | :---: | :------------------------------- | :----------------------------------------- | :------------------------------------------------- | :------------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| **3** | [`apps/`](./apps/)               | Declarative SSOT Catalog                   | [`apps/README.md`](./apps/README.md)               | [`apps/AGENTS.md`](./apps/AGENTS.md)               | Multi-provider 3-file app specs (`github`, `gcloud`, `discord`, `meta`).                |
 | **3** | [`broker/`](./broker/)           | Go Module                                  | [`broker/README.md`](./broker/README.md)           | [`broker/AGENTS.md`](./broker/AGENTS.md)           | Go Security Token Service (STS) for ephemeral GitHub App IATs.                          |
 | **3** | [`portal/core/`](./portal/core/) | `@tupynambalucas-dev/identity-portal-core` | [`portal/core/README.md`](./portal/core/README.md) | [`portal/core/AGENTS.md`](./portal/core/AGENTS.md) | Zod v4 SSOT contracts, compliance pages, and generated app registry.                    |
 | **3** | [`portal/web/`](./portal/web/)   | `@tupynambalucas-dev/identity-portal-web`  | [`portal/web/README.md`](./portal/web/README.md)   | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md)   | React 19 + Vite + Tailwind FSD SSG/SPA with live `/api/apps/status` hydration.          |
@@ -26,29 +27,13 @@ Sovereign Layer-2 bounded context consolidating multi-provider declarative app m
 
 ---
 
-## 3. Declarative App Catalog (`apps/`)
-
-`apps/` is an intermediate declarative asset container governed by this Layer-2 bounded context ([`AGENTS.md`](./AGENTS.md)); it intentionally omits its own `AGENTS.md` and `README.md` under the 3-Layer Ceiling. Every app directory strictly follows the **3-File App Anatomy** (`manifest.json`, `description.md`, `README.md`):
-
-|     Provider     | App Name                         | Tier / Plane                  | Technical Spec                                         | Manifest                                                       | Primary Consumers                                 |
-| :--------------: | :------------------------------- | :---------------------------- | :----------------------------------------------------- | :------------------------------------------------------------- | :------------------------------------------------ |
-|    **GitHub**    | `tupynambalucas-org-manager`     | Tier 1 — Executive Governance | [`README.md`](./apps/github/org-manager/README.md)     | [`manifest.json`](./apps/github/org-manager/manifest.json)     | `identity/broker`, `mcp-github-governance`        |
-|    **GitHub**    | `tupynambalucas-org-automation`  | Tier 2A — CI/CD Delivery      | [`README.md`](./apps/github/org-automation/README.md)  | [`manifest.json`](./apps/github/org-automation/manifest.json)  | GitHub Actions, `mcp-github-delivery`             |
-|    **GitHub**    | `tupynambalucas-org-guardian`    | Tier 2B — 7-Gate Protection   | [`README.md`](./apps/github/org-guardian/README.md)    | [`manifest.json`](./apps/github/org-guardian/manifest.json)    | `identity/portal/api`, `mcp-github-governance`    |
-|    **GitHub**    | `tupynambalucas-developer-tools` | Tier 3 — Workstation OAuth    | [`README.md`](./apps/github/developer-tools/README.md) | [`manifest.json`](./apps/github/developer-tools/manifest.json) | `extensions/gh-tl`, developer workstations        |
-| **Google Cloud** | `tupynambalucas-org-workspace`   | Hybrid (OAuth Desktop + SA)   | [`README.md`](./apps/gcloud/org-workspace/README.md)   | [`manifest.json`](./apps/gcloud/org-workspace/manifest.json)   | Rclone, `agent-mesh/gwork`, `agent-mesh/appsheet` |
-|   **Discord**    | `tupynambalucas-org-comms`       | Tier 1 — REST Control Plane   | [`README.md`](./apps/discord/org-comms/README.md)      | [`manifest.json`](./apps/discord/org-comms/manifest.json)      | `@tupynambalucas-dev/mcp-discord`                 |
-|   **Discord**    | `tupynambalucas-org-community`   | Tier 2 — Member Lifecycle     | [`README.md`](./apps/discord/org-community/README.md)  | [`manifest.json`](./apps/discord/org-community/manifest.json)  | `platform/communications/discord`                 |
-|   **Discord**    | `tupynambalucas-org-ops`         | Tier 3 — HTTP Interactions    | [`README.md`](./apps/discord/org-ops/README.md)        | [`manifest.json`](./apps/discord/org-ops/manifest.json)        | `platform/communications/discord`                 |
-|     **Meta**     | `tupynambalucas-org-meta`        | Meta Business (Graph v21.0)   | [`README.md`](./apps/meta/org-meta/README.md)          | [`manifest.json`](./apps/meta/org-meta/manifest.json)          | `platform/communications/meta`, `mcp-meta`        |
-
----
-
-## 4. Directory Layout
+## 3. Directory Layout
 
 ```text
 identity/
 ├── apps/
+│   ├── AGENTS.md               # Layer-3 declarative catalog context router
+│   ├── README.md               # Full 4-provider, 9-app catalog documentation
 │   ├── github/                 # org-manager/, org-automation/, org-guardian/, developer-tools/
 │   ├── gcloud/                 # org-workspace/
 │   ├── discord/                # org-comms/, org-community/, org-ops/
@@ -59,12 +44,12 @@ identity/
 │   ├── web/                    # React 19 SSG + SPA (@tupynambalucas-dev/identity-portal-web)
 │   └── api/                    # Cloudflare Worker + Workflows (@tupynambalucas-dev/identity-portal-api)
 ├── AGENTS.md                   # Layer-2 bounded context router
-└── README.md                   # Subsystem documentation & multi-provider app catalog
+└── README.md                   # Subsystem documentation
 ```
 
 ---
 
-## 5. Development & Verification Commands
+## 4. Development & Verification Commands
 
 ```bash
 # Build portal shared core (regenerates registry.generated.ts) and web SSG/SPA
@@ -81,9 +66,10 @@ cd identity/broker && go vet ./... && go test -v ./...
 
 ---
 
-## 6. Governance & Context
+## 5. Governance & Context
 
 - [Foundation Root Documentation](../README.md)
 - [Foundation Root Context Router](../AGENTS.md)
 - [Identity Bounded Context Router](./AGENTS.md)
+- [Declarative App Catalog](./apps/README.md)
 - [License](../LICENSE): Apache License 2.0

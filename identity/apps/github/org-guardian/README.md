@@ -88,6 +88,8 @@ org-guardian/
 
 ## 7. Governance & Context
 
+- [Declarative App Catalog](../../README.md)
+- [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
 - [App Manifest](./manifest.json)
