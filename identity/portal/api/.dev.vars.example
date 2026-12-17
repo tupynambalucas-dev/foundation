@@ -49,11 +49,21 @@ CF_ACCESS_AUD=<YOUR_CF_ACCESS_AUD>
 INFISICAL_CLIENT_ID=<YOUR_INFISICAL_CLIENT_ID>
 INFISICAL_CLIENT_SECRET=<YOUR_INFISICAL_CLIENT_SECRET>
 INFISICAL_PROJECT_ID=<YOUR_INFISICAL_PROJECT_ID>
+INFISICAL_PLATFORM_PROJECT_ID=<YOUR_INFISICAL_PLATFORM_PROJECT_ID>
 INFISICAL_API_URL=<YOUR_INFISICAL_API_URL>
 
 
 # ------------------------------------------------------------------------------ #
-# 4. GITHUB WEBHOOKS, GUARDIAN APP & MANIFEST FLOW
+# 4. DISCORD BOT TOKENS (DRIFT DETECTION & GITOPS RECONCILE)
+# ------------------------------------------------------------------------------ #
+
+DISCORD_BOT_TOKEN=<YOUR_ORG_COMMS_DISCORD_BOT_TOKEN>
+ORG_COMMUNITY_DISCORD_BOT_TOKEN=<YOUR_ORG_COMMUNITY_DISCORD_BOT_TOKEN>
+ORG_OPS_DISCORD_BOT_TOKEN=<YOUR_ORG_OPS_DISCORD_BOT_TOKEN>
+
+
+# ------------------------------------------------------------------------------ #
+# 5. GITHUB WEBHOOKS, GUARDIAN APP & MANIFEST FLOW
 # ------------------------------------------------------------------------------ #
 
 # -- GitHub Webhook HMAC-SHA256 Secret & Manifest Flow State Signing Secret

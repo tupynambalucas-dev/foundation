@@ -20,12 +20,7 @@
       "statuses": "read",
       "vulnerability_alerts": "read"
     },
-    "default_events": [
-      "pull_request",
-      "pull_request_review",
-      "check_suite",
-      "check_run"
-    ]
+    "default_events": ["pull_request", "pull_request_review", "check_suite", "check_run"]
   },
   "portal": {
     "order": 3,
@@ -41,11 +36,11 @@
       "highlights": [
         {
           "title": "7-Gate Autonomous Verification",
-          "description": "Avalia CI/CodeQL, assinaturas SSH, RBAC por Bot User ID imutavel, Secret Scanning, Conventional Commits e confinamento de arquivos."
+          "description": "Evaluates CI/CodeQL checks, SSH commit signatures, immutable Bot User ID RBAC, Secret Scanning, Conventional Commits, and bot file confinement."
         },
         {
           "title": "Separation of Duties (SoD)",
-          "description": "Aprova PRs formalmente via Cloudflare Workflows sem privilegios de administracao da org e isolado do org-automation."
+          "description": "Submits formal PR approvals via Cloudflare Workflows without org administration privileges and strictly isolated from org-automation."
         }
       ]
     }

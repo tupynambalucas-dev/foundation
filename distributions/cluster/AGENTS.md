@@ -1,16 +1,16 @@
 <context-hierarchy>
-  <parent-context path="../../AGENTS.md" description="Layer 1: Workstation Monorepo Root Agent Context Router" />
+  <parent-context path="../../AGENTS.md" description="Layer 1: Foundation Monorepo Root Agent Context Router" />
   <parent-context path="../AGENTS.md" description="Layer 2: WSL2 Distribution-as-Code Subsystem Agent Context" />
 </context-hierarchy>
 
 # Cluster Kubernetes Engine Distribution Agent Context (`distributions/cluster/`)
 
-This document serves as the Layer-3 bounded context router for `workstation/distributions/cluster/`, governing the `tupynambalucas-dev-cluster` Ubuntu 26.04 LTS distribution dedicated to running local `k3d` Kubernetes topologies (`k3d-hub` and `k3d-corporate`).
+This document serves as the Layer-3 bounded context router for `foundation/distributions/cluster/`, governing the `tupynambalucas-dev-cluster` Ubuntu 26.04 LTS distribution dedicated to running local `k3d` Kubernetes topologies (`k3d-hub` and `k3d-corporate`).
 
 ## Verification Commands (Commands-First)
 
 ```bash
-shellcheck *.sh
+shellcheck etc/oobe.sh
 ```
 
 ## Package Assets

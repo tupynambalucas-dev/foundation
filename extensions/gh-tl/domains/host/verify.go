@@ -136,11 +136,10 @@ func newVerifyCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 			fmt.Println()
 			if allPassed {
 				ui.PrintPass("All critical host readiness gates PASSED. Host is ready for 'gh tl distro install'.")
-			} else {
-				ui.PrintWarn("Some readiness gates flagged warnings. Run 'gh tl host prepare' as Administrator to resolve.")
+				return nil
 			}
-
-			return nil
+			ui.PrintWarn("Some readiness gates failed. Run 'gh tl host prepare' as Administrator to resolve.")
+			return fmt.Errorf("one or more critical host readiness gates failed")
 		},
 	}
 }

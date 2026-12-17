@@ -2,13 +2,14 @@ import React from 'react';
 import { RouterProvider, useRouter } from './shared/router/useRouter';
 import { Header } from './shared/ui/Header';
 import { Footer } from './shared/ui/Footer';
+import { NotFoundView } from './shared/ui/NotFoundView';
 import { TurnstileWidget } from './shared/security/TurnstileWidget';
 import { AppCatalogView } from './features/app-catalog/AppCatalogView';
 import { AppDetailView } from './features/app-detail/AppDetailView';
 import { AppDriftView } from './features/app-drift/AppDriftView';
+import { DataDeletionView } from './features/legal-portal/DataDeletionView';
 import { PrivacyView } from './features/legal-portal/PrivacyView';
 import { TermsView } from './features/legal-portal/TermsView';
-import { NotFoundView } from './features/not-found/NotFoundView';
 
 const RouteRenderer: React.FC = () => {
   const { path } = useRouter();
@@ -25,6 +26,10 @@ const RouteRenderer: React.FC = () => {
 
   if (normalizedPath === '/terms' || normalizedPath === '/terms.html') {
     return <TermsView />;
+  }
+
+  if (normalizedPath === '/data-deletion' || normalizedPath === '/data-deletion.html') {
+    return <DataDeletionView />;
   }
 
   if (

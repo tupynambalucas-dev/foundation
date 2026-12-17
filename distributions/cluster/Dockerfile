@@ -31,7 +31,7 @@ RUN ARCH=$(dpkg --print-architecture) \
     && chmod 0755 /usr/local/bin/kubectl /usr/local/bin/k3d /usr/local/bin/helm /usr/local/bin/skaffold /usr/local/bin/kubeseal
 
 # 3. Apply Cluster WSL Config, Kernel Tuning (inotify/sysctl), and OOBE
-COPY distributions/shared/assets/monygang.png /usr/lib/wsl/monygang.png
+# Note: /usr/lib/wsl/monygang.png is already inherited from BASE_IMAGE
 COPY distributions/cluster/assets/tupynambalucas-dev-cluster.ico /usr/lib/wsl/tupynambalucas-dev-cluster.ico
 COPY distributions/cluster/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
 COPY distributions/cluster/etc/sysctl.d/99-kubernetes.conf /etc/sysctl.d/99-kubernetes.conf
@@ -40,8 +40,9 @@ COPY distributions/cluster/etc/wsl-distribution.conf /etc/wsl-distribution.conf
 COPY distributions/cluster/etc/oobe.sh /etc/oobe.sh
 COPY distributions/shared/systemd-mask.sh /tmp/systemd-mask.sh
 
-RUN chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/monygang.png \
-    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-dev-cluster.ico /usr/lib/wsl/terminal-profile.json /usr/lib/wsl/monygang.png \
+RUN rm -f /usr/lib/wsl/tupynambalucas-dev.ico \
+    && chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-dev-cluster.ico /usr/lib/wsl/terminal-profile.json \
+    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-dev-cluster.ico /usr/lib/wsl/terminal-profile.json \
     && chmod 0755 /etc/oobe.sh /tmp/systemd-mask.sh \
     && /tmp/systemd-mask.sh
 

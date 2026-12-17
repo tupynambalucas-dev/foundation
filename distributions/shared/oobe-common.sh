@@ -1,6 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+resolve_windows_profile_posix() {
+  local raw_win_profile=""
+  if command -v cmd.exe >/dev/null 2>&1; then
+    raw_win_profile=$(cmd.exe /c "echo %USERPROFILE%" 2>/dev/null | tr -d '\r' || true)
+  elif [ -x "/mnt/c/Windows/System32/cmd.exe" ]; then
+    raw_win_profile=$(/mnt/c/Windows/System32/cmd.exe /c "echo %USERPROFILE%" 2>/dev/null | tr -d '\r' || true)
+  fi
+
+  if [ -z "$raw_win_profile" ]; then
+    return 0
+  fi
+
+  if command -v wslpath >/dev/null 2>&1; then
+    wslpath -u "$raw_win_profile" 2>/dev/null || true
+    return 0
+  fi
+
+  local drive_letter rest
+  drive_letter=$(printf '%s' "$raw_win_profile" | cut -c1 | tr '[:upper:]' '[:lower:]')
+  rest=$(printf '%s' "$raw_win_profile" | cut -c3- | sed 's|\\|/|g')
+  printf '/mnt/%s%s\n' "$drive_letter" "$rest"
+}
+
 provision_developer_account() {
   local dev_user="${1:-tupy}"
   local dev_uid="${2:-1000}"
@@ -14,7 +37,7 @@ provision_developer_account() {
   fi
 
   local win_profile
-  win_profile=$(/mnt/c/Windows/System32/cmd.exe /c "echo %USERPROFILE%" 2>/dev/null | tr -d '\r' | sed 's/\\/\//g' | sed 's/^C:/\/mnt\/c/' || true)
+  win_profile=$(resolve_windows_profile_posix)
 
   local dev_home="/home/${dev_user}"
   mkdir -p "${dev_home}/.ssh" "${dev_home}/projects/org" "${dev_home}/projects/personal"
@@ -39,7 +62,7 @@ provision_developer_account() {
         local gc_name
         gc_name=$(basename "$gc")
         cp "$gc" "${dev_home}/${gc_name}"
-        sed -i "s|C:/Users/[^/]*/|/home/${dev_user}/|g" "${dev_home}/${gc_name}" || true
+        sed -i -E "s|[A-Za-z]:/Users/[^/]*/|/home/${dev_user}/|g" "${dev_home}/${gc_name}" || true
       fi
     done
   fi

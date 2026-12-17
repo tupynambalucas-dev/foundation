@@ -6,10 +6,10 @@ Layer-2 Bounded Context defining declarative, reproducible WSL2 Linux distributi
 
 ## Distribution Matrix
 
-| Distribution Name | Layer-3 Package | Base OS | Docker Engine Mode | Primary Workload | Windows Terminal Visual Profile |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`tupynambalucas-dev`** | [`distributions/base/`](./base/README.md) | Ubuntu 26.04 LTS | `docker.socket` (On-demand, 0 MB idle RAM) | Polyglot software engineering (`node` 22, `pnpm` 12, `go` 1.27, `gh`, `mani`, `infisical`) | `Vintage` + `monygang.png` (`0.35` opacity), `g_tupydev.ico`, cyan vintage cursor (`#00E5FF`), `elevate: false` |
-| **`tupynambalucas-dev-cluster`** | [`distributions/cluster/`](./cluster/README.md) | Extends `tupynambalucas-dev` | `docker.service` + `containerd.service` (Always active) | Dual `k3d` Kubernetes clusters (`k3d-hub` & `k3d-corporate`), `kubectl`, `helm`, `skaffold`, `kubeseal` | Exact `Admin` profile: `Vintage` + `monygang.png` (`0.45` opacity), `g_brxplayer.ico`, magenta vintage cursor (`#FE00FF`), `elevate: true` |
+| Distribution Name                | Layer-3 Package                                 | Base OS                      | Docker Engine Mode                                      | Primary Workload                                                                                        | Windows Terminal Visual Profile                                                                                                                           |
+| :------------------------------- | :---------------------------------------------- | :--------------------------- | :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`tupynambalucas-dev`**         | [`distributions/base/`](./base/README.md)       | Ubuntu 26.04 LTS             | `docker.socket` (On-demand, 0 MB idle RAM)              | Polyglot software engineering (`node` 22, `pnpm` 12, `go` 1.27, `gh`, `mani`, `infisical`, `cf`)        | `Vintage` + `monygang.png` (`0.35` opacity), `tupynambalucas-dev.ico`, cyan vintage cursor (`#00E5FF`), `elevate: false`                                  |
+| **`tupynambalucas-dev-cluster`** | [`distributions/cluster/`](./cluster/README.md) | Extends `tupynambalucas-dev` | `docker.service` + `containerd.service` (Always active) | Dual `k3d` Kubernetes clusters (`k3d-hub` & `k3d-corporate`), `kubectl`, `helm`, `skaffold`, `kubeseal` | Exact `Admin` profile: `Vintage` + `monygang.png` (`0.45` opacity), `tupynambalucas-dev-cluster.ico`, magenta vintage cursor (`#FE00FF`), `elevate: true` |
 
 ---
 
@@ -62,7 +62,7 @@ mv output/tupynambalucas-dev-cluster.tar.gz output/tupynambalucas-dev-cluster.ws
 
 ## Navigation
 
-- [Workstation Monorepo Root (`../README.md`)](../README.md)
+- [Foundation Monorepo Root (`../README.md`)](../README.md)
 - [Base Developer Distribution (`./base/README.md`)](./base/README.md)
 - [Cluster Kubernetes Distribution (`./cluster/README.md`)](./cluster/README.md)
 - [Developer Toolchain & CLI (`../extensions/README.md`)](../extensions/README.md)

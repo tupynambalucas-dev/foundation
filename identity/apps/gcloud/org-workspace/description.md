@@ -1,4 +1,4 @@
-<!-- portal-summary: Plataforma central Google Workspace & Cloud da organização: montagem de unidades Google Drive via Rclone (OAuth Desktop) e automação de planilhas 1NF/AppSheet e Google Docs via Service Account. -->
+<!-- portal-summary: Central organizational Google Workspace and Cloud platform: Rclone Google Drive mounting (OAuth Desktop) and 1NF AppSheet/Google Docs automation via Service Account. -->
 
 ### Google Cloud & Workspace Organizational Platform (`tupynambalucas-org-workspace`)
 

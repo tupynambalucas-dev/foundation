@@ -8,17 +8,16 @@
 
 # VS Code Domain Slice Agent Context Router
 
-Manages enterprise Visual Studio Code configurations, official profiles, keybindings, and extension matrices.
+Manages enterprise Visual Studio Code configurations, official profiles, and extension compatibility matrices aligned with the organization's ESLint + Prettier + Go + Tailwind stack.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm format:check
+pnpm --filter @tupynambalucas-dev/foundation-environment lint
 ```
 
 ## Sub-path Layout
 
 - **`shared/`**: Common VS Code templates (`settings.template.json`, `extensions.template.json`).
 - **`profiles/`**: Exportable JSON profile definitions (`frontend.code-profile`, `backend.code-profile`).
-- **`matrix/`**: Extension compatibility matrix across operating systems.
-- **`keybindings/`**: Cross-platform shortcut schemes (`win32.json`, `darwin.json`, `linux.json`).
+- **`matrix/`**: Extension compatibility matrix across operating systems (`extensions-compatibility.yaml`).

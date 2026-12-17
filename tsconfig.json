@@ -1,10 +1,8 @@
 {
   "files": [],
   "references": [
-    { "path": "./distributions" },
-    { "path": "./virtualization" },
-    { "path": "./identity/portal" },
-    { "path": "./environment" },
-    { "path": "./extensions/gh-tl" }
+    { "path": "./identity/portal/core" },
+    { "path": "./identity/portal/web" },
+    { "path": "./identity/portal/api" }
   ]
 }

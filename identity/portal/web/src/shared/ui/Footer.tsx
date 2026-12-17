@@ -12,21 +12,35 @@ export const Footer: React.FC = () => {
               tupynambalucas<span className="text-blue-500">.dev</span>
             </span>
             <p className="mt-2 text-sm text-slate-400 max-w-sm">
-              Plataforma corporativa de infraestrutura, identidades de máquina soberanas e governança de software para engenharia autônoma.
+              Plataforma corporativa de infraestrutura, identidades de máquina soberanas e
+              governança de software para engenharia autônoma.
             </p>
           </div>
 
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-3">Conformidade Legal</h4>
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-3">
+              Legal Compliance
+            </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/privacy" className="text-slate-400 hover:text-slate-200 transition-colors">
-                  Política de Privacidade
+                <Link
+                  to="/privacy"
+                  className="text-slate-400 hover:text-slate-200 transition-colors"
+                >
+                  Privacy Policy
                 </Link>
               </li>
               <li>
                 <Link to="/terms" className="text-slate-400 hover:text-slate-200 transition-colors">
-                  Termos de Serviço
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/data-deletion"
+                  className="text-slate-400 hover:text-slate-200 transition-colors"
+                >
+                  User Data Deletion
                 </Link>
               </li>
               <li>
@@ -44,15 +58,23 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-3">Ecossistema</h4>
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-3">
+              Ecossistema
+            </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/apps/org-workspace" className="text-slate-400 hover:text-slate-200 transition-colors">
+                <Link
+                  to="/apps/org-workspace"
+                  className="text-slate-400 hover:text-slate-200 transition-colors"
+                >
                   tupynambalucas-org-workspace
                 </Link>
               </li>
               <li>
-                <Link to="/apps/org-guardian" className="text-slate-400 hover:text-slate-200 transition-colors">
+                <Link
+                  to="/apps/org-guardian"
+                  className="text-slate-400 hover:text-slate-200 transition-colors"
+                >
                   tupynambalucas-org-guardian
                 </Link>
               </li>

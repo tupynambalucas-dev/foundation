@@ -1,38 +1,28 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-export const ProviderTypeSchema = z.enum([
-  "github",
-  "gcloud",
-  "workspace",
-  "discord",
-  "meta",
-]);
+export const ProviderTypeSchema = z.enum(['github', 'gcloud', 'workspace', 'discord', 'meta']);
 export type ProviderType = z.infer<typeof ProviderTypeSchema>;
 
 export const AppTierSchema = z.enum([
-  "Tier 1",
-  "Tier 2",
-  "Tier 3",
-  "Desktop App",
-  "Service Account",
-  "Bot Application",
-  "Meta Business App",
+  'Tier 1',
+  'Tier 2',
+  'Tier 3',
+  'Desktop App',
+  'Service Account',
+  'Bot Application',
+  'Meta Business App',
 ]);
 export type AppTier = z.infer<typeof AppTierSchema>;
 
-export const AppLiveStateSchema = z.enum([
-  "synced",
-  "drifted",
-  "unprovisioned",
-]);
+export const AppLiveStateSchema = z.enum(['synced', 'drifted', 'unprovisioned']);
 export type AppLiveState = z.infer<typeof AppLiveStateSchema>;
 
 export const AppStatusSchema = z.enum([
-  "Ativo em Produção",
-  "Drift Detectado",
-  "Homologado",
-  "Em Avaliação",
-  "Pendente de Provisionamento",
+  'Active in Production',
+  'Drift Detected',
+  'Approved',
+  'Under Review',
+  'Pending Provisioning',
 ]);
 export type AppStatus = z.infer<typeof AppStatusSchema>;
 
@@ -116,7 +106,7 @@ export const DiscordAppTierSpecSchema = z.object({
   permissionsBitfield: z.string().regex(/^\d+$/),
   oauthScopes: z.array(z.string().min(1)).min(1),
   publicBot: z.boolean(),
-  hostingMode: z.enum(["rest-control-plane", "http-interactions", "gateway"]),
+  hostingMode: z.enum(['rest-control-plane', 'http-interactions', 'gateway']),
   description: z.string().min(1).max(400),
   tags: z.array(z.string().min(1).max(20)).max(5).optional(),
   interactionsEndpointUrl: z.url().optional(),

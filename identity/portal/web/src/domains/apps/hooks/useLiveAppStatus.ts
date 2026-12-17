@@ -5,9 +5,12 @@ import {
   PORTAL_API_ROUTES,
 } from '@tupynambalucas-dev/identity-portal-core';
 
+const LIVE_STATUS_PROVIDERS = new Set(['github', 'discord', 'meta']);
+
 /**
- * Hydrates static catalog records with live GitHub App state (synced | drifted | unprovisioned)
- * from GET /api/apps/status. Falls back gracefully to the static SSOT catalog on network failure.
+ * Hydrates static catalog records with live provider state (synced | drifted | unprovisioned)
+ * from GET /api/apps/status across GitHub, Discord, and Meta apps.
+ * Falls back gracefully to the static SSOT catalog on network failure.
  */
 export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
   const [apps, setApps] = useState<IAppRecord[]>(initialApps);
@@ -29,7 +32,7 @@ export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
 
         setApps(
           initialApps.map((app) => {
-            if (app.provider !== 'github') return app;
+            if (!LIVE_STATUS_PROVIDERS.has(app.provider)) return app;
             const live = bySlug.get(app.slug);
             if (!live) return app;
 
@@ -37,7 +40,7 @@ export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
               return {
                 ...app,
                 appId: live.appId,
-                status: 'Ativo em Produção',
+                status: 'Active in Production',
                 liveState: 'synced',
                 driftCount: 0,
                 liveName: live.liveName,
@@ -49,7 +52,7 @@ export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
               return {
                 ...app,
                 appId: live.appId,
-                status: 'Drift Detectado',
+                status: 'Drift Detected',
                 liveState: 'drifted',
                 driftCount: live.driftCount,
                 liveName: live.liveName,
@@ -60,7 +63,7 @@ export function useLiveAppStatus(initialApps: IAppRecord[]): IAppRecord[] {
             return {
               ...app,
               appId: 'Pending Provisioning',
-              status: 'Pendente de Provisionamento',
+              status: 'Pending Provisioning',
               liveState: 'unprovisioned',
               driftCount: 0,
               liveName: null,

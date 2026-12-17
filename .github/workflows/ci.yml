@@ -14,8 +14,9 @@ concurrency:
 
 jobs:
   monorepo-quality:
-    name: Turborepo Quality & Lint Pipeline
+    name: Turborepo Quality, Build & Test Pipeline
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -23,8 +24,8 @@ jobs:
       - name: Setup pnpm Environment
         uses: ./.github/actions/setup-pnpm-env
         with:
-          node-version: "22"
-          pnpm-version: "12.6.0"
+          node-version: '22'
+          pnpm-version: '12.6.0'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -35,9 +36,16 @@ jobs:
       - name: Run TypeScript typecheck
         run: pnpm typecheck
 
+      - name: Build workspace packages
+        run: pnpm build
+
+      - name: Run workspace unit tests
+        run: pnpm test
+
   cli-test:
     name: CLI Multi-Platform Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -55,24 +63,33 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
-      - name: Run unit tests
-        run: go test -v ./...
+      - name: Run unit tests (with race detector on Unix)
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            go test -v ./...
+          else
+            go test -race -v ./...
+          fi
 
       - name: Build tl CLI binary
         run: go build -v ./cmd/tl
 
   distros-verify:
-    name: WSL2 Distro Manifests & Scripts Validation
+    name: WSL2 Distro, Environment & Script Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Validate JSON schemas (DistributionInfo.json & Terminal Profiles)
+      - name: Validate JSON catalogs, Terminal profiles, and IDE templates
         run: |
           jq empty distributions/catalog/DistributionInfo.json
           jq empty distributions/base/assets/terminal-profile.json
           jq empty distributions/cluster/assets/terminal-profile.json
+          jq empty environment/ide/vscode/shared/settings.template.json
+          jq empty environment/ide/vscode/shared/extensions.template.json
 
       - name: Run ShellCheck on WSL OOBE and Systemd Masking Scripts
         run: |

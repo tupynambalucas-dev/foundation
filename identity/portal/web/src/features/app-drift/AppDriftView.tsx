@@ -19,6 +19,14 @@ interface DriftFetchState {
 
 const DriftReportCard: React.FC<{ report: IAppDriftReport }> = ({ report }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const isDiscord = report.settingsUrl?.includes('discord.com') ?? false;
+  const isMeta = report.settingsUrl?.includes('facebook.com') ?? false;
+  const providerLabel = isDiscord
+    ? 'Discord Developer Portal'
+    : isMeta
+      ? 'Meta for Developers'
+      : 'GitHub';
+  const isGitHub = !isDiscord && !isMeta;
 
   const handleCopy = async (key: string, text: string) => {
     try {
@@ -52,12 +60,10 @@ const DriftReportCard: React.FC<{ report: IAppDriftReport }> = ({ report }) => {
               App ID: <strong className="text-blue-400">{report.appId || 'N/A'}</strong>
             </span>
             <span>
-              Nome Ao Vivo:{' '}
-              <strong className="text-slate-200">{report.liveName || 'N/A'}</strong>
+              Nome Ao Vivo: <strong className="text-slate-200">{report.liveName || 'N/A'}</strong>
             </span>
             <span>
-              Slug Ao Vivo:{' '}
-              <strong className="text-slate-200">{report.liveSlug || 'N/A'}</strong>
+              Slug Ao Vivo: <strong className="text-slate-200">{report.liveSlug || 'N/A'}</strong>
             </span>
           </div>
         </div>
@@ -71,7 +77,7 @@ const DriftReportCard: React.FC<{ report: IAppDriftReport }> = ({ report }) => {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors"
             >
-              Abrir Configurações no GitHub
+              Open {providerLabel} Settings
               <ExternalLinkIcon size={12} />
             </a>
           )}
@@ -82,21 +88,24 @@ const DriftReportCard: React.FC<{ report: IAppDriftReport }> = ({ report }) => {
         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3 text-sm text-emerald-200">
           <CheckCircleIcon size={18} className="text-emerald-400 shrink-0" />
           <span>
-            Nenhuma divergência detectada. O GitHub App em produção está 100% alinhado ao manifesto
-            SSOT no Git.
+            No divergence detected. The live {providerLabel} application is 100% aligned with the
+            Git SSOT manifest.
           </span>
         </div>
       ) : report.state === 'unprovisioned' ? (
         <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
           <span>
-            Credenciais não encontradas no Infisical Cloud ou rejeitadas pela API do GitHub.
+            Credentials not found in Infisical Cloud or rejected by the upstream {providerLabel}{' '}
+            API.
           </span>
-          <a
-            href={`/api/github/provision?tier=${encodeURIComponent(report.slug)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
-          >
-            Provisionar via Manifest Flow
-          </a>
+          {isGitHub && (
+            <a
+              href={`/api/github/provision?tier=${encodeURIComponent(report.slug)}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
+            >
+              Provision via Manifest Flow
+            </a>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -134,7 +143,7 @@ const DriftReportCard: React.FC<{ report: IAppDriftReport }> = ({ report }) => {
                   </div>
                   <div className="p-4">
                     <div className="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-2">
-                      Ao Vivo (GitHub)
+                      Live ({providerLabel})
                     </div>
                     <pre className="text-xs font-mono text-slate-300 whitespace-pre-wrap break-words bg-slate-950/60 p-3 rounded border border-slate-800/80 max-h-60 overflow-auto">
                       {diff.actual}

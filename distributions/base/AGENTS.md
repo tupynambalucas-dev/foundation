@@ -1,16 +1,16 @@
 <context-hierarchy>
-  <parent-context path="../../AGENTS.md" description="Layer 1: Workstation Monorepo Root Agent Context Router" />
+  <parent-context path="../../AGENTS.md" description="Layer 1: Foundation Monorepo Root Agent Context Router" />
   <parent-context path="../AGENTS.md" description="Layer 2: WSL2 Distribution-as-Code Subsystem Agent Context" />
 </context-hierarchy>
 
 # Base Developer Workstation Distribution Agent Context (`distributions/base/`)
 
-This document serves as the Layer-3 bounded context router for `workstation/distributions/base/`, governing the `tupynambalucas-dev` Ubuntu 26.04 LTS daily developer workstation distribution.
+This document serves as the Layer-3 bounded context router for `foundation/distributions/base/`, governing the `tupynambalucas-dev` Ubuntu 26.04 LTS daily developer workstation distribution.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-shellcheck *.sh
+shellcheck etc/oobe.sh
 ```
 
 ## Package Assets

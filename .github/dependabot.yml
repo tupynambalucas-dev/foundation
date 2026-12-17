@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    groups:
+      pnpm-workspace:
+        patterns:
+          - '*'
+
+  - package-ecosystem: 'gomod'
+    directory: '/extensions/gh-tl'
+    schedule:
+      interval: 'weekly'
+    groups:
+      go-cli:
+        patterns:
+          - '*'
+
+  - package-ecosystem: 'docker'
+    directory: '/distributions/base'
+    schedule:
+      interval: 'monthly'
+
+  - package-ecosystem: 'docker'
+    directory: '/distributions/cluster'
+    schedule:
+      interval: 'monthly'

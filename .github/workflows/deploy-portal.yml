@@ -5,9 +5,9 @@ on:
     branches:
       - main
     paths:
-      - "identity/portal/**"
-      - "identity/apps/**"
-      - ".github/workflows/deploy-portal.yml"
+      - 'identity/portal/**'
+      - 'identity/apps/**'
+      - '.github/workflows/deploy-portal.yml'
   workflow_dispatch:
 
 permissions:
@@ -52,8 +52,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_IDENTITY_PORTAL_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: "identity/portal/api"
-          packageManager: "pnpm"
+          workingDirectory: 'identity/portal/api'
+          packageManager: 'pnpm'
           command: deploy
 
       - name: Auto-Reconcile Discord Applications via PATCH /applications/@me
@@ -71,11 +71,15 @@ jobs:
           pnpm --filter @tupynambalucas-dev/identity-portal-api reconcile:discord
 
       - name: Notify Edge Notifications Worker on App Manifest Changes
-        if: github.event_name == 'push' && env.NOTIFICATIONS_API_KEY != ''
+        if: github.event_name == 'push'
         env:
           NOTIFICATIONS_API_KEY: ${{ secrets.NOTIFICATIONS_API_KEY }}
           NOTIFICATIONS_BASE_URL: ${{ vars.NOTIFICATIONS_BASE_URL || 'https://notify.tupynambalucas.dev' }}
         run: |
+          if [ -z "${NOTIFICATIONS_API_KEY}" ]; then
+            echo "NOTIFICATIONS_API_KEY secret is not configured; skipping edge notification."
+            exit 0
+          fi
           CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD -- 'identity/apps/*/*/manifest.json' 'identity/apps/*/*/description.md' || true)
           if [ -z "$CHANGED_FILES" ]; then
             echo "No app manifest or description changes detected."
@@ -96,7 +100,7 @@ jobs:
             manifest_path="identity/apps/${provider}/${slug}/manifest.json"
             app_name="$slug"
             if [ -f "$manifest_path" ]; then
-              app_name=$(node -e "const m = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(m.github?.name || m.discord?.app_name || m.gcloud?.app_name || m.name || process.argv[2]);" "$manifest_path" "$slug")
+              app_name=$(node -e "const m = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(m.github?.name || m.discord?.app_name || m.gcloud?.app_name || m.meta?.app_name || m.name || process.argv[2]);" "$manifest_path" "$slug")
             fi
 
             payload=$(node -e "console.log(JSON.stringify({ provider: process.argv[1], appSlug: process.argv[2], appName: process.argv[3], driftCount: 1, severity: 'warning', trigger: 'manifest-push', portalDriftUrl: 'https://identity-portal.tupynambalucas.dev/apps/' + encodeURIComponent(process.argv[2]) + '/drift' }))" "$provider" "$slug" "$app_name")

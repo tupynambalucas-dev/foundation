@@ -1,15 +1,10 @@
 {
-  "name": "@tupynambalucas-dev/workstation-virtualization",
+  "name": "@tupynambalucas-dev/foundation-virtualization",
   "version": "1.0.0",
   "private": true,
   "description": "Windows 11 host virtualization, hypervisor governance, and registry federation.",
   "type": "module",
   "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
-  },
-  "devDependencies": {
-    "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "lint": "node -e \"const fs=require('node:fs');const reg=fs.readFileSync('registry/tupynambalucas-dev.reg','utf8');if(!reg.includes('tupynambalucas-dev/foundation/releases/latest/download/DistributionInfo.json'))throw new Error('Invalid registry catalog URL');const wsl=fs.readFileSync('config/.wslconfig.example','utf8');if(!wsl.includes('[wsl2]')||!wsl.includes('dnsTunneling=true'))throw new Error('Invalid .wslconfig.example');\""
   }
 }

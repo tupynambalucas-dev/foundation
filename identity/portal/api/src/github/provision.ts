@@ -3,7 +3,7 @@ import {
   GITHUB_ORG_SLUG,
 } from '@tupynambalucas-dev/identity-portal-core';
 import type { PortalEnv } from '../types';
-import { verifyCloudflareAccessJwt } from './access';
+import { requireCloudflareAccess } from './access';
 import { signPortalState } from './signature';
 
 function escapeHtmlAttr(value: string): string {
@@ -21,21 +21,16 @@ function escapeHtmlAttr(value: string): string {
  */
 export async function handleGitHubManifestProvision(
   request: Request,
-  env: PortalEnv
+  env: PortalEnv,
+  options: { fetcher?: typeof fetch } = {}
 ): Promise<Response> {
   if (request.method !== 'GET') {
     return Response.json({ error: 'Method not allowed' }, { status: 405 });
   }
 
-  if (env.CF_ACCESS_TEAM_DOMAIN && env.CF_ACCESS_AUD) {
-    const accessCheck = await verifyCloudflareAccessJwt(
-      request.headers.get('Cf-Access-Jwt-Assertion'),
-      env.CF_ACCESS_TEAM_DOMAIN,
-      env.CF_ACCESS_AUD
-    );
-    if (!accessCheck.valid) {
-      return Response.json({ error: accessCheck.reason || 'Access denied' }, { status: 403 });
-    }
+  const accessError = await requireCloudflareAccess(request, env, options.fetcher);
+  if (accessError) {
+    return accessError;
   }
 
   const url = new URL(request.url);

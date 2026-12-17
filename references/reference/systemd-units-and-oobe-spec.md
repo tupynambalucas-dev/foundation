@@ -12,18 +12,18 @@ The script `distributions/shared/systemd-mask.sh` masks these conflicting units 
 
 ### Masked Unit Catalog
 
-| Unit Name | Why It Must Be Masked in WSL2 |
-| :--- | :--- |
-| `systemd-resolved.service` | WSL automatically manages `/etc/resolv.conf` pointing to the host Hyper-V internal DNS bridge. Running `systemd-resolved` overwrites this file with `127.0.0.53`, breaking DNS on corporate VPNs. |
-| `systemd-networkd.service` | Network interfaces (`eth0`) are bridged by WSL's hypervisor. Daemon network configuration triggers IP conflicts. |
-| `NetworkManager.service` | NetworkManager attempts to manage hypervisor interfaces, causing high boot latency and routing table corruption. |
-| `systemd-tmpfiles-setup.service` | Attempts to chown/chmod virtual mountpoints created by WSL init, causing transient boot failures. |
-| `systemd-tmpfiles-clean.service` | Redundant with WSL host-side memory and file cleanup. |
-| `systemd-tmpfiles-clean.timer` | Timer trigger for tmpfiles cleanup. |
-| `systemd-tmpfiles-setup-dev-early.service` | Conflicts with WSL devtmpfs initialization. |
-| `systemd-tmpfiles-setup-dev.service` | Conflicts with WSL devtmpfs initialization. |
-| `tmp.mount` | `/tmp` is managed by WSL virtual filesystem mounts. |
-| `ssh.service` | Background SSH daemon is not required inside client workstations; developers connect outbound via host SSH agent. |
+| Unit Name                                  | Why It Must Be Masked in WSL2                                                                                                                                                                     |
+| :----------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `systemd-resolved.service`                 | WSL automatically manages `/etc/resolv.conf` pointing to the host Hyper-V internal DNS bridge. Running `systemd-resolved` overwrites this file with `127.0.0.53`, breaking DNS on corporate VPNs. |
+| `systemd-networkd.service`                 | Network interfaces (`eth0`) are bridged by WSL's hypervisor. Daemon network configuration triggers IP conflicts.                                                                                  |
+| `NetworkManager.service`                   | NetworkManager attempts to manage hypervisor interfaces, causing high boot latency and routing table corruption.                                                                                  |
+| `systemd-tmpfiles-setup.service`           | Attempts to chown/chmod virtual mountpoints created by WSL init, causing transient boot failures.                                                                                                 |
+| `systemd-tmpfiles-clean.service`           | Redundant with WSL host-side memory and file cleanup.                                                                                                                                             |
+| `systemd-tmpfiles-clean.timer`             | Timer trigger for tmpfiles cleanup.                                                                                                                                                               |
+| `systemd-tmpfiles-setup-dev-early.service` | Conflicts with WSL devtmpfs initialization.                                                                                                                                                       |
+| `systemd-tmpfiles-setup-dev.service`       | Conflicts with WSL devtmpfs initialization.                                                                                                                                                       |
+| `tmp.mount`                                | `/tmp` is managed by WSL virtual filesystem mounts.                                                                                                                                               |
+| `ssh.service`                              | Background SSH daemon is not required inside client workstations; developers connect outbound via host SSH agent.                                                                                 |
 
 ---
 
@@ -45,11 +45,13 @@ rm -rf /boot/* /var/lib/apt/lists/* /tmp/* /var/tmp/*
 ## 3. Out-Of-Box Experience (OOBE) Lifecycle
 
 The OOBE script executes on the first boot of a newly registered distribution:
+
 - Base Workstation: `distributions/base/etc/oobe.sh`
 - Cluster Workstation: `distributions/cluster/etc/oobe.sh`
 - Shared Logic: `distributions/shared/oobe-common.sh`
 
 ### Provisioning Steps (`provision_developer_account`):
+
 1. **Developer Account Creation**:
    - Creates user `tupy` with UID `1000` and GID `1000`.
    - Assigns default shell `/bin/zsh`.
@@ -64,7 +66,7 @@ The OOBE script executes on the first boot of a newly registered distribution:
    - Sets strict permissions: private keys `0600`, public keys and config `0644`.
 4. **Git Identity Synchronization**:
    - Copies `%UserProfile%\.gitconfig` and `%UserProfile%\.gitconfig-tupynambalucas-dev`.
-   - Normalizes Windows path separators (`C:/Users/...`) into Linux paths (`/home/tupy/...`).
+   - Resolves `%USERPROFILE%` dynamically via `wslpath -u` (with drive-letter regex fallback) and normalizes Windows paths (`[A-Za-z]:/Users/...`) into Linux paths (`/home/tupy/...`).
 5. **Ownership Realignment**:
    - Recursively assigns ownership of `/home/tupy` to `tupy:tupy`.
 

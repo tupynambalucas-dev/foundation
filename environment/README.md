@@ -1,62 +1,37 @@
-# Developer Environment Governance (\`@tupynambalucas-dev/foundation-environment\`)
+# Developer Environment Standards (`@tupynambalucas-dev/foundation-environment`)
 
-Governs universal developer workspace standards, formatting specifications, and multi-IDE configuration profiles across the organization.
-
----
-
-## 1. Architecture Overview
-
-The `environment` bounded context standardizes developer workspaces across machines and editors:
-- **`standards/`**: Agnóstic editor rules (`.editorconfig`, character encodings, newline rules).
-- **`ide/`**: Specialized tooling partitioned by editor (`vscode/`, `jetbrains/`, `neovim/`).
+Layer-2 bounded context governing universal editor formatting specifications (`lf`, 2-space indentation, UTF-8) and official Visual Studio Code workspace profiles aligned with the organization's ESLint + Prettier + Go + Tailwind stack.
 
 ---
 
-## 2. Subsystems & Navigation
+## Architecture Overview
 
-Subsystems are organized into autonomous enterprise Bounded Contexts conforming to the Domain-Driven Monorepo standard:
-
-| Subsystem / Workspace | Scope / Path | Documentation | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Standards** | [`./standards/`](./standards/) | [`formatting-rules.md`](./standards/formatting-rules.md) | Universal whitespace, indentation, and newline standards. |
-| **IDE Governance** | [`./ide/`](./ide/) | [`README.md`](./ide/README.md) | Centralized editor configurations and tooling. |
-| **VS Code** | [`./ide/vscode/`](./ide/vscode/) | [`README.md`](./ide/vscode/README.md) | Enterprise profiles, extension compatibility matrices, and keybindings. |
-
----
-
-## 3. Environment & Secret Governance
-
-All workspace definitions strictly commit zero secrets or sensitive access tokens. Profile configurations consume public extension IDs and open specifications.
-
----
-
-## 4. Getting Started
-
-```bash
-# Validate workspace configurations
-pnpm lint
-pnpm typecheck
+```text
+environment/
+├── standards/
+│   ├── editorconfig.template   # Universal .editorconfig template (LF enforced)
+│   └── formatting-rules.md     # Cross-repository formatting specification
+├── ide/
+│   ├── README.md               # IDE subdomain index
+│   └── vscode/                 # Layer-3 VS Code templates, profiles, and compatibility matrix
+├── package.json                # JSON template validation script
+├── AGENTS.md                   # Layer-2 AI context router
+└── README.md                   # Subsystem documentation
 ```
 
 ---
 
-## 5. Development & Pipeline Scripts
+## Verification
 
-| Command | Purpose |
-| :--- | :--- |
-| `pnpm lint` | Execute ESLint across environment configuration assets. |
-| `pnpm typecheck` | Assert TypeScript Project References and JSON schema compliance. |
-
----
-
-## 6. Governance & Contributing Standards
-
-- Commits must strictly follow Conventional Commits (`feat(environment): ...`).
-- All Git commits and annotated tags must be cryptographically signed with SSH.
-- Zero-Emoji Invariant strictly enforced.
+```bash
+pnpm --filter @tupynambalucas-dev/foundation-environment lint
+```
 
 ---
 
-## 7. License
+## Governance & Context
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](../../LICENSE) for full details.
+- [Root Monorepo README](../README.md)
+- [Environment Context Router](./AGENTS.md)
+- [VS Code Profiles](./ide/vscode/README.md)
+- [License](../LICENSE): Apache License 2.0

@@ -189,6 +189,7 @@ func newDoctorCmd(op contracts.MeshInspector) *cobra.Command {
 				return printJSON(cmd, checks)
 			}
 			ui.PrintHeader("Agent Mesh Doctor")
+			failed := 0
 			for _, c := range checks {
 				switch c.Status {
 				case "PASS":
@@ -196,11 +197,15 @@ func newDoctorCmd(op contracts.MeshInspector) *cobra.Command {
 				case "WARN":
 					ui.PrintWarn(fmt.Sprintf("%s: %s", c.Name, c.Detail))
 				default:
+					failed++
 					ui.PrintFail(fmt.Sprintf("%s: %s", c.Name, c.Detail))
 				}
 				if c.Remediation != "" {
 					ui.PrintRemediation(c.Remediation)
 				}
+			}
+			if failed > 0 {
+				return fmt.Errorf("agent-mesh doctor reported %d failed check(s)", failed)
 			}
 			return nil
 		},

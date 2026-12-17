@@ -39,11 +39,11 @@
       "highlights": [
         {
           "title": "Release Please & Package Publishing",
-          "description": "Orquestra PRs de release, tags assinadas, changelogs Docusaurus e publicacao no GitHub Packages com atestacoes SLSA."
+          "description": "Orchestrates release PRs, signed tags, Docusaurus changelogs, and GitHub Packages publishing with SLSA provenance attestations."
         },
         {
           "title": "Separation of Duties (SoD)",
-          "description": "Isolado de administracao organizacional e aprovacao de PRs (delegada exclusivamente ao org-guardian)."
+          "description": "Strictly isolated from organization administration and PR approvals (delegated exclusively to org-guardian)."
         }
       ]
     }

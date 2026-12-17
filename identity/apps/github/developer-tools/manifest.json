@@ -32,11 +32,11 @@
       "highlights": [
         {
           "title": "Zero Static PATs",
-          "description": "Autenticacao via Device-Flow com User Access Tokens (UAT) de 8 horas para extensoes CLI (gh-tl) e ferramentas de workstation."
+          "description": "OAuth Device-Flow authentication issuing 8-hour User Access Tokens (UAT) for CLI extensions (gh-tl) and workstation workflows."
         },
         {
           "title": "Intersection of Rights",
-          "description": "Opera estritamente na interseccao entre os escopos do App e o RBAC individual do desenvolvedor."
+          "description": "Operates strictly at the intersection of declared App scopes and the individual developer's RBAC permissions."
         }
       ]
     }

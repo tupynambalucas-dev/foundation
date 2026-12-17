@@ -9,10 +9,11 @@ export const NotFoundView: React.FC = () => {
         404
       </div>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
-        Página Não Encontrada
+        Page Not Found
       </h1>
       <p className="mt-3 text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-        O recurso ou rota solicitada não existe ou foi transferido dentro da governança de identidades corporativas.
+        The requested resource or route does not exist or has been relocated within the corporate
+        identity governance catalog.
       </p>
 
       <div className="mt-8">
@@ -20,7 +21,7 @@ export const NotFoundView: React.FC = () => {
           to="/"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-600/20"
         >
-          Retornar ao Catálogo Central
+          Return to Application Catalog
           <ArrowRightIcon size={14} />
         </Link>
       </div>

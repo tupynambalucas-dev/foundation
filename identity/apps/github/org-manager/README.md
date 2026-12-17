@@ -20,7 +20,7 @@ Primary consumers and operational use cases:
 ## 2. Architecture & Runtime Flow
 
 1. **Zero-Disk-PEM Provisioning**: Provisioned via the Zero Trust Manifest Flow (`https://identity-portal.tupynambalucas.dev/api/github/provision`), which converts the generated 2048-bit RSA private key to Base64 in memory and writes it directly to Infisical Cloud (`/governance`).
-2. **Short-Lived Token Vending**: Runtime callers never hold long-lived credentials. The Go Token Broker (`foundation/identity/broker/`) or authorized governance workflows sign an RS256 App JWT and mint down-scoped, 60-minute Installation Access Tokens (IATs) restricted to the target repositories and minimal permission subset required by `config/policies.yaml`.
+2. **Short-Lived Token Vending**: Runtime callers never hold long-lived credentials. Authorized governance workflows (`actions/create-github-app-token`) and `@tupynambalucas-dev/mcp-github-governance` (backed by Infisical CLI `/governance`) sign an RS256 App JWT and mint down-scoped, 60-minute Installation Access Tokens (IATs).
 3. **Outbound-Only Execution**: Webhooks are intentionally disabled (`hook_attributes.active: false`). The app never receives inbound events and operates exclusively on demand.
 4. **Cryptographic Attribution**: Actions executed by this app carry GitHub's **Verified** badge attributed to `@tupynambalucas-org-manager[bot]` (`Bot User ID: 353527435`).
 
@@ -28,18 +28,18 @@ Primary consumers and operational use cases:
 
 ## 3. Identity & Vault Specification
 
-| Property                     | Value                                                                                                     |
-| :--------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| **Provider / Scope**         | `github` / `org`                                                                                          |
-| **GitHub App Name**          | `tupynambalucas-org-manager`                                                                              |
-| **Tier / Plane**             | Tier 1 — Executive Governance Plane                                                                       |
-| **App ID / Installation ID** | `5648756` / `179571234`                                                                                   |
-| **Immutable Bot User ID**    | `353527435`                                                                                               |
-| **Public Installation**      | `false` (private to `tupynambalucas-dev`)                                                                 |
-| **Webhooks**                 | Disabled (`active: false`)                                                                                |
-| **Infisical Vault Path**     | `/governance` (`ORG_MANAGER_*`)                                                                           |
-| **Portal Detail Page**       | `https://identity-portal.tupynambalucas.dev/apps/org-manager`                                             |
-| **Primary Consumers**        | `foundation/identity/broker`, `@tupynambalucas-dev/mcp-github-governance`, `.github` governance workflows |
+| Property                     | Value                                                                                                         |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| **Provider / Scope**         | `github` / `org`                                                                                              |
+| **GitHub App Name**          | `tupynambalucas-org-manager`                                                                                  |
+| **Tier / Plane**             | Tier 1 — Executive Governance Plane                                                                           |
+| **App ID / Installation ID** | `5648756` / `179571234`                                                                                       |
+| **Immutable Bot User ID**    | `353527435`                                                                                                   |
+| **Public Installation**      | `false` (private to `tupynambalucas-dev`)                                                                     |
+| **Webhooks**                 | Disabled (`active: false`)                                                                                    |
+| **Infisical Vault Path**     | `/governance` (`ORG_MANAGER_*`)                                                                               |
+| **Portal Detail Page**       | `https://identity-portal.tupynambalucas.dev/apps/org-manager`                                                 |
+| **Primary Consumers**        | `@tupynambalucas-dev/mcp-github-governance`, `foundation/identity/portal/api`, `.github` governance workflows |
 
 ---
 

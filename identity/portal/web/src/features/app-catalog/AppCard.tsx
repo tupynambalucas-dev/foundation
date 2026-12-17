@@ -1,13 +1,8 @@
-import React from "react";
-import { IAppRecord } from "@/domains/apps/apps.types";
-import { Badge } from "@/shared/ui/Badge";
-import { Link } from "@/shared/router/useRouter";
-import {
-  KeyIcon,
-  ServerIcon,
-  CloudIcon,
-  ArrowRightIcon,
-} from "@/shared/ui/Icons";
+import React from 'react';
+import type { IAppRecord } from '@tupynambalucas-dev/identity-portal-core';
+import { Badge } from '@/shared/ui/Badge';
+import { Link } from '@/shared/router/useRouter';
+import { KeyIcon, ServerIcon, CloudIcon, ArrowRightIcon } from '@/shared/ui/Icons';
 
 export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
   const providerIcon = {
@@ -19,11 +14,11 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
   }[app.provider];
 
   const providerBadgeVariant = {
-    github: "blue" as const,
-    gcloud: "emerald" as const,
-    workspace: "purple" as const,
-    discord: "purple" as const,
-    meta: "blue" as const,
+    github: 'blue' as const,
+    gcloud: 'emerald' as const,
+    workspace: 'purple' as const,
+    discord: 'purple' as const,
+    meta: 'blue' as const,
   }[app.provider];
 
   return (
@@ -38,17 +33,13 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
               <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold block">
                 {app.provider.toUpperCase()}
               </span>
-              <h3 className="font-semibold text-slate-100 text-base">
-                {app.name}
-              </h3>
+              <h3 className="font-semibold text-slate-100 text-base">{app.name}</h3>
             </div>
           </div>
           <Badge variant={providerBadgeVariant}>{app.tier}</Badge>
         </div>
 
-        <p className="text-sm text-slate-300 leading-relaxed mb-4">
-          {app.description}
-        </p>
+        <p className="text-sm text-slate-300 leading-relaxed mb-4">{app.description}</p>
 
         <div className="space-y-2 mb-6">
           {app.appId && (
@@ -82,13 +73,12 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
       </div>
 
       <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        {app.liveState === "drifted" ? (
+        {app.liveState === 'drifted' ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-400">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
             Drift Detectado ({app.driftCount ?? 0})
           </span>
-        ) : app.liveState === "unprovisioned" ||
-          app.appId === "Pending Provisioning" ? (
+        ) : app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning' ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
             {app.status}
@@ -101,8 +91,8 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
         )}
 
         <div className="flex items-center gap-3">
-          {(app.provider === "github" || app.provider === "discord") &&
-            app.liveState === "drifted" && (
+          {(app.provider === 'github' || app.provider === 'discord') &&
+            app.liveState === 'drifted' && (
               <a
                 href={`/apps/${encodeURIComponent(app.slug)}/drift`}
                 className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"
@@ -111,9 +101,8 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
                 <ArrowRightIcon size={14} />
               </a>
             )}
-          {app.provider === "github" &&
-            (app.liveState === "unprovisioned" ||
-              app.appId === "Pending Provisioning") && (
+          {app.provider === 'github' &&
+            (app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning') && (
               <a
                 href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}
                 className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"

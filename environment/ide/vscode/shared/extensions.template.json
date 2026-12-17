@@ -1,11 +1,11 @@
 {
   "recommendations": [
-    "biomejs.biome",
-    "golang.go",
-    "charliermarsh.ruff",
-    "ms-azuretools.vscode-docker",
+    "dbaeumer.vscode-eslint",
     "esbenp.prettier-vscode",
-    "dbaeumer.vscode-eslint"
+    "golang.go",
+    "bradlc.vscode-tailwindcss",
+    "ms-azuretools.vscode-docker",
+    "editorconfig.editorconfig"
   ],
-  "unwantedRecommendations": []
+  "unwantedRecommendations": ["biomejs.biome"]
 }

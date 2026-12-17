@@ -43,10 +43,14 @@ func (m *mockWSLOperator) InstallFromFile(wslFilePath, distroName string) error 
 }
 
 func (m *mockWSLOperator) GetCatalogURL() (string, error) {
-	return "https://github.com/tupynambalucas-dev/workstation/releases/latest/download/DistributionInfo.json", nil
+	return "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/DistributionInfo.json", nil
 }
 
 func (m *mockWSLOperator) SetCatalogURL(url string) error {
+	return nil
+}
+
+func (m *mockWSLOperator) ClearCatalogURL() error {
 	return nil
 }
 

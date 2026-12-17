@@ -6,11 +6,7 @@
     "client_type": "hybrid",
     "project_id": "tupynambalucas-dev-core",
     "support_email": "tupynambalucas@gmail.com",
-    "enabled_apis": [
-      "drive.googleapis.com",
-      "sheets.googleapis.com",
-      "docs.googleapis.com"
-    ],
+    "enabled_apis": ["drive.googleapis.com", "sheets.googleapis.com", "docs.googleapis.com"],
     "identities": {
       "oauth_desktop": {
         "name": "Rclone & Local CLI Desktop Client",
@@ -64,20 +60,20 @@
       "identityType": "Hybrid Google Cloud Identity (tupynambalucas-dev-core)",
       "highlights": [
         {
-          "title": "Armazenamento Local Estrito (Rclone)",
-          "description": "As chaves de acesso e refresh tokens OAuth 2.0 residem unicamente no arquivo local rclone.conf da workstation, sem retencao em servidores remotos."
+          "title": "Strict Local Storage (Rclone)",
+          "description": "OAuth 2.0 access and refresh tokens reside exclusively in the workstation local rclone.conf file with zero remote server retention."
         },
         {
-          "title": "Automacao Workspace & AppSheet (1NF)",
-          "description": "Service Account dedicada aos plugins gwork e appsheet do agent-mesh para sintese de planilhas 1NF e documentos corporativos."
+          "title": "Workspace & AppSheet Automation (1NF)",
+          "description": "Dedicated Service Account powering agent-mesh gwork and appsheet plugins for 1NF spreadsheet synthesis and corporate Google Docs."
         },
         {
           "title": "Limited Use Compliance",
-          "description": "Nenhum dado obtido via APIs do Google e compartilhado com terceiros ou usado para treinamento de IA, cumprindo integralmente a Google API Services User Data Policy."
+          "description": "No data obtained via Google APIs is shared with third parties or used for AI training, fully adhering to the Google API Services User Data Policy."
         }
       ],
       "externalDocsUrl": "https://rclone.org/drive/",
-      "externalDocsLabel": "Documentacao Oficial Rclone Drive"
+      "externalDocsLabel": "Official Rclone Drive Documentation"
     }
   }
 }

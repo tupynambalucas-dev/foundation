@@ -1,62 +1,47 @@
-# Identity Portal Edge API (`@tupynambalucas-dev/identity-portal-api`)
+# Identity Portal API (`@tupynambalucas-dev/identity-portal-api`)
 
-Cloudflare Workers and Workflows edge runtime powering `tupynambalucas-identity-portal` (`https://identity-portal.tupynambalucas.dev`), serving static SPA assets (`../web/dist`), Zero Trust GitHub App Manifest Flow provisioning, live app status discovery, and autonomous 7-Gate PR approvals.
-
----
-
-## 1. Overview
-
-Encapsulates all server-side edge logic for `identity-portal.tupynambalucas.dev` using native Web Crypto (`crypto.subtle`) and `fetch()` (zero heavy Node SDKs), staying strictly within Cloudflare Workers Free CPU limits (`< 10ms` CPU/step).
+Cloudflare Workers + Durable Workflows edge API (`tupynambalucas-identity-portal`) serving `https://identity-portal.tupynambalucas.dev`, fail-closed Zero Trust Manifest Flow provisioning, 7-Gate autonomous PR approval (`PrGateEvaluatorWorkflow`), Turnstile Siteverify, and multi-provider drift detection & reconciliation.
 
 ---
 
-## 2. Edge Routes & Bindings
+## Endpoints & Handlers
 
-| Route                       | Auth Layer                       | Handler                 | Responsibility                                                                                                  |
-| :-------------------------- | :------------------------------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`           | Public                           | `worker.ts`             | Returns service health and `workflowsBound: true`.                                                              |
-| `GET /api/apps/status`      | Public (60s edge cache)          | `github/apps-status.ts` | Queries live GitHub App IDs via ephemeral Guardian IAT for all 4 private org apps.                              |
-| `GET /api/github/provision` | Cloudflare Access + JWKS         | `github/provision.ts`   | Signs CSRF `state` and submits authoritative `manifest.json` to GitHub Manifest Flow.                           |
-| `GET /api/github/callback`  | Cloudflare Access + HMAC `state` | `github/callback.ts`    | Converts manifest `code`, auto-creates Infisical folders, upserts secrets (`dev`/`prod`), redirects to Install. |
-| `POST /webhooks/github`     | Constant-time HMAC-SHA256        | `github/webhooks.ts`    | Verifies `X-Hub-Signature-256` and dispatches `PrGateEvaluatorWorkflow`.                                        |
-
----
-
-## 3. Directory Layout
-
-```text
-api/
-├── src/
-│   ├── github/                 # access.ts, apps-status.ts, callback.ts, gates.ts, jwt.ts, provision.ts, signature.ts, webhooks.ts, portal-api.test.ts
-│   ├── infisical/              # client.ts (Universal Auth + auto-folder creation + secret upsert)
-│   ├── notifications/          # magic-link.ts
-│   ├── workflows/              # pr-gate-evaluator.ts (PrGateEvaluatorWorkflow)
-│   ├── types.ts                # PortalEnv & PrGateParams
-│   └── worker.ts               # Cloudflare Worker entrypoint
-├── wrangler.jsonc              # Worker, Workflows, observability traces, assets -> ../web/dist
-├── worker-configuration.d.ts   # Generated via wrangler types
-├── package.json                # @tupynambalucas-dev/identity-portal-api
-├── tsconfig.json
-├── AGENTS.md                   # Layer-3 AI context router
-└── README.md                   # Package documentation
-```
+| Endpoint / Trigger            | Method / Type | Protection                    | Purpose                                                                                                                             |
+| :---------------------------- | :------------ | :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/health`                 | `GET`         | Public                        | Worker liveness check.                                                                                                              |
+| `/api/apps/status`            | `GET`         | Public (60s edge cache)       | Live GitHub and Discord app alignment summary.                                                                                      |
+| `/api/turnstile/verify`       | `POST`        | Cloudflare Turnstile          | Server-side Turnstile Siteverify validation.                                                                                        |
+| `/api/github/provision`       | `GET`         | Fail-closed Cloudflare Access | Auto-submitting HTML Manifest Flow form with CSRF HMAC state.                                                                       |
+| `/api/github/callback`        | `GET`         | Fail-closed Cloudflare Access | Converts manifest code and upserts keys directly into Infisical Cloud.                                                              |
+| `/api/admin/drift`            | `GET`         | Fail-closed Cloudflare Access | Full cross-provider drift report.                                                                                                   |
+| `/api/admin/apps/:slug/drift` | `GET`         | Fail-closed Cloudflare Access | Single-app drift report by immutable ID.                                                                                            |
+| `/webhooks/github`            | `POST`        | `X-Hub-Signature-256` HMAC    | Evaluates `pull_request`, `check_suite`, `check_run` via `PR_GATE_WORKFLOW`; routes `installation*` alerts via `NOTIFICATIONS` RPC. |
+| `scheduled` cron              | Daily Cron    | Internal                      | Auto-reconciles safe GitHub/Discord fields and dispatches zero-leakage drift pointers via `NOTIFICATIONS` RPC.                      |
 
 ---
 
-## 4. Development Scripts
+## Architecture & Bindings
+
+- **Worker Entrypoint**: [`src/worker.ts`](./src/worker.ts)
+- **Durable Workflow**: [`src/workflows/pr-gate-evaluator.ts`](./src/workflows/pr-gate-evaluator.ts) (`PrGateEvaluatorWorkflow`, hydrates PR metadata automatically on `check_suite`/`check_run` re-triggers)
+- **Cloudflare Bindings (`wrangler.jsonc`)**: `ASSETS` (`../web/dist`), `PR_GATE_WORKFLOW`, and `NOTIFICATIONS` RPC Service Binding (`tupynambalucas-communications-notifications`).
+- **Local Secrets Template**: [`.dev.vars.example`](./.dev.vars.example)
+
+---
+
+## Development Scripts
 
 ```bash
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
 pnpm --filter @tupynambalucas-dev/identity-portal-api typecheck
 pnpm --filter @tupynambalucas-dev/identity-portal-api cf-typegen
-pnpm --filter @tupynambalucas-dev/identity-portal-api exec wrangler deploy --dry-run
+pnpm --filter @tupynambalucas-dev/identity-portal-api reconcile:discord
 ```
 
 ---
 
-## 5. Governance & Context
+## Governance & Context
 
-- [Identity Subsystem Documentation](../../README.md)
-- [Identity Subsystem Context Router](../../AGENTS.md)
-- [Package Context Router](./AGENTS.md)
+- [Identity Subsystem README](../../README.md)
+- [Portal API Context Router](./AGENTS.md)
 - [License](../../../LICENSE): Apache License 2.0
