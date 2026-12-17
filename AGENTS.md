@@ -4,6 +4,21 @@ This document serves as the Layer-1 root context router for AI agents operating 
 
 When operating within the `org` umbrella workspace, also inherit root organizational policies from [`../AGENTS.md`](../AGENTS.md).
 
+## Verification Commands (Commands-First)
+
+```bash
+# Workspace-wide TypeScript build, lint, typecheck, and test
+pnpm build
+pnpm typecheck
+pnpm test
+
+# Identity Portal & Go Token Broker scoped checks
+pnpm --filter @tupynambalucas-dev/identity-portal-core build
+pnpm --filter @tupynambalucas-dev/identity-portal-web build
+pnpm --filter @tupynambalucas-dev/identity-portal-api test
+cd identity/broker && go vet ./... && go test -v ./...
+```
+
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Repository Slug**: `tupynambalucas-dev/foundation`
@@ -13,28 +28,28 @@ When operating within the `org` umbrella workspace, also inherit root organizati
 - **Engineering Principles**:
   1. **DDD & Feature-Sliced Design (FSD)**: Strict Layer-2 separation across `distributions/`, `virtualization/`, `identity/`, `extensions/`, `environment/`, and `references/`.
   2. **SOLID Principles**: Narrow role-segregated interfaces, dependency injection for deterministic testing, and open/closed extensibility.
-  3. **Single Source of Truth (SSOT)**: Authoritative WSL catalog in `distributions/catalog/DistributionInfo.json` and declarative 4-Tier GitHub App manifests in `identity/apps/github/`.
+  3. **Single Source of Truth (SSOT)**: Authoritative WSL catalog in `distributions/catalog/DistributionInfo.json` and multi-provider declarative app manifests in `identity/apps/{github,gcloud,discord,meta}/`.
   4. **Strict Catalog Dependencies**: All workspace packages consume dependencies strictly via pnpm catalogs defined in [`pnpm-workspace.yaml`](./pnpm-workspace.yaml).
 
 ## Bounded Context Navigation (Layer 2 & Layer 3)
 
-| Layer | Bounded Context / Package                      | Context Router                                                           | Documentation                                                            | Responsibility                                                                                                  |
-| :---: | :--------------------------------------------- | :----------------------------------------------------------------------- | :----------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| **1** | **Monorepo Root (`.`)**                        | [`AGENTS.md`](./AGENTS.md)                                               | [`README.md`](./README.md)                                               | Monorepo workspace orchestration (pnpm + Turbo), CI/CD pipelines, and cross-domain routing.                     |
-| **2** | **WSL2 Distributions (`distributions/`)**      | [`distributions/AGENTS.md`](./distributions/AGENTS.md)                   | [`distributions/README.md`](./distributions/README.md)                   | Distribution-as-Code (`.wsl`) on Ubuntu 26.04 LTS, catalog manifest, and shared OOBE/systemd scripts.           |
-| **3** | `distributions/base/`                          | [`distributions/base/AGENTS.md`](./distributions/base/AGENTS.md)         | [`distributions/base/README.md`](./distributions/base/README.md)         | `tupynambalucas-dev`: daily polyglot engineering rootfs with socket-activated Docker.                           |
-| **3** | `distributions/cluster/`                       | [`distributions/cluster/AGENTS.md`](./distributions/cluster/AGENTS.md)   | [`distributions/cluster/README.md`](./distributions/cluster/README.md)   | `tupynambalucas-dev-cluster`: dedicated `k3d` Kubernetes engine with kernel `sysctl` tuning.                    |
-| **2** | **Windows Virtualization (`virtualization/`)** | [`virtualization/AGENTS.md`](./virtualization/AGENTS.md)                 | [`virtualization/README.md`](./virtualization/README.md)                 | Zero-script `.reg` catalog registration, `.wslconfig` template, and hypervisor memory bounds.                   |
-| **2** | **Machine Identities & Portal (`identity/`)**  | [`identity/AGENTS.md`](./identity/AGENTS.md)                             | [`identity/README.md`](./identity/README.md)                             | 4-Tier GitHub Apps manifests, Go Token Broker, compliance pages, and `identity-portal.tupynambalucas.dev`.      |
-| **3** | `identity/broker/`                             | [`identity/broker/AGENTS.md`](./identity/broker/AGENTS.md)               | [`identity/broker/README.md`](./identity/broker/README.md)               | Go Security Token Service (STS) minting down-scoped 1h Installation Access Tokens.                              |
-| **3** | `identity/portal/core/`                        | [`identity/portal/core/AGENTS.md`](./identity/portal/core/AGENTS.md)     | [`identity/portal/core/README.md`](./identity/portal/core/README.md)     | Shared TypeScript domain contracts, live app status types, and canonical route constants.                       |
-| **3** | `identity/portal/web/`                         | [`identity/portal/web/AGENTS.md`](./identity/portal/web/AGENTS.md)       | [`identity/portal/web/README.md`](./identity/portal/web/README.md)       | React 19 + Vite + FSD frontend SPA hydrated dynamically via `GET /api/apps/status`.                             |
-| **3** | `identity/portal/api/`                         | [`identity/portal/api/AGENTS.md`](./identity/portal/api/AGENTS.md)       | [`identity/portal/api/README.md`](./identity/portal/api/README.md)       | Cloudflare Worker + `PrGateEvaluatorWorkflow` + Zero Trust Manifest Flow + Infisical callback.                  |
-| **2** | **Developer CLI Extensions (`extensions/`)**   | [`extensions/AGENTS.md`](./extensions/AGENTS.md)                         | [`extensions/README.md`](./extensions/README.md)                         | Sovereign developer CLI extensions and workflow accelerators.                                                   |
-| **3** | `extensions/gh-tl/`                            | [`extensions/gh-tl/AGENTS.md`](./extensions/gh-tl/AGENTS.md)             | [`extensions/gh-tl/README.md`](./extensions/gh-tl/README.md)             | Multi-platform Go CLI (`gh tl` / `tl`): cryptographic onboarding, host readiness, and WSL lifecycle.            |
-| **2** | **Developer Environment (`environment/`)**     | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | [`environment/README.md`](./environment/README.md)                       | Universal editor standards, formatting specifications, and IDE configuration profiles.                          |
-| **3** | `environment/ide/vscode/`                      | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | Enterprise VS Code profiles, extension compatibility matrices, and keybindings.                                 |
-| **2** | **Documentation Hub (`references/`)**          | [`references/AGENTS.md`](./references/AGENTS.md)                         | [`references/README.md`](./references/README.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`). |
+| Layer | Bounded Context / Package                      | Context Router                                                           | Documentation                                                            | Responsibility                                                                                                                   |
+| :---: | :--------------------------------------------- | :----------------------------------------------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | **Monorepo Root (`.`)**                        | [`AGENTS.md`](./AGENTS.md)                                               | [`README.md`](./README.md)                                               | Monorepo workspace orchestration (pnpm + Turbo), CI/CD pipelines, and cross-domain routing.                                      |
+| **2** | **WSL2 Distributions (`distributions/`)**      | [`distributions/AGENTS.md`](./distributions/AGENTS.md)                   | [`distributions/README.md`](./distributions/README.md)                   | Distribution-as-Code (`.wsl`) on Ubuntu 26.04 LTS, catalog manifest, and shared OOBE/systemd scripts.                            |
+| **3** | `distributions/base/`                          | [`distributions/base/AGENTS.md`](./distributions/base/AGENTS.md)         | [`distributions/base/README.md`](./distributions/base/README.md)         | `tupynambalucas-dev`: daily polyglot engineering rootfs with socket-activated Docker.                                            |
+| **3** | `distributions/cluster/`                       | [`distributions/cluster/AGENTS.md`](./distributions/cluster/AGENTS.md)   | [`distributions/cluster/README.md`](./distributions/cluster/README.md)   | `tupynambalucas-dev-cluster`: dedicated `k3d` Kubernetes engine with kernel `sysctl` tuning.                                     |
+| **2** | **Windows Virtualization (`virtualization/`)** | [`virtualization/AGENTS.md`](./virtualization/AGENTS.md)                 | [`virtualization/README.md`](./virtualization/README.md)                 | Zero-script `.reg` catalog registration, `.wslconfig` template, and hypervisor memory bounds.                                    |
+| **2** | **Machine Identities & Portal (`identity/`)**  | [`identity/AGENTS.md`](./identity/AGENTS.md)                             | [`identity/README.md`](./identity/README.md)                             | Multi-provider app manifests (`github`, `gcloud`, `discord`, `meta`), Go Token Broker, and `identity-portal.tupynambalucas.dev`. |
+| **3** | `identity/broker/`                             | [`identity/broker/AGENTS.md`](./identity/broker/AGENTS.md)               | [`identity/broker/README.md`](./identity/broker/README.md)               | Go Security Token Service (STS) minting down-scoped 1h Installation Access Tokens.                                               |
+| **3** | `identity/portal/core/`                        | [`identity/portal/core/AGENTS.md`](./identity/portal/core/AGENTS.md)     | [`identity/portal/core/README.md`](./identity/portal/core/README.md)     | Zod v4 SSOT contracts, compliance pages, and generated multi-provider app registry.                                              |
+| **3** | `identity/portal/web/`                         | [`identity/portal/web/AGENTS.md`](./identity/portal/web/AGENTS.md)       | [`identity/portal/web/README.md`](./identity/portal/web/README.md)       | React 19 + Vite + FSD SSG/SPA hydrated dynamically via `GET /api/apps/status`.                                                   |
+| **3** | `identity/portal/api/`                         | [`identity/portal/api/AGENTS.md`](./identity/portal/api/AGENTS.md)       | [`identity/portal/api/README.md`](./identity/portal/api/README.md)       | Cloudflare Worker, 7-Gate `PrGateEvaluatorWorkflow`, Drift & Discord Auto-Reconcile.                                             |
+| **2** | **Developer CLI Extensions (`extensions/`)**   | [`extensions/AGENTS.md`](./extensions/AGENTS.md)                         | [`extensions/README.md`](./extensions/README.md)                         | Sovereign developer CLI extensions and workflow accelerators.                                                                    |
+| **3** | `extensions/gh-tl/`                            | [`extensions/gh-tl/AGENTS.md`](./extensions/gh-tl/AGENTS.md)             | [`extensions/gh-tl/README.md`](./extensions/gh-tl/README.md)             | Multi-platform Go CLI (`gh tl` / `tl`): cryptographic onboarding, host readiness, and WSL lifecycle.                             |
+| **2** | **Developer Environment (`environment/`)**     | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | [`environment/README.md`](./environment/README.md)                       | Universal editor standards, formatting specifications, and IDE configuration profiles.                                           |
+| **3** | `environment/ide/vscode/`                      | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | Enterprise VS Code profiles, extension compatibility matrices, and keybindings.                                                  |
+| **2** | **Documentation Hub (`references/`)**          | [`references/AGENTS.md`](./references/AGENTS.md)                         | [`references/README.md`](./references/README.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`).                  |
 
 ## Operational & Security Guardrails
 
@@ -51,6 +66,6 @@ When operating within the `org` umbrella workspace, also inherit root organizati
 ## Required Skills
 
 - **Atelier (`@tupynambalucas-dev/plugin-atelier`)**: `plan-architect`, `router-architect`, `skill-architect`, `rule-architect`.
-- **Identity (`@tupynambalucas-dev/plugin-identity`)**: `app-manifest-architect`, `identity-portal-architect`, `token-broker-operator`.
+- **Identity (`@tupynambalucas-dev/plugin-identity`)**: `app-manifest-architect`, `identity-portal-dev`, `identity-pr-gates`, `token-broker-operator`, `github-app-operator`, `discord-app-operator`, `gcloud-app-operator`.
 - **Cloudflare (`@tupynambalucas-dev/plugin-cloudflare`)**: `wrangler`, `workers-best-practices`, `cloudflare-one`.
-- **GitHub (`@tupynambalucas-dev/plugin-github-*`)**: `readme-architect`, `monorepo-architect`, `github-flow-operator`, `github-actions-operator`.
+- **GitHub (`@tupynambalucas-dev/plugin-github-*`)**: `readme-architect`, `readme-auditor`, `pnpm-workspace-architect`, `github-flow-operator`, `ci-workflow-architect`, `ci-run-debugger`.
