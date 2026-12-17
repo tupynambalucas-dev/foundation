@@ -5,6 +5,7 @@ import {
   PORTAL_API_ROUTES,
   type IAppDriftReport,
 } from '@tupynambalucas-dev/identity-portal-core';
+import { APPS_DATA } from '@/domains/apps/apps.data';
 import { Link } from '@/shared/router/useRouter';
 import { Badge } from '@/shared/ui/Badge';
 import { CheckCircleIcon, ExternalLinkIcon, ShieldCheckIcon } from '@/shared/ui/Icons';
@@ -19,14 +20,15 @@ interface DriftFetchState {
 
 const DriftReportCard: React.FC<{ report: IAppDriftReport }> = ({ report }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const isDiscord = report.settingsUrl?.includes('discord.com') ?? false;
-  const isMeta = report.settingsUrl?.includes('facebook.com') ?? false;
+  const provider = APPS_DATA.find((app) => app.slug === report.slug)?.provider ?? 'github';
+  const isDiscord = provider === 'discord';
+  const isMeta = provider === 'meta';
   const providerLabel = isDiscord
     ? 'Discord Developer Portal'
     : isMeta
       ? 'Meta for Developers'
       : 'GitHub';
-  const isGitHub = !isDiscord && !isMeta;
+  const isGitHub = provider === 'github';
 
   const handleCopy = async (key: string, text: string) => {
     try {
