@@ -1,0 +1,66 @@
+# Declarative Multi-Provider App Catalog (`foundation/identity/apps`)
+
+Layer-3 declarative Single Source of Truth (SSOT) catalog storing Zod-validated application manifests, canonical descriptions, and technical specifications across GitHub, Google Cloud, Discord, and Meta for `tupynambalucas-dev`.
+
+---
+
+## 1. Overview & 3-File App Anatomy
+
+Every application under `apps/{github,gcloud,discord,meta}/<slug>/` strictly follows the **3-File App Anatomy** validated at build time by [`@tupynambalucas-dev/identity-portal-core`](../portal/core/README.md) (`scripts/generate-registry.ts`):
+
+1. **`manifest.json`**: Unified Zod v4 contract (`UnifiedAppManifestSchema`) discriminated by `"provider": "github" | "gcloud" | "discord" | "meta"` and `"scope": "org" | "saas" | "client" | "oss" | "dev"`.
+2. **`description.md`**: Canonical GFM Markdown description (`en-US`, zero emojis) prefixed with `<!-- portal-summary: ... -->` for SSG cards and `<meta name="description">`.
+3. **`README.md`**: Archetype D technical specification detailing operational role, runtime flow, vault custody, permission/scope rationale, and security boundaries.
+
+Legacy `portal.json`, `scopes.json`, `app-config.json`, and Layer-4+ per-app `AGENTS.md` files are prohibited; all declarative manifests are governed collectively by [`AGENTS.md`](./AGENTS.md).
+
+---
+
+## 2. Registered Applications Catalog
+
+|     Provider     | App Name                         | Tier / Plane                  | Technical Spec                                    | Manifest                                                  | Primary Consumers                                 |
+| :--------------: | :------------------------------- | :---------------------------- | :------------------------------------------------ | :-------------------------------------------------------- | :------------------------------------------------ |
+|    **GitHub**    | `tupynambalucas-org-manager`     | Tier 1 — Executive Governance | [`README.md`](./github/org-manager/README.md)     | [`manifest.json`](./github/org-manager/manifest.json)     | `identity/broker`, `mcp-github-governance`        |
+|    **GitHub**    | `tupynambalucas-org-automation`  | Tier 2A — CI/CD Delivery      | [`README.md`](./github/org-automation/README.md)  | [`manifest.json`](./github/org-automation/manifest.json)  | GitHub Actions, `mcp-github-delivery`             |
+|    **GitHub**    | `tupynambalucas-org-guardian`    | Tier 2B — 7-Gate Protection   | [`README.md`](./github/org-guardian/README.md)    | [`manifest.json`](./github/org-guardian/manifest.json)    | `identity/portal/api`, `mcp-github-governance`    |
+|    **GitHub**    | `tupynambalucas-developer-tools` | Tier 3 — Workstation OAuth    | [`README.md`](./github/developer-tools/README.md) | [`manifest.json`](./github/developer-tools/manifest.json) | `extensions/gh-tl`, developer workstations        |
+| **Google Cloud** | `tupynambalucas-org-workspace`   | Hybrid (OAuth Desktop + SA)   | [`README.md`](./gcloud/org-workspace/README.md)   | [`manifest.json`](./gcloud/org-workspace/manifest.json)   | Rclone, `agent-mesh/gwork`, `agent-mesh/appsheet` |
+|   **Discord**    | `tupynambalucas-org-comms`       | Tier 1 — REST Control Plane   | [`README.md`](./discord/org-comms/README.md)      | [`manifest.json`](./discord/org-comms/manifest.json)      | `@tupynambalucas-dev/mcp-discord`                 |
+|   **Discord**    | `tupynambalucas-org-community`   | Tier 2 — Member Lifecycle     | [`README.md`](./discord/org-community/README.md)  | [`manifest.json`](./discord/org-community/manifest.json)  | `platform/communications/discord`                 |
+|   **Discord**    | `tupynambalucas-org-ops`         | Tier 3 — HTTP Interactions    | [`README.md`](./discord/org-ops/README.md)        | [`manifest.json`](./discord/org-ops/manifest.json)        | `platform/communications/discord`                 |
+|     **Meta**     | `tupynambalucas-org-meta`        | Meta Business (Graph v21.0)   | [`README.md`](./meta/org-meta/README.md)          | [`manifest.json`](./meta/org-meta/manifest.json)          | `platform/communications/meta`, `mcp-meta`        |
+
+---
+
+## 3. Scope Prefix Taxonomy
+
+|  Prefix   | Ownership                                 | Purpose                                                                             |
+| :-------: | :---------------------------------------- | :---------------------------------------------------------------------------------- |
+|  `org-`   | `foundation/`, `agent-mesh/`, `platform/` | Organizational control plane, CI/CD, PR protection, and Tenant Zero communications. |
+|  `saas-`  | `ecosystem/commercial/`                   | Commercial SaaS product identities isolated from organizational credentials.        |
+| `client-` | `ecosystem/clients/`                      | Dedicated B2B client integrations with isolated cloud projects and vaults.          |
+|  `oss-`   | `ecosystem/oss/`                          | Public open-source project automation identities.                                   |
+|   `dev`   | `foundation/extensions/`                  | Interactive workstation OAuth Device-Flow clients (`developer-tools`).              |
+
+---
+
+## 4. Verification Commands
+
+```bash
+# Validate all manifests against Zod v4 and regenerate registry.generated.ts
+pnpm --filter @tupynambalucas-dev/identity-portal-core build
+
+# Run portal API drift/reconcile tests and rebuild SSG pages
+pnpm --filter @tupynambalucas-dev/identity-portal-api test
+pnpm --filter @tupynambalucas-dev/identity-portal-web build
+```
+
+---
+
+## 5. Governance & Context
+
+- [Declarative App Catalog Context Router](./AGENTS.md)
+- [Identity Subsystem Documentation](../README.md)
+- [Identity Subsystem Context Router](../AGENTS.md)
+- [Portal Core Registry Codegen](../portal/core/README.md)
+- [License](../../LICENSE): Apache License 2.0

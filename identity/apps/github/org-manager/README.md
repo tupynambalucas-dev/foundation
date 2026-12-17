@@ -1,11 +1,92 @@
-# GitHub App: tupynambalucas-org-manager (Tier 1)
+# Organizational Governance Operator (`tupynambalucas-org-manager`)
 
-## Finalidade e Escopo Operacional
+Tier-1 executive machine identity (`App ID: 5648756`, `Bot User ID: 353527435`) governing organization-wide RBAC, functional teams, repository lifecycle, branch and tag protection rulesets, and organizational secrets across `tupynambalucas-dev`.
 
-Este aplicativo opera exclusivamente no **Plano Administrativo** (*Administrative Plane*) da organização `tupynambalucas-dev`. Suas credenciais são de alta sensibilidade e permitem a criação e configuração de repositórios, equipes de RBAC, segredos organizacionais e políticas de branches/rulesets.
+---
 
-## Credenciais
+## 1. Overview & Operational Role
 
-- **App ID**: `5648756`
-- **Installation ID**: `179571234`
-- **Gerenciamento de Chaves**: A chave `.pem` deve ser mantida estritamente no cofre Infisical e injetada no Token Broker. Nenhum desenvolvedor deve armazenar a chave em disco local.
+`tupynambalucas-org-manager` is the **Administrative Plane** identity in the 4-Tier Separation of Duties (SoD) GitHub App model. It exists so that organization-level mutations (team creation, repository provisioning, ruleset enforcement, secret synchronization, and package visibility governance) execute under an auditable, cryptographically signed machine identity rather than personal admin PATs.
+
+Primary consumers and operational use cases:
+
+- **MCP Governance Plane (`@tupynambalucas-dev/mcp-github-governance`)**: Audits org repositories, teams, rulesets, and installed GitHub Apps across the organization.
+- **Organization Provisioning & RBAC Automation**: Creates and reconciles functional teams (`lead-architects`, `core-maintainers`, `security-managers`, `infra-ops`, `core-engineers`) and custom organization roles.
+- **Ruleset & Secret Lifecycle**: Configures trunk protection rulesets, release tag immutability rules, and scoped organization/repository GitHub Actions secrets.
+- **GitHub Packages Administration**: Governs visibility and retention cleanup on `npm.pkg.github.com`.
+
+---
+
+## 2. Architecture & Runtime Flow
+
+1. **Zero-Disk-PEM Provisioning**: Provisioned via the Zero Trust Manifest Flow (`https://identity-portal.tupynambalucas.dev/api/github/provision`), which converts the generated 2048-bit RSA private key to Base64 in memory and writes it directly to Infisical Cloud (`/governance`).
+2. **Short-Lived Token Vending**: Runtime callers never hold long-lived credentials. The Go Token Broker (`foundation/identity/broker/`) or authorized governance workflows sign an RS256 App JWT and mint down-scoped, 60-minute Installation Access Tokens (IATs) restricted to the target repositories and minimal permission subset required by `config/policies.yaml`.
+3. **Outbound-Only Execution**: Webhooks are intentionally disabled (`hook_attributes.active: false`). The app never receives inbound events and operates exclusively on demand.
+4. **Cryptographic Attribution**: Actions executed by this app carry GitHub's **Verified** badge attributed to `@tupynambalucas-org-manager[bot]` (`Bot User ID: 353527435`).
+
+---
+
+## 3. Identity & Vault Specification
+
+| Property                     | Value                                                                                                     |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **Provider / Scope**         | `github` / `org`                                                                                          |
+| **GitHub App Name**          | `tupynambalucas-org-manager`                                                                              |
+| **Tier / Plane**             | Tier 1 — Executive Governance Plane                                                                       |
+| **App ID / Installation ID** | `5648756` / `179571234`                                                                                   |
+| **Immutable Bot User ID**    | `353527435`                                                                                               |
+| **Public Installation**      | `false` (private to `tupynambalucas-dev`)                                                                 |
+| **Webhooks**                 | Disabled (`active: false`)                                                                                |
+| **Infisical Vault Path**     | `/governance` (`ORG_MANAGER_*`)                                                                           |
+| **Portal Detail Page**       | `https://identity-portal.tupynambalucas.dev/apps/org-manager`                                             |
+| **Primary Consumers**        | `foundation/identity/broker`, `@tupynambalucas-dev/mcp-github-governance`, `.github` governance workflows |
+
+---
+
+## 4. Permission & Event Matrix
+
+All permissions declared in [`manifest.json`](./manifest.json) map strictly to administrative plane operations:
+
+| Permission                    | Access  | Operational Rationale                                                                   |
+| :---------------------------- | :-----: | :-------------------------------------------------------------------------------------- |
+| `administration`              | `write` | Provision repositories, configure merge settings, and manage repository-level rulesets. |
+| `members`                     | `write` | Manage organization membership, teams, and team-to-repository RBAC assignments.         |
+| `organization_administration` | `write` | Enforce organization-wide rulesets, security policies, and enterprise settings.         |
+| `organization_custom_roles`   | `write` | Create and maintain fine-grained custom repository roles.                               |
+| `organization_plan`           | `read`  | Inspect organization plan capabilities and feature availability during audits.          |
+| `organization_projects`       | `write` | Manage organization-level Projects boards and governance trackers.                      |
+| `organization_secrets`        | `write` | Rotate and synchronize organization-wide Actions secrets from Infisical.                |
+| `secrets`                     | `write` | Manage repository-scoped Actions secrets during onboarding and rotation.                |
+
+- **Subscribed Webhook Events**: None (`default_events: []`).
+
+---
+
+## 5. Security Boundaries & Non-Goals
+
+- **Strict Separation of Duties (SoD)**: `org-manager` does NOT hold `contents: write`, `pull_requests: write`, or `workflows: write`. It cannot author commits, open automated release PRs (delegated to `org-automation`), or submit Pull Request approvals (delegated exclusively to `org-guardian`).
+- **Custody Isolation**: Access to `/governance` in Infisical and GitHub Organization Secrets (`.github`, `org`, `foundation`) is restricted to the Organization Owner (`@tupynambalucas-dev`) and `lead-architects`.
+- **Zero Local Keys**: Private `.pem` keys MUST NEVER be stored on developer workstations or committed to Git. Key rotation follows the zero-downtime procedure in `secret-rotation-operator`.
+
+---
+
+## 6. Directory Layout
+
+```text
+org-manager/
+├── manifest.json       # Unified Zod-validated GitHub App + portal manifest
+├── description.md      # Canonical GFM App description + portal-summary marker
+└── README.md           # Technical identity specification
+```
+
+---
+
+## 7. Governance & Context
+
+- [Declarative App Catalog](../../README.md)
+- [Declarative App Catalog Context Router](../../AGENTS.md)
+- [Identity Subsystem Documentation](../../../README.md)
+- [Identity Subsystem Context Router](../../../AGENTS.md)
+- [App Manifest](./manifest.json)
+- [Canonical App Description](./description.md)
+- [License](../../../../LICENSE): Apache License 2.0
