@@ -11,9 +11,9 @@ import (
 var rootCmd = &cobra.Command{
 	Use:   "tl",
 	Short: "Tupynamba Lucas Enterprise Developer Workstation & WSL2 CLI Suite",
-	Long: `tl (also invoked via 'gh tl' or 'gh workstation') is the centralized developer
+	Long: `tl (also invoked via 'gh tl') is the centralized developer
 workstation CLI for the tupynambalucas-dev ecosystem, orchestrating WSL2 custom
-distributions (.wsl), cryptographic SSH signing, Windows host readiness, and multi-repository gates.`,
+distributions (.wsl), cryptographic SSH signing, Windows host readiness, and Agent Mesh sync.`,
 }
 
 // Execute runs the root CLI command suite.

@@ -1,10 +1,38 @@
-# VS Code Domain Slice (\`@tupynambalucas-dev/foundation-environment/vscode\`)
+# Visual Studio Code Governance (`foundation/environment/ide/vscode`)
 
-Enterprise governance of Visual Studio Code profiles, settings, extension matrices, and cross-platform keybindings.
+Official Visual Studio Code settings, extension recommendations, cross-platform compatibility matrix, and exportable profiles aligned with the organization's ESLint, Prettier (`lf`), Go, Docker, and Tailwind CSS toolchain.
 
-## 1. Structure
+---
 
-- **`profiles/`**: Pre-configured role profiles. Importable via `code --profile <name>`.
-- **`shared/`**: Common organizational settings and extension recommendation templates.
-- **`matrix/`**: Extension compatibility list with platform support indicators.
-- **`keybindings/`**: Canonical keyboard shortcut mappings for Windows, macOS, and Linux.
+## Directory Layout
+
+```text
+vscode/
+├── shared/
+│   ├── settings.template.json      # Canonical LF, Prettier-on-save, telemetry-off defaults
+│   └── extensions.template.json    # ESLint, Prettier, Go, Tailwind, Docker, EditorConfig
+├── matrix/
+│   └── extensions-compatibility.yaml # Supported OS matrix (win32, darwin, linux)
+├── profiles/
+│   ├── backend.code-profile        # Go + TypeScript + Docker profile
+│   └── frontend.code-profile       # React + Tailwind + ESLint + Prettier profile
+├── AGENTS.md                       # Layer-3 AI context router
+└── README.md                       # Package documentation
+```
+
+---
+
+## Verification
+
+```bash
+pnpm --filter @tupynambalucas-dev/foundation-environment lint
+```
+
+---
+
+## Governance & Context
+
+- [IDE Grouping README](../README.md)
+- [Environment Subsystem README](../../README.md)
+- [VS Code Context Router](./AGENTS.md)
+- [License](../../../LICENSE): Apache License 2.0

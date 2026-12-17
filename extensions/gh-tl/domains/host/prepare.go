@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-tl/internal/config"
@@ -14,20 +15,40 @@ import (
 const defaultWSLConfigTemplate = `[wsl2]
 memory=16GB
 processors=8
-sparseVhd=true
-autoMemoryReclaim=gradual
+swap=4GB
+localhostForwarding=true
 nestedVirtualization=true
+dnsTunneling=true
+autoProxy=true
 
 [experimental]
-autoProxy=true
-dnsTunneling=true
+autoMemoryReclaim=gradual
+sparseVhd=true
+bestEffortDnsParsing=true
 `
+
+func toFileURI(localPath string) (string, error) {
+	absPath, err := filepath.Abs(localPath)
+	if err != nil {
+		return "", fmt.Errorf("failed to resolve local manifest path %q: %w", localPath, err)
+	}
+	if _, err := os.Stat(absPath); err != nil {
+		return "", fmt.Errorf("local manifest not found at %q: %w", absPath, err)
+	}
+	normalized := strings.ReplaceAll(absPath, "\\", "/")
+	if !strings.HasPrefix(normalized, "/") {
+		normalized = "/" + normalized
+	}
+	return "file://" + normalized, nil
+}
 
 func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 	var (
-		flagCatalogURL     string
-		flagSkipWSLConfig  bool
-		flagSkipWallpaper  bool
+		flagCatalogURL    string
+		flagLocalManifest string
+		flagClearOverride bool
+		flagSkipWSLConfig bool
+		flagSkipWallpaper bool
 	)
 
 	cmd := &cobra.Command{
@@ -36,18 +57,32 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ui.PrintHeader("tupynambalucas-dev Windows Host Readiness Preparation")
 
-			catalogURL := config.DefaultCatalogURL
-			if flagCatalogURL != "" {
-				catalogURL = flagCatalogURL
-			}
-
-			// 1. Windows Registry Catalog Federation
+			// 1. Windows Registry Catalog Federation (or Clear Override)
 			ui.PrintSubheader("1. Windows Registry ModernDistributions Enrollment")
-			if err := operator.SetCatalogURL(catalogURL); err != nil {
-				ui.PrintWarn(fmt.Sprintf("Could not write registry key directly: %v", err))
-				ui.PrintInfo("To enroll manually, import virtualization/registry/tupynambalucas-dev.reg as Administrator.")
+			if flagClearOverride {
+				if err := operator.ClearCatalogURL(); err != nil {
+					ui.PrintWarn(fmt.Sprintf("Could not clear DistributionListUrlAppend registry key: %v", err))
+				} else {
+					ui.PrintPass("Cleared DistributionListUrlAppend from HKLM\\...\\Lxss")
+				}
 			} else {
-				ui.PrintPass(fmt.Sprintf("Enrolled catalog URL in HKLM\\...\\Lxss: %s", catalogURL))
+				catalogURL := config.DefaultCatalogURL
+				if flagLocalManifest != "" {
+					fileURI, err := toFileURI(flagLocalManifest)
+					if err != nil {
+						return err
+					}
+					catalogURL = fileURI
+				} else if flagCatalogURL != "" {
+					catalogURL = flagCatalogURL
+				}
+
+				if err := operator.SetCatalogURL(catalogURL); err != nil {
+					ui.PrintWarn(fmt.Sprintf("Could not write registry key directly: %v", err))
+					ui.PrintInfo("To enroll manually, import virtualization/registry/tupynambalucas-dev.reg as Administrator.")
+				} else {
+					ui.PrintPass(fmt.Sprintf("Enrolled catalog URL in HKLM\\...\\Lxss: %s", catalogURL))
+				}
 			}
 
 			// 2. Non-Destructive .wslconfig Deployment
@@ -61,7 +96,6 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 					backupPath := filepath.Join(home, ".wslconfig.bak")
 
 					if _, err := os.Stat(targetPath); err == nil {
-						// Create non-destructive backup
 						data, readErr := os.ReadFile(targetPath)
 						if readErr == nil {
 							_ = os.WriteFile(backupPath, data, 0644)
@@ -69,7 +103,6 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 						}
 					}
 
-					// Read template from virtualization/config/.wslconfig.example if available, else fallback
 					templateContent := defaultWSLConfigTemplate
 					exampleCandidate := filepath.Join("virtualization", "config", ".wslconfig.example")
 					if raw, readErr := os.ReadFile(exampleCandidate); readErr == nil {
@@ -114,6 +147,8 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&flagCatalogURL, "catalog-url", "", "Custom catalog URL override")
+	cmd.Flags().StringVar(&flagLocalManifest, "local-manifest", "", "Local path to DistributionInfo.json to enroll as file:/// URI override")
+	cmd.Flags().BoolVar(&flagClearOverride, "clear-override", false, "Remove DistributionListUrlAppend registry override")
 	cmd.Flags().BoolVar(&flagSkipWSLConfig, "skip-wslconfig", false, "Skip .wslconfig deployment")
 	cmd.Flags().BoolVar(&flagSkipWallpaper, "skip-wallpaper", false, "Skip wallpaper staging")
 	return cmd

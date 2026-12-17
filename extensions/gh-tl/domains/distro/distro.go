@@ -124,7 +124,7 @@ func newStatusCmd(inspector contracts.WSLDistroInspector) *cobra.Command {
 						ui.PrintWarn(fmt.Sprintf("Host .wslconfig found at %s, but sparseVhd=true is not set", wslConfigPath))
 					}
 				} else {
-					ui.PrintWarn("No %UserProfile%\\.wslconfig found (see host/config/.wslconfig.example)")
+					ui.PrintWarn("No %UserProfile%\\.wslconfig found (see virtualization/config/.wslconfig.example)")
 				}
 			}
 

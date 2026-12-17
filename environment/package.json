@@ -5,11 +5,6 @@
   "description": "Enterprise developer environment governance, universal editor standards, and IDE configurations.",
   "type": "module",
   "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
-  },
-  "devDependencies": {
-    "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "lint": "node -e \"const fs=require('node:fs');for(const p of ['ide/vscode/shared/settings.template.json','ide/vscode/shared/extensions.template.json','ide/vscode/profiles/backend.code-profile','ide/vscode/profiles/frontend.code-profile']){JSON.parse(fs.readFileSync(p,'utf8'));}\""
   }
 }

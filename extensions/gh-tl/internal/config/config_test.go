@@ -42,3 +42,9 @@ func TestSetupCorporateGitConfig(t *testing.T) {
 		t.Errorf("expected gpg format ssh in config, got:\n%s", content)
 	}
 }
+
+func TestDefaultCatalogURLPointsToFoundation(t *testing.T) {
+	if !strings.Contains(DefaultCatalogURL, "tupynambalucas-dev/foundation/releases/latest/download/DistributionInfo.json") {
+		t.Fatalf("expected DefaultCatalogURL to target foundation repo, got %q", DefaultCatalogURL)
+	}
+}

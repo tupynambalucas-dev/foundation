@@ -27,16 +27,14 @@
     "clean": "turbo run clean",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
-    "tl:build": "pnpm --filter @tupynambalucas-dev/workstation-gh-tl build",
-    "tl:test": "pnpm --filter @tupynambalucas-dev/workstation-gh-tl test"
+    "tl:build": "pnpm --filter @tupynambalucas-dev/foundation-gh-tl build",
+    "tl:test": "pnpm --filter @tupynambalucas-dev/foundation-gh-tl test"
   },
   "devDependencies": {
     "@eslint/js": "catalog:tooling-stack",
     "@types/node": "catalog:",
-    "@typescript-eslint/eslint-plugin": "catalog:tooling-stack",
     "eslint": "catalog:tooling-stack",
     "eslint-config-prettier": "catalog:tooling-stack",
-    "eslint-plugin-prettier": "catalog:tooling-stack",
     "lefthook": "catalog:",
     "prettier": "catalog:tooling-stack",
     "rimraf": "catalog:",

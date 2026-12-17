@@ -1,4 +1,4 @@
-<!-- portal-summary: Plano de Proteção, Auditoria e Governança (SoD). Avalia os 7 Quality Gates, assinaturas SSH, commits semânticos e confinamento de arquivos para aprovação formal de PRs. -->
+<!-- portal-summary: Protection, audit, and Separation of Duties plane. Evaluates all 7 Quality Gates, SSH signatures, semantic commits, and file confinement for autonomous PR approval. -->
 
 ### Autonomous PR Quality Gate & Security Compliance Guardian
 
@@ -12,7 +12,7 @@
 
 #### Custody & Security Architecture
 
-- **Authentication**: Server-to-Server RS256 App JWT minting single-repository downscoped Installation Access Tokens inside Cloudflare Workflows and the Go Token Broker.
+- **Authentication**: Server-to-Server RS256 App JWT minting single-repository downscoped Installation Access Tokens inside Cloudflare Workflows (`identity/portal/api`) via Web Crypto.
 - **Custody**: Strictly restricted to `security-managers` and `lead-architects`, isolated from code authoring and organization administration.
 - **Vaulting**: Vaulted in Infisical Cloud (`/protection/`) and Cloudflare Worker Secrets (`tupynambalucas-identity-portal`).
 - **Webhooks**: Active (`https://identity-portal.tupynambalucas.dev/webhooks/github`), cryptographically verified via constant-time HMAC-SHA256 (`X-Hub-Signature-256`).

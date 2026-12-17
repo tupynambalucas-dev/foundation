@@ -5,17 +5,23 @@
   "search.exclude": {
     "**/node_modules": true,
     "**/.git": true,
-    "**/dist": true
+    "**/dist": true,
+    "**/.turbo": true,
+    "**/.pnpm-store": true
   },
   "files.exclude": {
-    "**/.git": true
+    "**/.git": true,
+    "**/.github": false,
+    "**/.turbo": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.git/objects/**": true,
+    "**/dist/**": true,
+    "**/.turbo/**": true
   },
   "gopls": {
     "ui.navigation.importShortcut": "Both",
-    "directoryFilters": [
-      "-node_modules",
-      "-dist",
-      "+tools/github/extensions/gh-tl"
-    ]
+    "directoryFilters": ["-node_modules", "-dist", "+extensions/gh-tl"]
   }
 }

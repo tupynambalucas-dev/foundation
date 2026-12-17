@@ -2,13 +2,11 @@ name: release
 on:
   push:
     tags:
-      - "v*"
+      - 'v*'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -16,8 +14,9 @@ concurrency:
 
 jobs:
   test-and-lint:
-    name: "Release Gate: Verification & Quality Checks"
+    name: 'Release Gate: Verification & Quality Checks'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -28,10 +27,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Turborepo lint and typecheck
+      - name: Turborepo lint, typecheck, build, and test
         run: |
           pnpm lint
           pnpm typecheck
+          pnpm build
+          pnpm test
 
       - name: Setup Go Environment
         uses: ./.github/actions/setup-go-env
@@ -56,13 +57,24 @@ jobs:
     name: Build Binaries, Packages & Generate Release Notes
     needs: test-and-lint
     runs-on: ubuntu-latest
-    outputs:
-      release-notes: ${{ steps.notes.outputs.body }}
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+
+      - name: Setup Go Environment
+        uses: ./.github/actions/setup-go-env
+
+      - name: Cross-Compile gh-tl Multi-Platform Binaries
+        working-directory: extensions/gh-tl
+        run: |
+          mkdir -p ../../output
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-windows-amd64.exe ./cmd/tl
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-linux-amd64 ./cmd/tl
+          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-linux-arm64 ./cmd/tl
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-darwin-arm64 ./cmd/tl
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
@@ -71,18 +83,19 @@ jobs:
         id: pkg-base
         uses: ./.github/actions/package-wsl-distro
         with:
-          distro-name: "tupynambalucas-dev"
-          dockerfile-path: "distributions/base/Dockerfile"
-          output-dir: "output"
+          distro-name: 'tupynambalucas-dev'
+          dockerfile-path: 'distributions/base/Dockerfile'
+          load-tag: 'tupynambalucas-dev-base:latest'
+          output-dir: 'output'
 
       - name: Build Cluster Image & Package Rootfs
         id: pkg-cluster
         uses: ./.github/actions/package-wsl-distro
         with:
-          distro-name: "tupynambalucas-dev-cluster"
-          dockerfile-path: "distributions/cluster/Dockerfile"
-          build-args: "--build-arg BASE_IMAGE=tupynambalucas-dev-base:latest"
-          output-dir: "output"
+          distro-name: 'tupynambalucas-dev-cluster'
+          dockerfile-path: 'distributions/cluster/Dockerfile'
+          build-args: '--build-arg BASE_IMAGE=tupynambalucas-dev-base:latest'
+          output-dir: 'output'
 
       - name: Stamp DistributionInfo.json with SHA-256 Hashes
         run: |
@@ -105,11 +118,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Append Cryptographic SHA-256 Integrity Matrix
-        id: notes
         run: |
           BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
           CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
-          cat << 'EOF' >> output/RELEASE_NOTES.md
+          cat << EOF >> output/RELEASE_NOTES.md
 
           ---
 
@@ -117,23 +129,23 @@ jobs:
 
           | Artifact Asset | Cryptographic Digest (0x prefix) |
           | :--- | :--- |
-          | `tupynambalucas-dev.wsl` | `'$BASE_SHA'` |
-          | `tupynambalucas-dev-cluster.wsl` | `'$CLUSTER_SHA'` |
+          | \`tupynambalucas-dev.wsl\` | \`${BASE_SHA}\` |
+          | \`tupynambalucas-dev-cluster.wsl\` | \`${CLUSTER_SHA}\` |
 
           ---
 
           ### Host Installation & Automated Onboarding Runbook
 
-          ```powershell
+          \`\`\`powershell
           # 1. Install or update the GitHub CLI extension
-          gh extension install tupynambalucas-dev/workstation
+          gh extension install tupynambalucas-dev/foundation
 
           # 2. Automated Host Day-0 Governance (Registry, .wslconfig & Terminal Staging)
           gh tl host prepare
 
           # 3. Stream & Initialize Sovereign WSL2 Developer Instance
           gh tl distro install tupynambalucas-dev
-          ```
+          \`\`\`
           EOF
 
       - name: Upload Distribution Artifacts
@@ -147,6 +159,9 @@ jobs:
     name: Atomic Release Publication & Asset Upload
     needs: build-and-package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -167,6 +182,10 @@ jobs:
             output/tupynambalucas-dev-cluster.wsl \
             output/DistributionInfo.json \
             output/tupynambalucas-dev.reg \
+            output/gh-tl-windows-amd64.exe \
+            output/gh-tl-linux-amd64 \
+            output/gh-tl-linux-arm64 \
+            output/gh-tl-darwin-arm64 \
             --title "${GITHUB_REF_NAME}" \
             --notes-file output/RELEASE_NOTES.md \
             --verify-tag

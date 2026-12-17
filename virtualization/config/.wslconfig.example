@@ -9,9 +9,10 @@ processors=8
 swap=4GB
 localhostForwarding=true
 nestedVirtualization=true
+dnsTunneling=true
+autoProxy=true
 
 [experimental]
 autoMemoryReclaim=gradual
 sparseVhd=true
-dnsTunneling=true
 bestEffortDnsParsing=true

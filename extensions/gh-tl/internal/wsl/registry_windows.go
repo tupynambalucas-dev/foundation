@@ -45,6 +45,20 @@ func (o *Operator) SetCatalogURL(url string) error {
 	return nil
 }
 
+// ClearCatalogURL removes DistributionListUrlAppend from HKLM.
+func (o *Operator) ClearCatalogURL() error {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, LxssRegistryPath, registry.SET_VALUE)
+	if err != nil {
+		return fmt.Errorf("failed to open Lxss registry key for deletion (requires Administrator elevation): %w", err)
+	}
+	defer k.Close()
+
+	if err := k.DeleteValue(CatalogValueName); err != nil && err != registry.ErrNotExist {
+		return fmt.Errorf("failed to delete %s in registry: %w", CatalogValueName, err)
+	}
+	return nil
+}
+
 // IsAdmin returns true if the current Windows process is running with elevated Administrator token.
 func (o *Operator) IsAdmin() bool {
 	var token windows.Token

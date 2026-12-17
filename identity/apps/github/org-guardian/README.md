@@ -33,18 +33,18 @@ Primary consumers and operational use cases:
 
 ## 3. Identity & Vault Specification
 
-| Property                 | Value                                                                                                       |
-| :----------------------- | :---------------------------------------------------------------------------------------------------------- |
-| **Provider / Scope**     | `github` / `org`                                                                                            |
-| **GitHub App Name**      | `tupynambalucas-org-guardian`                                                                               |
-| **Tier / Plane**         | Tier 2B — Protection Plane                                                                                  |
-| **App ID / Bot User ID** | `5959745` / `362146655`                                                                                     |
-| **PR Approver Flag**     | `isPrApprover: true` (`canOpenAutomatedPrs: false`)                                                         |
-| **Public Installation**  | `false` (private to `tupynambalucas-dev`)                                                                   |
-| **Webhook Endpoint**     | `https://identity-portal.tupynambalucas.dev/webhooks/github` (`active: true`)                               |
-| **Infisical Vault Path** | `/protection` (`GUARDIAN_*`) + Cloudflare Worker Secrets                                                    |
-| **Portal Detail Page**   | `https://identity-portal.tupynambalucas.dev/apps/org-guardian`                                              |
-| **Primary Consumers**    | `foundation/identity/portal/api`, `foundation/identity/broker`, `@tupynambalucas-dev/mcp-github-governance` |
+| Property                 | Value                                                                                                                    |
+| :----------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Provider / Scope**     | `github` / `org`                                                                                                         |
+| **GitHub App Name**      | `tupynambalucas-org-guardian`                                                                                            |
+| **Tier / Plane**         | Tier 2B — Protection Plane                                                                                               |
+| **App ID / Bot User ID** | `5959745` / `362146655`                                                                                                  |
+| **PR Approver Flag**     | `isPrApprover: true` (`canOpenAutomatedPrs: false`)                                                                      |
+| **Public Installation**  | `false` (private to `tupynambalucas-dev`)                                                                                |
+| **Webhook Endpoint**     | `https://identity-portal.tupynambalucas.dev/webhooks/github` (`active: true`)                                            |
+| **Infisical Vault Path** | `/protection` (`GUARDIAN_*`) + Cloudflare Worker Secrets                                                                 |
+| **Portal Detail Page**   | `https://identity-portal.tupynambalucas.dev/apps/org-guardian`                                                           |
+| **Primary Consumers**    | `foundation/identity/portal/api`, `@tupynambalucas-dev/mcp-github-governance`, `@tupynambalucas-dev/mcp-github-delivery` |
 
 ---
 

@@ -1,8 +1,6 @@
 package mesh
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -23,7 +21,7 @@ func NewOperator() *DefaultOperator {
 	return &DefaultOperator{}
 }
 
-// ListPresets returns the canonical corporate packs matching agent-mesh/presets.json.
+// ListPresets returns the canonical corporate packs matching agent-mesh (18 plugins across 5 domain packs).
 func (o *DefaultOperator) ListPresets() []contracts.MeshPresetDef {
 	return []contracts.MeshPresetDef{
 		{
@@ -40,9 +38,9 @@ func (o *DefaultOperator) ListPresets() []contracts.MeshPresetDef {
 		},
 		{
 			Name:           "preset-cloud",
-			Description:    "Cloudflare Workers platform engineering and machine identity portal.",
+			Description:    "Cloudflare Workers, machine identity portal, edge communications, Discord, and Meta Cloud API.",
 			DefaultEnabled: false,
-			Plugins:        []string{"cloudflare", "identity"},
+			Plugins:        []string{"cloudflare", "communications", "discord", "identity", "meta"},
 		},
 		{
 			Name:           "preset-workspace",
@@ -58,12 +56,12 @@ func (o *DefaultOperator) ListPresets() []contracts.MeshPresetDef {
 		},
 		{
 			Name:           "preset-all",
-			Description:    "Complete meta-pack installing all 15 plugins across all 5 domain packs.",
+			Description:    "Complete meta-pack installing all 18 plugins across all 5 domain packs.",
 			DefaultEnabled: false,
 			Plugins: []string{
-				"appsheet", "atelier", "cloudflare", "docusaurus",
+				"appsheet", "atelier", "cloudflare", "communications", "discord", "docusaurus",
 				"github-actions", "github-flow", "github-org", "github-releases", "github-repo",
-				"gwork", "identity", "profile", "research", "secrets", "web",
+				"gwork", "identity", "meta", "profile", "research", "secrets", "web",
 			},
 		},
 	}
@@ -131,23 +129,7 @@ func (o *DefaultOperator) WriteLockfile(path string, lock *contracts.MeshLockfil
 	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
-// VerifyFileSHA256 compares the SHA-256 hex digest of a file against expectedHex.
-func VerifyFileSHA256(filePath, expectedHex string) (bool, error) {
-	f, err := os.Open(filePath)
-	if err != nil {
-		return false, err
-	}
-	defer f.Close()
-
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return false, err
-	}
-	actual := hex.EncodeToString(h.Sum(nil))
-	return strings.EqualFold(actual, strings.TrimSpace(expectedHex)), nil
-}
-
-// StagePhysicalCopy performs an atomic directory copy without symlinks (Antigravity 2.0 safe).
+// StagePhysicalCopy performs an atomic directory copy with backup/rollback safety and zero symlinks.
 func StagePhysicalCopy(srcDir, dstDir string) error {
 	parent := filepath.Dir(dstDir)
 	if err := os.MkdirAll(parent, 0o755); err != nil {
@@ -193,15 +175,32 @@ func StagePhysicalCopy(srcDir, dstDir string) error {
 		return err
 	}
 
-	if err := os.RemoveAll(dstDir); err != nil {
-		return err
+	backupDir := dstDir + ".bak"
+	_ = os.RemoveAll(backupDir)
+	hadExisting := false
+	if _, statErr := os.Stat(dstDir); statErr == nil {
+		if err := os.Rename(dstDir, backupDir); err != nil {
+			return fmt.Errorf("failed moving existing target to backup: %w", err)
+		}
+		hadExisting = true
 	}
-	return os.Rename(tmpDir, dstDir)
+
+	if err := os.Rename(tmpDir, dstDir); err != nil {
+		if hadExisting {
+			_ = os.Rename(backupDir, dstDir)
+		}
+		return fmt.Errorf("failed promoting staged directory into %s: %w", dstDir, err)
+	}
+
+	if hadExisting {
+		_ = os.RemoveAll(backupDir)
+	}
+	return nil
 }
 
-// SyncHarness reconciles lockfile plugins into target harnesses using atomic physical staging.
+// SyncHarness reconciles lockfile plugins into all declared target harnesses using atomic physical staging.
 func (o *DefaultOperator) SyncHarness(lock *contracts.MeshLockfile, scope string, sourceDir string, dryRun bool) ([]string, error) {
-	targetRoot, err := resolveTargetRoot(scope)
+	roots, err := resolveTargetRoots(scope, lock.Targets)
 	if err != nil {
 		return nil, err
 	}
@@ -215,56 +214,60 @@ func (o *DefaultOperator) SyncHarness(lock *contracts.MeshLockfile, scope string
 	sort.Strings(names)
 
 	var actions []string
-	for _, name := range names {
-		dst := filepath.Join(targetRoot, name)
-		if dryRun {
-			actions = append(actions, fmt.Sprintf("[dry-run] stage %s -> %s", name, dst))
-			continue
-		}
-		if sourceDir != "" {
-			src := filepath.Join(sourceDir, name)
-			if _, statErr := os.Stat(src); statErr == nil {
-				if err := StagePhysicalCopy(src, dst); err != nil {
-					return actions, fmt.Errorf("failed staging %s: %w", name, err)
-				}
-				actions = append(actions, fmt.Sprintf("staged %s -> %s", name, dst))
+	for _, root := range roots {
+		for _, name := range names {
+			dst := filepath.Join(root.dir, name)
+			if dryRun {
+				actions = append(actions, fmt.Sprintf("[dry-run:%s] stage %s -> %s", root.harness, name, dst))
 				continue
 			}
+			if sourceDir == "" {
+				return actions, fmt.Errorf("missing --source-dir for physical staging of plugin %q (pass local dist-plugins/ or plugins/packages/)", name)
+			}
+			src := filepath.Join(sourceDir, name)
+			if _, statErr := os.Stat(src); statErr != nil {
+				return actions, fmt.Errorf("plugin source directory not found for %q at %s: %w", name, src, statErr)
+			}
+			if err := StagePhysicalCopy(src, dst); err != nil {
+				return actions, fmt.Errorf("failed staging %s for %s: %w", name, root.harness, err)
+			}
+			actions = append(actions, fmt.Sprintf("[%s] staged %s -> %s", root.harness, name, dst))
 		}
-		actions = append(actions, fmt.Sprintf("verified %s (no local sourceDir override)", name))
 	}
 	return actions, nil
 }
 
-// PruneOrphans removes plugin directories in targetRoot not present in lock.Plugins.
+// PruneOrphans removes plugin directories across target roots not present in lock.Plugins.
 func (o *DefaultOperator) PruneOrphans(lock *contracts.MeshLockfile, scope string, dryRun bool) ([]string, error) {
-	targetRoot, err := resolveTargetRoot(scope)
+	roots, err := resolveTargetRoots(scope, lock.Targets)
 	if err != nil {
-		return nil, err
-	}
-	entries, err := os.ReadDir(targetRoot)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil
-		}
 		return nil, err
 	}
 
 	var removed []string
-	for _, entry := range entries {
-		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
-			continue
-		}
-		if pin, ok := lock.Plugins[entry.Name()]; ok && pin.Enabled {
-			continue
-		}
-		fullPath := filepath.Join(targetRoot, entry.Name())
-		if !dryRun {
-			if err := os.RemoveAll(fullPath); err != nil {
-				return removed, err
+	for _, root := range roots {
+		entries, err := os.ReadDir(root.dir)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
 			}
+			return removed, err
 		}
-		removed = append(removed, entry.Name())
+		for _, entry := range entries {
+			if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+				continue
+			}
+			if pin, ok := lock.Plugins[entry.Name()]; ok && pin.Enabled {
+				continue
+			}
+			fullPath := filepath.Join(root.dir, entry.Name())
+			if !dryRun {
+				if err := os.RemoveAll(fullPath); err != nil {
+					return removed, err
+				}
+			}
+			removed = append(removed, fmt.Sprintf("%s:%s", root.harness, entry.Name()))
+		}
 	}
 	sort.Strings(removed)
 	return removed, nil
@@ -313,17 +316,64 @@ func (o *DefaultOperator) RunDoctor(lockfilePath string) []contracts.MeshDoctorC
 	return checks
 }
 
-func resolveTargetRoot(scope string) (string, error) {
+type targetRoot struct {
+	harness string
+	dir     string
+}
+
+func resolveTargetRoots(scope string, targets []string) ([]targetRoot, error) {
+	effectiveTargets := targets
+	if len(effectiveTargets) == 0 {
+		effectiveTargets = []string{"antigravity"}
+	}
+
+	baseDir := ""
 	if scope == "project" {
 		cwd, err := os.Getwd()
 		if err != nil {
-			return "", err
+			return nil, err
 		}
-		return filepath.Join(cwd, ".agents", "plugins"), nil
+		baseDir = cwd
+	} else {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, err
+		}
+		baseDir = home
 	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
+
+	var roots []targetRoot
+	seen := make(map[string]struct{})
+	for _, raw := range effectiveTargets {
+		h := strings.ToLower(strings.TrimSpace(raw))
+		if h == "" {
+			continue
+		}
+		if _, dup := seen[h]; dup {
+			continue
+		}
+		seen[h] = struct{}{}
+
+		var dir string
+		switch h {
+		case "antigravity":
+			if scope == "project" {
+				dir = filepath.Join(baseDir, ".agents", "plugins")
+			} else {
+				dir = filepath.Join(baseDir, ".gemini", "config", "plugins")
+			}
+		case "claude":
+			dir = filepath.Join(baseDir, ".claude", "plugins")
+		case "copilot":
+			dir = filepath.Join(baseDir, ".github", "plugins")
+		default:
+			continue
+		}
+		roots = append(roots, targetRoot{harness: h, dir: dir})
 	}
-	return filepath.Join(home, ".gemini", "config", "plugins"), nil
+
+	if len(roots) == 0 {
+		return nil, fmt.Errorf("no supported harness targets resolved from %v", targets)
+	}
+	return roots, nil
 }

@@ -48,28 +48,14 @@ type WSLDistroInspector interface {
 	GetCatalogURL() (string, error)
 }
 
-// WSLDistroOperator extends inspection with installation actions (used by 'tl distro install').
+// WSLDistroOperator extends inspection with installation actions (used by 'tl distro install' and 'tl host prepare').
 type WSLDistroOperator interface {
 	WSLDistroInspector
 	InstallFromCatalog(distroName string) error
 	InstallFromFile(wslFilePath, distroName string) error
 	SetCatalogURL(url string) error
+	ClearCatalogURL() error
 	IsAdmin() bool
-}
-
-// HostRegistryOperator defines methods for reading and configuring host registry catalog federation.
-type HostRegistryOperator interface {
-	GetCatalogURL() (string, error)
-	SetCatalogURL(url string) error
-	IsAdmin() bool
-}
-
-// HostManager defines host governance operations (.wslconfig, terminal fragments, readiness).
-type HostManager interface {
-	HostRegistryOperator
-	DeployWSLConfig(templateContent string, backupExisting bool) (string, error)
-	StageTerminalAsset(sourceBytes []byte, fileName string) error
-	CheckWSLReadiness() (bool, string, error)
 }
 
 // MeshPluginPin models a single plugin pin inside `.agent-mesh.json`.

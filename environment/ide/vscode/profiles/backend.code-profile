@@ -1,5 +1,5 @@
 {
-  "name": "Backend Engineer",
-  "settings": "{\n  \"editor.tabSize\": 2,\n  \"editor.insertSpaces\": true\n}",
-  "extensions": "[\n  {\"identifier\": {\"id\": \"golang.go\"}},\n  {\"identifier\": {\"id\": \"charliermarsh.ruff\"}},\n  {\"identifier\": {\"id\": \"ms-azuretools.vscode-docker\"}}\n]"
+  "name": "Backend & Platform Engineer",
+  "settings": "{\n  \"editor.tabSize\": 2,\n  \"editor.insertSpaces\": true,\n  \"editor.formatOnSave\": true,\n  \"editor.defaultFormatter\": \"esbenp.prettier-vscode\",\n  \"files.eol\": \"\\n\"\n}",
+  "extensions": "[\n  {\"identifier\": {\"id\": \"golang.go\"}},\n  {\"identifier\": {\"id\": \"dbaeumer.vscode-eslint\"}},\n  {\"identifier\": {\"id\": \"esbenp.prettier-vscode\"}},\n  {\"identifier\": {\"id\": \"ms-azuretools.vscode-docker\"}}\n]"
 }

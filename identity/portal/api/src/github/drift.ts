@@ -9,19 +9,12 @@ import {
   type IAppDriftReport,
   type IAppLiveStatus,
   type IGitHubAppTierSpec,
-} from "@tupynambalucas-dev/identity-portal-core";
-import {
-  evaluateAllDiscordTiers,
-  evaluateDiscordTierDrift,
-} from "../discord/drift";
-import { listInfisicalSecrets } from "../infisical/client";
-import type { PortalEnv } from "../types";
-import { requireCloudflareAccess } from "./access";
-import {
-  GITHUB_API_VERSION,
-  mintInstallationToken,
-  signGitHubAppJwt,
-} from "./jwt";
+} from '@tupynambalucas-dev/identity-portal-core';
+import { evaluateAllDiscordTiers, evaluateDiscordTierDrift } from '../discord/drift';
+import { listInfisicalSecrets } from '../infisical/client';
+import type { PortalEnv } from '../types';
+import { requireCloudflareAccess } from './access';
+import { GITHUB_API_VERSION, mintInstallationToken, signGitHubAppJwt } from './jwt';
 
 export interface LiveGitHubAppPayload {
   id?: number;
@@ -51,35 +44,31 @@ export interface EvaluateDriftOptions {
 }
 
 const DEFAULT_HEADERS = {
-  Accept: "application/vnd.github+json",
-  "X-GitHub-Api-Version": GITHUB_API_VERSION,
-  "User-Agent": "tupynambalucas-identity-portal/1.0",
+  Accept: 'application/vnd.github+json',
+  'X-GitHub-Api-Version': GITHUB_API_VERSION,
+  'User-Agent': 'tupynambalucas-identity-portal/1.0',
 } as const;
 
-export function normalizeMarkdownText(
-  value: string | null | undefined,
-): string {
-  return (value || "").replace(/\r\n/g, "\n").trim();
+export function normalizeMarkdownText(value: string | null | undefined): string {
+  return (value || '').replace(/\r\n/g, '\n').trim();
 }
 
 function normalizeUrl(value: string | null | undefined): string {
-  return (value || "").trim().replace(/\/+$/, "");
+  return (value || '').trim().replace(/\/+$/, '');
 }
 
-function formatPermissionsMap(
-  perms: Record<string, string> | undefined,
-): string {
-  if (!perms) return "(none)";
+function formatPermissionsMap(perms: Record<string, string> | undefined): string {
+  if (!perms) return '(none)';
   const entries = Object.entries(perms)
     .filter(([, level]) => Boolean(level))
     .sort(([a], [b]) => a.localeCompare(b));
-  if (entries.length === 0) return "(none)";
-  return entries.map(([k, v]) => `${k}: ${v}`).join("\n");
+  if (entries.length === 0) return '(none)';
+  return entries.map(([k, v]) => `${k}: ${v}`).join('\n');
 }
 
 function formatEventsList(events: string[] | undefined): string {
-  if (!events || events.length === 0) return "(none)";
-  return [...new Set(events)].sort((a, b) => a.localeCompare(b)).join(", ");
+  if (!events || events.length === 0) return '(none)';
+  return [...new Set(events)].sort((a, b) => a.localeCompare(b)).join(', ');
 }
 
 function buildSettingsUrl(liveSlug: string | null): string | null {
@@ -94,17 +83,17 @@ export function computeAppDriftDiffs(
   manifest: Readonly<Record<string, unknown>>,
   liveApp: LiveGitHubAppPayload,
   liveHook?: LiveGitHubHookPayload | null,
-  options: { includePrivateFields?: boolean } = {},
+  options: { includePrivateFields?: boolean } = {}
 ): IAppDriftDiffItem[] {
   const diffs: IAppDriftDiffItem[] = [];
-  const expectedName = String(manifest.name || "");
-  const actualName = String(liveApp.name || "");
+  const expectedName = String(manifest.name || '');
+  const actualName = String(liveApp.name || '');
   if (expectedName && actualName !== expectedName) {
     diffs.push({
-      field: "name",
-      label: "GitHub App Name",
+      field: 'name',
+      label: 'GitHub App Name',
       expected: expectedName,
-      actual: actualName || "(empty)",
+      actual: actualName || '(empty)',
       autoReconcilable: false,
       manualInstruction:
         'Open GitHub App General settings, update "GitHub App name" to the expected SSOT value, and save changes.',
@@ -112,31 +101,29 @@ export function computeAppDriftDiffs(
   }
 
   const expectedDesc = normalizeMarkdownText(
-    typeof manifest.description === "string" ? manifest.description : "",
+    typeof manifest.description === 'string' ? manifest.description : ''
   );
   const actualDesc = normalizeMarkdownText(liveApp.description);
   if (expectedDesc && actualDesc !== expectedDesc) {
     diffs.push({
-      field: "description",
-      label: "Description (Markdown)",
+      field: 'description',
+      label: 'Description (Markdown)',
       expected: expectedDesc,
-      actual: actualDesc || "(empty)",
+      actual: actualDesc || '(empty)',
       autoReconcilable: false,
       manualInstruction:
         'Copy the canonical Markdown from description.md into the "Description" field in GitHub App General settings.',
     });
   }
 
-  const expectedHomepage = normalizeUrl(
-    typeof manifest.url === "string" ? manifest.url : "",
-  );
+  const expectedHomepage = normalizeUrl(typeof manifest.url === 'string' ? manifest.url : '');
   const actualHomepage = normalizeUrl(liveApp.external_url);
   if (expectedHomepage && actualHomepage !== expectedHomepage) {
     diffs.push({
-      field: "homepage_url",
-      label: "Homepage URL",
+      field: 'homepage_url',
+      label: 'Homepage URL',
       expected: expectedHomepage,
-      actual: actualHomepage || "(empty)",
+      actual: actualHomepage || '(empty)',
       autoReconcilable: false,
       manualInstruction:
         'Update "Homepage URL" in GitHub App General settings to match the canonical portal landing page.',
@@ -153,10 +140,10 @@ export function computeAppDriftDiffs(
       const actualHookUrl = normalizeUrl(liveHook?.url);
       if (expectedHookUrl && actualHookUrl !== expectedHookUrl) {
         diffs.push({
-          field: "webhook_url",
-          label: "Webhook URL",
+          field: 'webhook_url',
+          label: 'Webhook URL',
           expected: expectedHookUrl,
-          actual: actualHookUrl || "(inactive or empty)",
+          actual: actualHookUrl || '(inactive or empty)',
           autoReconcilable: true,
           manualInstruction:
             'Update "Webhook URL" in GitHub App General settings or reconcile via PATCH /app/hook/config.',
@@ -164,17 +151,14 @@ export function computeAppDriftDiffs(
       }
     }
 
-    const expectedPerms = (manifest.default_permissions || {}) as Record<
-      string,
-      string
-    >;
+    const expectedPerms = (manifest.default_permissions || {}) as Record<string, string>;
     const actualPerms = liveApp.permissions || {};
     const expectedPermStr = formatPermissionsMap(expectedPerms);
     const actualPermStr = formatPermissionsMap(actualPerms);
     if (expectedPermStr !== actualPermStr) {
       diffs.push({
-        field: "permissions",
-        label: "Permissions",
+        field: 'permissions',
+        label: 'Permissions',
         expected: expectedPermStr,
         actual: actualPermStr,
         autoReconcilable: false,
@@ -191,8 +175,8 @@ export function computeAppDriftDiffs(
     const actualEventsStr = formatEventsList(actualEvents);
     if (expectedEventsStr !== actualEventsStr) {
       diffs.push({
-        field: "events",
-        label: "Subscribed Webhook Events",
+        field: 'events',
+        label: 'Subscribed Webhook Events',
         expected: expectedEventsStr,
         actual: actualEventsStr,
         autoReconcilable: false,
@@ -210,19 +194,15 @@ interface TierCredentials {
   privateKeyBase64: string | null;
 }
 
-async function resolveTierCredentials(
+export async function resolveTierCredentials(
   tier: IGitHubAppTierSpec,
   env: PortalEnv | undefined,
-  fetcher: typeof fetch,
+  fetcher: typeof fetch
 ): Promise<TierCredentials> {
   let appId: string | null = null;
   let privateKeyBase64: string | null = null;
 
-  if (
-    env?.INFISICAL_CLIENT_ID &&
-    env?.INFISICAL_CLIENT_SECRET &&
-    env?.INFISICAL_PROJECT_ID
-  ) {
+  if (env?.INFISICAL_CLIENT_ID && env?.INFISICAL_CLIENT_SECRET && env?.INFISICAL_PROJECT_ID) {
     try {
       const secrets = await listInfisicalSecrets(
         {
@@ -230,10 +210,10 @@ async function resolveTierCredentials(
           clientId: env.INFISICAL_CLIENT_ID,
           clientSecret: env.INFISICAL_CLIENT_SECRET,
           projectId: env.INFISICAL_PROJECT_ID,
-          environment: "prod",
+          environment: 'prod',
           secretPath: tier.infisicalPath,
         },
-        fetcher,
+        fetcher
       );
 
       appId = secrets[`${tier.secretPrefix}_APP_ID`] || null;
@@ -247,7 +227,7 @@ async function resolveTierCredentials(
   }
 
   // Fallback for Guardian Worker secrets when Infisical is temporarily unavailable
-  if (tier.slug === "org-guardian") {
+  if (tier.slug === 'org-guardian') {
     if (!appId && env?.GUARDIAN_APP_ID) {
       appId = env.GUARDIAN_APP_ID;
     }
@@ -261,9 +241,9 @@ async function resolveTierCredentials(
 
 function buildUnprovisionedResult(
   tier: IGitHubAppTierSpec,
-  checkedAt: string,
+  checkedAt: string
 ): TierEvaluationResult {
-  const state: AppLiveState = "unprovisioned";
+  const state: AppLiveState = 'unprovisioned';
   return {
     liveStatus: {
       slug: tier.slug,
@@ -300,7 +280,7 @@ export async function evaluateTierDrift(
   env: PortalEnv | undefined,
   checkedAt: string,
   guardianAuthToken: string | null,
-  options: EvaluateDriftOptions = {},
+  options: EvaluateDriftOptions = {}
 ): Promise<TierEvaluationResult> {
   const fetcher = options.fetcher || fetch;
   const jwtSigner = options.jwtSigner || signGitHubAppJwt;
@@ -316,8 +296,8 @@ export async function evaluateTierDrift(
         Authorization: `Bearer ${appJwt}`,
       };
 
-      const appRes = await fetcher("https://api.github.com/app", {
-        method: "GET",
+      const appRes = await fetcher('https://api.github.com/app', {
+        method: 'GET',
         headers: authHeaders,
       });
 
@@ -334,13 +314,10 @@ export async function evaluateTierDrift(
         };
         if (hookAttrs.active === true) {
           try {
-            const hookRes = await fetcher(
-              "https://api.github.com/app/hook/config",
-              {
-                method: "GET",
-                headers: authHeaders,
-              },
-            );
+            const hookRes = await fetcher('https://api.github.com/app/hook/config', {
+              method: 'GET',
+              headers: authHeaders,
+            });
             if (hookRes.ok) {
               liveHook = (await hookRes.json()) as LiveGitHubHookPayload;
             }
@@ -352,7 +329,7 @@ export async function evaluateTierDrift(
         const diffs = computeAppDriftDiffs(manifest, liveApp, liveHook, {
           includePrivateFields: true,
         });
-        const state: AppLiveState = diffs.length > 0 ? "drifted" : "synced";
+        const state: AppLiveState = diffs.length > 0 ? 'drifted' : 'synced';
         const resolvedAppId = liveApp.id ? String(liveApp.id) : creds.appId;
         const liveName = liveApp.name || null;
         const liveSlug = liveApp.slug || null;
@@ -395,13 +372,10 @@ export async function evaluateTierDrift(
       headers.Authorization = `Bearer ${guardianAuthToken}`;
     }
 
-    const res = await fetcher(
-      `https://api.github.com/apps/${encodeURIComponent(tier.name)}`,
-      {
-        method: "GET",
-        headers,
-      },
-    );
+    const res = await fetcher(`https://api.github.com/apps/${encodeURIComponent(tier.name)}`, {
+      method: 'GET',
+      headers,
+    });
 
     if (res.status === 200) {
       const liveApp = (await res.json()) as LiveGitHubAppPayload;
@@ -409,7 +383,7 @@ export async function evaluateTierDrift(
         const diffs = computeAppDriftDiffs(manifest, liveApp, null, {
           includePrivateFields: false,
         });
-        const state: AppLiveState = diffs.length > 0 ? "drifted" : "synced";
+        const state: AppLiveState = diffs.length > 0 ? 'drifted' : 'synced';
         const liveName = liveApp.name || null;
         const liveSlug = liveApp.slug || tier.name;
 
@@ -448,13 +422,13 @@ export async function evaluateTierDrift(
   if (creds.appId) {
     const diffs: IAppDriftDiffItem[] = [
       {
-        field: "name",
-        label: "GitHub App Name / Slug",
+        field: 'name',
+        label: 'GitHub App Name / Slug',
         expected: tier.name,
         actual: `(not found publicly at /apps/${tier.name})`,
         autoReconcilable: false,
         manualInstruction:
-          "Verify the GitHub App name/slug in organization settings matches manifest.json or vault its RSA private key for full App-ID inspection.",
+          'Verify the GitHub App name/slug in organization settings matches manifest.json or vault its RSA private key for full App-ID inspection.',
       },
     ];
     return {
@@ -463,7 +437,7 @@ export async function evaluateTierDrift(
         name: tier.name,
         liveName: null,
         liveSlug: null,
-        state: "drifted",
+        state: 'drifted',
         provisioned: true,
         driftCount: diffs.length,
         appId: creds.appId,
@@ -476,7 +450,7 @@ export async function evaluateTierDrift(
         liveName: null,
         liveSlug: null,
         appId: creds.appId,
-        state: "drifted",
+        state: 'drifted',
         settingsUrl: null,
         diffs,
         checkedAt,
@@ -487,9 +461,7 @@ export async function evaluateTierDrift(
   return buildUnprovisionedResult(tier, checkedAt);
 }
 
-async function mintOptionalGuardianToken(
-  env: PortalEnv | undefined,
-): Promise<string | null> {
+async function mintOptionalGuardianToken(env: PortalEnv | undefined): Promise<string | null> {
   if (
     env?.GUARDIAN_APP_ID &&
     env?.GUARDIAN_APP_INSTALLATION_ID &&
@@ -500,7 +472,7 @@ async function mintOptionalGuardianToken(
         appId: env.GUARDIAN_APP_ID,
         installationId: env.GUARDIAN_APP_INSTALLATION_ID,
         privateKeyBase64: env.GUARDIAN_APP_PRIVATE_KEY_BASE64,
-        repositories: ["foundation"],
+        repositories: ['foundation'],
       });
     } catch {
       return null;
@@ -511,15 +483,15 @@ async function mintOptionalGuardianToken(
 
 export async function evaluateAllTiers(
   env: PortalEnv | undefined,
-  options: EvaluateDriftOptions = {},
+  options: EvaluateDriftOptions = {}
 ): Promise<{ checkedAt: string; results: TierEvaluationResult[] }> {
   const checkedAt = new Date().toISOString();
   const guardianToken = await mintOptionalGuardianToken(env);
   const [githubResults, discordResults] = await Promise.all([
     Promise.all(
       GITHUB_APP_TIERS.map((tier) =>
-        evaluateTierDrift(tier, env, checkedAt, guardianToken, options),
-      ),
+        evaluateTierDrift(tier, env, checkedAt, guardianToken, options)
+      )
     ),
     evaluateAllDiscordTiers(env, checkedAt, options),
   ]);
@@ -532,17 +504,13 @@ export async function evaluateAllTiers(
 export async function handleAdminDrift(
   request: Request,
   env: PortalEnv,
-  options: EvaluateDriftOptions = {},
+  options: EvaluateDriftOptions = {}
 ): Promise<Response> {
-  if (request.method !== "GET") {
-    return Response.json({ error: "Method not allowed" }, { status: 405 });
+  if (request.method !== 'GET') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   }
 
-  const accessError = await requireCloudflareAccess(
-    request,
-    env,
-    options.fetcher,
-  );
+  const accessError = await requireCloudflareAccess(request, env, options.fetcher);
   if (accessError) {
     return accessError;
   }
@@ -555,7 +523,7 @@ export async function handleAdminDrift(
 
   return Response.json(payload, {
     status: 200,
-    headers: { "Cache-Control": "no-store" },
+    headers: { 'Cache-Control': 'no-store' },
   });
 }
 
@@ -566,17 +534,13 @@ export async function handleAdminAppDrift(
   request: Request,
   slug: string,
   env: PortalEnv,
-  options: EvaluateDriftOptions = {},
+  options: EvaluateDriftOptions = {}
 ): Promise<Response> {
-  if (request.method !== "GET") {
-    return Response.json({ error: "Method not allowed" }, { status: 405 });
+  if (request.method !== 'GET') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   }
 
-  const accessError = await requireCloudflareAccess(
-    request,
-    env,
-    options.fetcher,
-  );
+  const accessError = await requireCloudflareAccess(request, env, options.fetcher);
   if (accessError) {
     return accessError;
   }
@@ -585,38 +549,24 @@ export async function handleAdminAppDrift(
   if (tier) {
     const checkedAt = new Date().toISOString();
     const guardianToken = await mintOptionalGuardianToken(env);
-    const evaluation = await evaluateTierDrift(
-      tier,
-      env,
-      checkedAt,
-      guardianToken,
-      options,
-    );
+    const evaluation = await evaluateTierDrift(tier, env, checkedAt, guardianToken, options);
 
     return Response.json(evaluation.driftReport, {
       status: 200,
-      headers: { "Cache-Control": "no-store" },
+      headers: { 'Cache-Control': 'no-store' },
     });
   }
 
   const discordTier = DISCORD_APP_TIERS.find((item) => item.slug === slug);
   if (discordTier) {
     const checkedAt = new Date().toISOString();
-    const evaluation = await evaluateDiscordTierDrift(
-      discordTier,
-      env,
-      checkedAt,
-      options,
-    );
+    const evaluation = await evaluateDiscordTierDrift(discordTier, env, checkedAt, options);
 
     return Response.json(evaluation.driftReport, {
       status: 200,
-      headers: { "Cache-Control": "no-store" },
+      headers: { 'Cache-Control': 'no-store' },
     });
   }
 
-  return Response.json(
-    { error: `Unknown app tier '${slug}'.` },
-    { status: 404 },
-  );
+  return Response.json({ error: `Unknown app tier '${slug}'.` }, { status: 404 });
 }

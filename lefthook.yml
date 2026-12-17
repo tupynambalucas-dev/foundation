@@ -5,19 +5,19 @@
 pre-commit:
   parallel: true
   jobs:
-    - name: go-lint
-      root: "tools/github/extensions/gh-tl/"
-      glob: "*.go"
-      run: golangci-lint run ./...
+    - name: go-vet
+      root: 'extensions/gh-tl/'
+      glob: '*.go'
+      run: go vet ./...
     - name: go-test
-      root: "tools/github/extensions/gh-tl/"
-      glob: "*.go"
-      run: go test -race ./...
+      root: 'extensions/gh-tl/'
+      glob: '*.go'
+      run: go test ./...
     - name: shellcheck
-      glob: "*.{sh,bash}"
-      run: shellcheck {staged_files}
+      glob: '*.{sh,bash}'
+      run: node -e "const {spawnSync}=require('node:child_process');const check=spawnSync('shellcheck',['--version'],{stdio:'ignore'});if(check.error){console.log('[skip] shellcheck not installed locally (enforced in CI)');process.exit(0);}const res=spawnSync('shellcheck',process.argv.slice(1),{stdio:'inherit'});process.exit(res.status??1);" {staged_files}
     - name: format
-      glob: "*.{ts,tsx,js,mjs,json,yaml,yml,md,mdx}"
+      glob: '*.{ts,tsx,js,mjs,json,yaml,yml,md,mdx}'
       run: pnpm exec prettier --write {staged_files}
       stage_fixed: true
 

@@ -19,7 +19,7 @@ Primary consumers and operational use cases:
 
 ## 2. Architecture & Runtime Flow
 
-1. **Ephemeral Runner Minting**: GitHub Actions workflows authenticate via `actions/create-github-app-token` (or the Go Token Broker in `foundation/identity/broker/`) using secrets vaulted in Infisical (`/delivery`), receiving a single-repository, 60-minute Installation Access Token (IAT).
+1. **Ephemeral Runner Minting**: GitHub Actions workflows authenticate via `actions/create-github-app-token` using secrets vaulted in Infisical (`/delivery`), receiving a single-repository, 60-minute Installation Access Token (IAT).
 2. **Automated PR Authoring (`canOpenAutomatedPrs: true`)**: Because `manifest.json` marks `canOpenAutomatedPrs: true` and binds immutable `Bot User ID: 353557933`, PRs opened by `org-automation[bot]` trigger CI checks and are eligible for automated evaluation by `org-guardian` under Gate 3 (RBAC) and Gate 7 (bot file confinement).
 3. **Outbound-Only Execution**: Webhooks are disabled (`hook_attributes.active: false`). The app is invoked strictly by CI/CD pipelines and delivery MCP servers.
 4. **Cryptographic Attribution**: Commits, release tags, and packages carry GitHub's **Verified** badge under `@tupynambalucas-org-automation[bot]`.
@@ -28,18 +28,18 @@ Primary consumers and operational use cases:
 
 ## 3. Identity & Vault Specification
 
-| Property                   | Value                                                                                                             |
-| :------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| **Provider / Scope**       | `github` / `org`                                                                                                  |
-| **GitHub App Name**        | `tupynambalucas-org-automation`                                                                                   |
-| **Tier / Plane**           | Tier 2A — Delivery Plane                                                                                          |
-| **App ID / Bot User ID**   | `5650100` / `353557933`                                                                                           |
-| **Automated PR Authoring** | `canOpenAutomatedPrs: true` (`isPrApprover: false`)                                                               |
-| **Public Installation**    | `false` (private to `tupynambalucas-dev`)                                                                         |
-| **Webhooks**               | Disabled (`active: false`)                                                                                        |
-| **Infisical Vault Path**   | `/delivery` (`AUTOMATION_*`)                                                                                      |
-| **Portal Detail Page**     | `https://identity-portal.tupynambalucas.dev/apps/org-automation`                                                  |
-| **Primary Consumers**      | GitHub Actions release/publish workflows, `foundation/identity/broker`, `@tupynambalucas-dev/mcp-github-delivery` |
+| Property                   | Value                                                                               |
+| :------------------------- | :---------------------------------------------------------------------------------- |
+| **Provider / Scope**       | `github` / `org`                                                                    |
+| **GitHub App Name**        | `tupynambalucas-org-automation`                                                     |
+| **Tier / Plane**           | Tier 2A — Delivery Plane                                                            |
+| **App ID / Bot User ID**   | `5650100` / `353557933`                                                             |
+| **Automated PR Authoring** | `canOpenAutomatedPrs: true` (`isPrApprover: false`)                                 |
+| **Public Installation**    | `false` (private to `tupynambalucas-dev`)                                           |
+| **Webhooks**               | Disabled (`active: false`)                                                          |
+| **Infisical Vault Path**   | `/delivery` (`AUTOMATION_*`)                                                        |
+| **Portal Detail Page**     | `https://identity-portal.tupynambalucas.dev/apps/org-automation`                    |
+| **Primary Consumers**      | GitHub Actions release/publish workflows, `@tupynambalucas-dev/mcp-github-delivery` |
 
 ---
 

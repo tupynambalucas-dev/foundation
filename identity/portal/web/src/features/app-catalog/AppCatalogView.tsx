@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
+import type { ProviderType } from '@tupynambalucas-dev/identity-portal-core';
 import { APPS_DATA } from '@/domains/apps/apps.data';
 import { useLiveAppStatus } from '@/domains/apps/hooks/useLiveAppStatus';
-import { ProviderType } from '@/domains/apps/apps.types';
 import { AppCard } from './AppCard';
 import { SearchIcon, ShieldCheckIcon, TerminalIcon, KeyIcon } from '@/shared/ui/Icons';
 import { Link } from '@/shared/router/useRouter';
+
+const CATALOG_FILTERS = ['all', 'github', 'discord', 'workspace', 'meta'] as const;
+type CatalogFilter = (typeof CATALOG_FILTERS)[number];
+
+const FILTER_LABELS: Record<CatalogFilter, string> = {
+  all: 'All Apps',
+  github: 'GitHub Apps',
+  discord: 'Discord Bots',
+  workspace: 'Google Workspace',
+  meta: 'Meta Business',
+};
 
 export const AppCatalogView: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState<'all' | ProviderType>('all');
@@ -29,14 +40,16 @@ export const AppCatalogView: React.FC = () => {
       <div className="mb-12 text-center sm:text-left">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-4">
           <KeyIcon size={14} />
-          Portal Central de Confiança & Identidade Soberana
+          Sovereign Trust & Machine Identity Portal
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
-          Aplicações Corporativas & Identidades de Máquina
+          Corporate Applications & Machine Identities
         </h1>
         <p className="mt-3 text-base text-slate-400 max-w-3xl leading-relaxed">
-          Catálogo autoritativo de identidades de software da organização <span className="text-slate-200 font-semibold">tupynambalucas-dev</span>.
-          Garantindo emissão de tokens efêmeros de menor privilégio, verificação oficial de marca OAuth e conformidade legal em conformidade com as diretrizes do Google e GitHub.
+          Authoritative software identity catalog for{' '}
+          <span className="text-slate-200 font-semibold">tupynambalucas-dev</span>. Enforcing
+          least-privilege ephemeral credentials, declarative GitOps drift detection, OAuth brand
+          verification, and legal compliance across GitHub, Google Cloud, Discord, and Meta.
         </p>
 
         {/* Action quick links */}
@@ -45,7 +58,13 @@ export const AppCatalogView: React.FC = () => {
             to="/privacy"
             className="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-colors"
           >
-            Política de Privacidade Canônica
+            Canonical Privacy Policy
+          </Link>
+          <Link
+            to="/data-deletion"
+            className="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-colors"
+          >
+            User Data Deletion
           </Link>
           <Link
             to="/apps/org-workspace"
@@ -65,13 +84,7 @@ export const AppCatalogView: React.FC = () => {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-1.5 p-1 rounded-lg bg-slate-900 border border-slate-800 w-full sm:w-auto overflow-x-auto">
-          {(['all', 'github', 'gcloud', 'workspace'] as const).map((filter) => {
-            const labels = {
-              all: 'Todos os Apps',
-              github: 'GitHub Apps',
-              gcloud: 'Google Cloud OAuth',
-              workspace: 'Google Workspace',
-            };
+          {CATALOG_FILTERS.map((filter) => {
             const isActive = selectedFilter === filter;
             return (
               <button
@@ -83,7 +96,7 @@ export const AppCatalogView: React.FC = () => {
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                 }`}
               >
-                {labels[filter]}
+                {FILTER_LABELS[filter]}
               </button>
             );
           })}
@@ -92,7 +105,7 @@ export const AppCatalogView: React.FC = () => {
         <div className="relative w-full sm:w-64">
           <input
             type="text"
-            placeholder="Buscar por nome, id ou escopo..."
+            placeholder="Search by name, id, or scope..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
@@ -116,9 +129,13 @@ export const AppCatalogView: React.FC = () => {
           <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 w-fit mb-4">
             <ShieldCheckIcon size={20} />
           </div>
-          <h3 className="font-semibold text-slate-200 text-base mb-2">Token Broker Daemon</h3>
+          <h3 className="font-semibold text-slate-200 text-base mb-2">
+            Ephemeral Zero-Disk Secrets
+          </h3>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Micro-serviço em Go centralizando a chave privada RSA de forma hermética. Emite tokens efêmeros de 1 hora com escopo delimitado aos repositórios autorizados em policies.yaml.
+            Private keys reside exclusively in Infisical Cloud and Cloudflare Worker Secrets. CI
+            workflows and Edge Workflows mint short-lived, repository-scoped tokens natively via
+            OIDC and Web Crypto.
           </p>
         </div>
 
@@ -128,7 +145,8 @@ export const AppCatalogView: React.FC = () => {
           </div>
           <h3 className="font-semibold text-slate-200 text-base mb-2">WinFsp & Rclone Engine</h3>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Montagem de unidades no Windows e WSL2 com cache SSD de alto desempenho, transferências nuvem-para-nuvem sem consumo de banda local e backups incrementais com versionamento.
+            Windows and WSL2 drive mounting with local SSD caching, direct cloud-to-cloud transfers
+            without local bandwidth saturation, and encrypted incremental backups.
           </p>
         </div>
 
@@ -136,9 +154,11 @@ export const AppCatalogView: React.FC = () => {
           <div className="p-2.5 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 w-fit mb-4">
             <KeyIcon size={20} />
           </div>
-          <h3 className="font-semibold text-slate-200 text-base mb-2">Google & GitHub Verified</h3>
+          <h3 className="font-semibold text-slate-200 text-base mb-2">Multi-Provider Compliance</h3>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Brand Verification em Produção. Escopos OAuth permanentes sem expiração semanal, cumprindo integralmente as exigências de Limited Use e a LGPD/GDPR.
+            Canonical Privacy Policy, Terms of Service, and User Data Deletion endpoints powering
+            Google OAuth Brand Verification, GitHub App governance, Discord bots, and Meta App
+            Review.
           </p>
         </div>
       </div>

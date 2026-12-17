@@ -1,13 +1,19 @@
 import {
   CheckWebhookPayloadSchema,
+  GITHUB_ORG_SLUG,
   InstallationWebhookPayloadSchema,
   PullRequestWebhookPayloadSchema,
 } from '@tupynambalucas-dev/identity-portal-core';
 import type { PortalEnv, PrGateParams } from '../types';
-import { sendMagicLinkAlert } from '../notifications/magic-link';
 import { buildWorkflowInstanceId, verifyGitHubWebhookSignature } from './signature';
 
-const TRIGGER_PR_ACTIONS = new Set(['opened', 'synchronize', 'reopened', 'edited', 'ready_for_review']);
+const TRIGGER_PR_ACTIONS = new Set([
+  'opened',
+  'synchronize',
+  'reopened',
+  'edited',
+  'ready_for_review',
+]);
 const ALLOWED_CHECK_CONCLUSIONS = new Set(['success', 'neutral', 'skipped']);
 
 async function enqueuePrWorkflow(
@@ -28,7 +34,12 @@ async function enqueuePrWorkflow(
     });
     return {
       status: 202,
-      body: { accepted: true, instanceId: instance.id, repo: params.repo, pullNumber: params.pullNumber },
+      body: {
+        accepted: true,
+        instanceId: instance.id,
+        repo: params.repo,
+        pullNumber: params.pullNumber,
+      },
     };
   } catch (err) {
     if (err instanceof Error && err.message.includes('(instance.already_exists)')) {
@@ -55,7 +66,11 @@ export async function handleGitHubWebhook(request: Request, env: PortalEnv): Pro
 
   const rawBody = await request.arrayBuffer();
   const signatureHeader = request.headers.get('X-Hub-Signature-256');
-  const isValid = await verifyGitHubWebhookSignature(rawBody, signatureHeader, env.GITHUB_WEBHOOK_SECRET);
+  const isValid = await verifyGitHubWebhookSignature(
+    rawBody,
+    signatureHeader,
+    env.GITHUB_WEBHOOK_SECRET
+  );
 
   if (!isValid) {
     return Response.json({ error: 'Invalid or missing X-Hub-Signature-256.' }, { status: 401 });
@@ -82,13 +97,19 @@ export async function handleGitHubWebhook(request: Request, env: PortalEnv): Pro
     }
     const prEvent = parsed.data;
     if (!prEvent.action || !TRIGGER_PR_ACTIONS.has(prEvent.action)) {
-      return Response.json({ ignored: true, reason: `PR action '${prEvent.action || ''}' ignored.` }, { status: 200 });
+      return Response.json(
+        { ignored: true, reason: `PR action '${prEvent.action || ''}' ignored.` },
+        { status: 200 }
+      );
     }
     const pr = prEvent.pull_request;
     const owner = prEvent.repository?.owner?.login;
     const repo = prEvent.repository?.name;
     if (!pr || pr.draft || !owner || !repo || !pr.number || !pr.head?.sha) {
-      return Response.json({ ignored: true, reason: 'Draft PR or incomplete payload.' }, { status: 200 });
+      return Response.json(
+        { ignored: true, reason: 'Draft PR or incomplete payload.' },
+        { status: 200 }
+      );
     }
 
     const result = await enqueuePrWorkflow(env, {
@@ -118,15 +139,49 @@ export async function handleGitHubWebhook(request: Request, env: PortalEnv): Pro
       !node?.conclusion ||
       !ALLOWED_CHECK_CONCLUSIONS.has(node.conclusion)
     ) {
-      return Response.json({ ignored: true, reason: 'Check not completed with passing conclusion.' }, { status: 200 });
+      return Response.json(
+        { ignored: true, reason: 'Check not completed with passing conclusion.' },
+        { status: 200 }
+      );
     }
+
+    const owner = checkEvent.repository?.owner?.login;
+    const repo = checkEvent.repository?.name;
+    const headSha = node.head_sha;
+    const pullNumbers = (node.pull_requests || [])
+      .map((p) => p.number)
+      .filter((n): n is number => typeof n === 'number' && n > 0);
+
+    const triggeredInstances: Array<{ pullNumber: number; instanceId: string; status: number }> =
+      [];
+    if (owner && repo && headSha && pullNumbers.length > 0) {
+      for (const pullNumber of pullNumbers) {
+        const res = await enqueuePrWorkflow(env, {
+          owner,
+          repo,
+          pullNumber,
+          headSha,
+          authorLogin: '',
+          title: '',
+          body: '',
+          deliveryId: `${eventType}_${deliveryId}`,
+        });
+        triggeredInstances.push({
+          pullNumber,
+          instanceId: String(res.body.instanceId || ''),
+          status: res.status,
+        });
+      }
+    }
+
     return Response.json(
       {
         accepted: true,
         event: eventType,
         deliveryId,
-        headSha: node.head_sha,
-        pullRequests: (node.pull_requests || []).map((p) => p.number).filter(Boolean),
+        headSha,
+        pullRequests: pullNumbers,
+        triggeredInstances,
       },
       { status: 202 }
     );
@@ -138,12 +193,20 @@ export async function handleGitHubWebhook(request: Request, env: PortalEnv): Pro
       return Response.json({ error: `Invalid ${eventType} webhook payload.` }, { status: 400 });
     }
     const instEvent = parsed.data;
-    await sendMagicLinkAlert(env.ALERT_WEBHOOK_URL, {
-      title: `GitHub App ${instEvent.installation?.app_slug || 'unknown'} (${instEvent.action || 'updated'})`,
-      summary: `Installation ID ${instEvent.installation?.id || 'n/a'} triggered '${eventType}.${instEvent.action || ''}'.`,
-      actionUrl: 'https://github.com/organizations/tupynambalucas-dev/settings/installations',
-      event: eventType,
-    });
+    const appSlug = instEvent.installation?.app_slug || 'unknown';
+    const action = instEvent.action || 'updated';
+    if (env.NOTIFICATIONS?.dispatchAlert) {
+      await env.NOTIFICATIONS.dispatchAlert({
+        channel: 'identity',
+        severity: 'warning',
+        title: `GitHub App ${appSlug} (${action})`,
+        summary: `Installation ID ${instEvent.installation?.id || 'n/a'} triggered '${eventType}.${action}'.`,
+        source: 'identity-portal-webhook',
+        actionUrl: `https://github.com/organizations/${GITHUB_ORG_SLUG}/settings/installations`,
+        sendDiscord: true,
+        sendEmail: false,
+      });
+    }
     return Response.json({ accepted: true, event: eventType, deliveryId }, { status: 202 });
   }
 

@@ -9,7 +9,7 @@ export const PrivacyView: React.FC = () => {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="mb-4">
         <Link to="/" className="text-xs font-mono text-blue-400 hover:text-blue-300">
-          &larr; Voltar ao Catálogo de Aplicações
+          &larr; Back to Application Catalog
         </Link>
       </div>
 
@@ -21,17 +21,19 @@ export const PrivacyView: React.FC = () => {
             </div>
             <div>
               <span className="text-xs font-mono text-blue-400 font-semibold uppercase tracking-wider block">
-                Conformidade Legal & Governança de Dados
+                Legal Compliance & Data Governance
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">{PRIVACY_CONTENT.title}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">
+                {PRIVACY_CONTENT.title}
+              </h1>
             </div>
           </div>
-          <Badge variant="blue">Versão Vigente: 2026.11</Badge>
+          <Badge variant="blue">Version: {PRIVACY_CONTENT.version}</Badge>
         </div>
 
         <div className="py-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 border-b border-slate-800/60 mb-8">
-          <span>Última atualização: {PRIVACY_CONTENT.lastUpdated}</span>
-          <span>Organização: {PRIVACY_CONTENT.organization}</span>
+          <span>Last updated: {PRIVACY_CONTENT.lastUpdated}</span>
+          <span>Organization: {PRIVACY_CONTENT.organization}</span>
         </div>
 
         <div className="space-y-10">
@@ -53,11 +55,16 @@ export const PrivacyView: React.FC = () => {
         <div className="mt-12 pt-8 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
           <div className="flex items-center gap-2">
             <FileTextIcon size={16} className="text-blue-400" />
-            <span>Documento oficial de conformidade jurídica para Google Cloud e GitHub</span>
+            <span>Official compliance policy for Google Cloud, GitHub, Discord, and Meta</span>
           </div>
-          <Link to="/terms" className="text-blue-400 hover:text-blue-300">
-            Consultar Termos de Serviço &rarr;
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link to="/data-deletion" className="text-emerald-400 hover:text-emerald-300">
+              Data Deletion &rarr;
+            </Link>
+            <Link to="/terms" className="text-blue-400 hover:text-blue-300">
+              Terms of Service &rarr;
+            </Link>
+          </div>
         </div>
       </div>
     </div>

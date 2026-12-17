@@ -2,6 +2,15 @@ export type { IGitHubAppTierSpec } from './schemas/app.schema';
 
 export const GITHUB_ORG_SLUG = 'tupynambalucas-dev';
 
+export const PORTAL_PAGE_ROUTES = {
+  home: '/',
+  privacy: '/privacy',
+  terms: '/terms',
+  dataDeletion: '/data-deletion',
+  adminDrift: '/admin/drift',
+  appDetailPrefix: '/apps/',
+} as const;
+
 export const PORTAL_API_ROUTES = {
   health: '/api/health',
   appsStatus: '/api/apps/status',

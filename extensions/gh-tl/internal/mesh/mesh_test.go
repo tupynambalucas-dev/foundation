@@ -15,16 +15,16 @@ func TestResolvePresetPlugins(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error resolving 'all': %v", err)
 	}
-	if len(all) != 15 {
-		t.Fatalf("expected 15 plugins for preset-all, got %d", len(all))
+	if len(all) != 18 {
+		t.Fatalf("expected 18 plugins for preset-all, got %d", len(all))
 	}
 
 	combo, err := op.ResolvePresetPlugins("core,cloud")
 	if err != nil {
 		t.Fatalf("unexpected error resolving 'core,cloud': %v", err)
 	}
-	if len(combo) != 5 {
-		t.Fatalf("expected 5 plugins for core+cloud, got %d (%v)", len(combo), combo)
+	if len(combo) != 8 {
+		t.Fatalf("expected 8 plugins for core+cloud, got %d (%v)", len(combo), combo)
 	}
 
 	if _, err := op.ResolvePresetPlugins("nonexistent"); err == nil {

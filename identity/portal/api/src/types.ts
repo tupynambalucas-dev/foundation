@@ -1,24 +1,17 @@
 export interface AppDriftPointerAlert {
-  provider: "github" | "gcloud" | "discord";
+  provider: 'github' | 'gcloud' | 'discord' | 'meta';
   appSlug: string;
   appName: string;
   driftCount: number;
-  severity?: "info" | "warning" | "critical" | "success";
-  trigger?: "scheduled-drift" | "manifest-push" | "manual-audit";
+  severity?: 'info' | 'warning' | 'critical' | 'success';
+  trigger?: 'scheduled-drift' | 'manifest-push' | 'manual-audit';
   portalDriftUrl?: string;
   checkedAt?: string;
 }
 
 export interface PlatformAlertDispatchPayload {
-  channel:
-    | "contact"
-    | "identity"
-    | "prs"
-    | "security"
-    | "deploys"
-    | "releases"
-    | "changelogs";
-  severity?: "info" | "warning" | "critical" | "success";
+  channel: 'contact' | 'identity' | 'prs' | 'security' | 'deploys' | 'releases' | 'changelogs';
+  severity?: 'info' | 'warning' | 'critical' | 'success';
   title: string;
   summary: string;
   source?: string;
@@ -54,7 +47,6 @@ export interface PortalEnv {
   CF_ACCESS_AUD?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_HOSTNAMES?: string;
-  ALERT_WEBHOOK_URL?: string;
 }
 
 export interface PrGateParams {

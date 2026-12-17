@@ -1,9 +1,19 @@
-# IDE Subdomain Governance (\`@tupynambalucas-dev/foundation-environment/ide\`)
+# IDE Workspace Profiles (`foundation/environment/ide`)
 
-Modular directory partitioning developer configurations across supported IDEs.
+Grouping directory for actively maintained IDE configuration templates and extension matrices within `@tupynambalucas-dev/foundation-environment`.
 
-## 1. Supported Editors
+---
 
-- **`vscode/`**: Active official standard for development within the organization.
-- **`jetbrains/`**: Extension slice for IntelliJ, WebStorm, and GoLand.
-- **`neovim/`**: Extension slice for Lua / LazyVim.
+## Supported IDEs
+
+| IDE                    | Documentation                            | Context Router                           | Contents                                                                                                  |
+| :--------------------- | :--------------------------------------- | :--------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **Visual Studio Code** | [`vscode/README.md`](./vscode/README.md) | [`vscode/AGENTS.md`](./vscode/AGENTS.md) | Shared settings/extensions templates, backend/frontend `.code-profile` exports, and compatibility matrix. |
+
+---
+
+## Governance & Context
+
+- [Environment Subsystem README](../README.md)
+- [Environment Context Router](../AGENTS.md)
+- [License](../../LICENSE): Apache License 2.0

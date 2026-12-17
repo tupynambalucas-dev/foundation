@@ -1,52 +1,36 @@
-# Identity Portal Web SPA (`@tupynambalucas-dev/identity-portal-web`)
+# Identity Portal Web (`@tupynambalucas-dev/identity-portal-web`)
 
-React 19, Vite, and Tailwind CSS v4 Single-Page Application structured with Feature-Sliced Design (FSD) serving the institutional identity catalog, OAuth compliance pages, and Zero Trust provisioning triggers on `https://identity-portal.tupynambalucas.dev`.
-
----
-
-## 1. Overview
-
-Provides the public brand-verification frontend for `tupynambalucas-dev` while dynamically hydrating live GitHub App provisioning state from `GET /api/apps/status`. Compiled static assets in `dist/` are served by `@tupynambalucas-dev/identity-portal-api` via Cloudflare Workers Static Assets.
+React 19 + Vite + Tailwind CSS v4 Feature-Sliced Design (FSD) Static Site Generated (SSG) governance portal serving `https://identity-portal.tupynambalucas.dev`.
 
 ---
 
-## 2. Capabilities & Views
+## Overview
 
-| Route        | Feature View                 | Description                                                                                                      |
-| :----------- | :--------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| `/`          | `AppCatalogView` + `AppCard` | Filterable catalog of GitHub Apps, Google Cloud OAuth, and Workspace identities hydrated via `useLiveAppStatus`. |
-| `/privacy`   | `PrivacyView`                | Canonical Corporate Privacy Policy (LGPD/GDPR & Google API Limited Use).                                         |
-| `/terms`     | `TermsView`                  | Canonical Terms of Service.                                                                                      |
-| `/rclone`    | `RcloneView`                 | Google OAuth brand-verification landing page for Rclone Desktop Client.                                          |
-| `/workspace` | `WorkspaceView`              | Google Workspace & AppSheet automation compliance page.                                                          |
+`scripts/prerender.ts` statically pre-renders 15 HTML routes at build time (`/`, `/privacy`, `/terms`, `/data-deletion`, `/workspace`, `/rclone`, and all 9 `/apps/<slug>` detail pages) from `@tupynambalucas-dev/identity-portal-core`, then hydrates live GitHub, Discord, and Meta app states dynamically in the browser via `GET /api/apps/status`.
 
----
-
-## 3. Directory Layout
+### Directory Layout (FSD)
 
 ```text
 web/
-├── public/
-│   ├── _headers                # Edge security headers for static assets
-│   └── robots.txt
-├── src/
-│   ├── domains/                # apps/ (apps.data.ts, hooks/useLiveAppStatus.ts), compliance/
-│   ├── features/               # app-catalog/, legal-portal/, rclone-portal/, workspace-portal/, not-found/
-│   ├── shared/                 # router/useRouter.tsx, ui/ (Badge, Footer, Header, Icons)
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── main.css
-├── index.html
-├── vite.config.ts
-├── package.json                # @tupynambalucas-dev/identity-portal-web
-├── tsconfig.json
-├── AGENTS.md                   # Layer-3 AI context router
-└── README.md                   # Package documentation
+├── public/                     # _headers (CSP/HSTS/X-Frame-Options) & robots.txt
+├── scripts/
+│   └── prerender.ts            # 15-route SSG HTML compiler
+└── src/
+    ├── domains/apps/           # SSOT catalog loader & useLiveAppStatus hook
+    ├── features/
+    │   ├── app-catalog/        # Filterable multi-provider catalog (github, discord, workspace, meta)
+    │   ├── app-detail/         # Canonical app detail & 1-click Discord/GitHub install views
+    │   ├── app-drift/          # Zero Trust protected provider-aware drift inspection panel
+    │   └── legal-portal/       # PrivacyView, TermsView, DataDeletionView
+    └── shared/
+        ├── router/             # Lightweight SPA/SSG client router
+        ├── security/           # TurnstileWidget (Pre-Clearance)
+        └── ui/                 # Badge, Footer, Header, Icons, NotFoundView
 ```
 
 ---
 
-## 4. Development Scripts
+## Development Scripts
 
 ```bash
 pnpm --filter @tupynambalucas-dev/identity-portal-web dev
@@ -56,9 +40,8 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web typecheck
 
 ---
 
-## 5. Governance & Context
+## Governance & Context
 
-- [Identity Subsystem Documentation](../../README.md)
-- [Identity Subsystem Context Router](../../AGENTS.md)
-- [Package Context Router](./AGENTS.md)
+- [Identity Subsystem README](../../README.md)
+- [Portal Web Context Router](./AGENTS.md)
 - [License](../../../LICENSE): Apache License 2.0

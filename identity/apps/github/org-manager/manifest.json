@@ -35,11 +35,11 @@
       "highlights": [
         {
           "title": "RBAC & Team Administration",
-          "description": "Gerenciamento programatico de times funcionais (lead-architects, security-managers, infra-ops, core-engineers) e regras organizacionais."
+          "description": "Programmatic management of functional teams (lead-architects, security-managers, infra-ops, core-engineers) and organization branch rulesets."
         },
         {
           "title": "Custody & Vaulting (/governance)",
-          "description": "Chave RSA 2048-bit isolada no Infisical Cloud e Go Token Broker com tokens efemeros de 60 minutos."
+          "description": "2048-bit RSA private key isolated in Infisical Cloud (/governance) minting ephemeral 60-minute Installation Access Tokens for authorized governance runners and MCPs."
         }
       ]
     }

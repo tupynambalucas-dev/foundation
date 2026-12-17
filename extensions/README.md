@@ -1,7 +1,19 @@
-# Developer CLI Extensions (\`@tupynambalucas-dev/foundation-extensions\`)
+# Developer CLI Extensions (`foundation/extensions`)
 
-Monorepo bounded context hosting sovereign developer CLI extensions and workflow accelerators.
+Layer-2 bounded context hosting sovereign developer CLI extensions and workflow accelerators for `tupynambalucas-dev`.
 
-## 1. Managed Extensions
+---
 
-- **[`gh-tl`](./gh-tl/)**: GitHub CLI extension for cryptographic developer onboarding, WSL distribution lifecycles, and machine readiness checks.
+## Packages
+
+| Package      | Scope                                  | Documentation                          | Agent Context                          | Responsibility                                                                                                            |
+| :----------- | :------------------------------------- | :------------------------------------- | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| **`gh-tl/`** | `@tupynambalucas-dev/foundation-gh-tl` | [`gh-tl/README.md`](./gh-tl/README.md) | [`gh-tl/AGENTS.md`](./gh-tl/AGENTS.md) | Cross-platform Go CLI (`tl` / `gh tl`) for cryptographic onboarding, host readiness, WSL2 lifecycle, and Agent Mesh sync. |
+
+---
+
+## Governance & Context
+
+- [Root Monorepo README](../README.md)
+- [Extensions Context Router](./AGENTS.md)
+- [License](../LICENSE): Apache License 2.0
