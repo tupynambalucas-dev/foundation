@@ -9,6 +9,12 @@
 
 This document serves as the Layer-2 Bounded Context context router for `foundation/environment/`.
 
+## Verification Commands (Commands-First)
+
+```bash
+pnpm format:check
+```
+
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Domain Scope**: Developer workspace configuration, formatting standards, and IDE profiling.
@@ -17,11 +23,11 @@ This document serves as the Layer-2 Bounded Context context router for `foundati
 
 ## Subsystem Navigation
 
-| Structural Unit | Context Router | Documentation | Responsibility |
-| :--- | :--- | :--- | :--- |
-| **Standards (`standards/`)** | - | [`standards/formatting-rules.md`](./standards/formatting-rules.md) | Universal whitespace and encoding rules. |
-| **IDE Profiles (`ide/`)** | Governed by this router | [`ide/README.md`](./ide/README.md) | Grouping folder for VS Code, JetBrains, and Neovim profiles. |
-| **VS Code (`ide/vscode/`)** | [`ide/vscode/AGENTS.md`](./ide/vscode/AGENTS.md) | [`ide/vscode/README.md`](./ide/vscode/README.md) | Official enterprise VS Code profiles and matrices (Layer 3). |
+| Structural Unit              | Context Router                                   | Documentation                                                      | Responsibility                                               |
+| :--------------------------- | :----------------------------------------------- | :----------------------------------------------------------------- | :----------------------------------------------------------- |
+| **Standards (`standards/`)** | -                                                | [`standards/formatting-rules.md`](./standards/formatting-rules.md) | Universal whitespace and encoding rules.                     |
+| **IDE Profiles (`ide/`)**    | Governed by this router                          | [`ide/README.md`](./ide/README.md)                                 | Grouping folder for VS Code, JetBrains, and Neovim profiles. |
+| **VS Code (`ide/vscode/`)**  | [`ide/vscode/AGENTS.md`](./ide/vscode/AGENTS.md) | [`ide/vscode/README.md`](./ide/vscode/README.md)                   | Official enterprise VS Code profiles and matrices (Layer 3). |
 
 ## Governance Invariants
 

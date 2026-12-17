@@ -7,6 +7,12 @@
 
 This document serves as the Layer-3 bounded context router for `workstation/distributions/cluster/`, governing the `tupynambalucas-dev-cluster` Ubuntu 26.04 LTS distribution dedicated to running local `k3d` Kubernetes topologies (`k3d-hub` and `k3d-corporate`).
 
+## Verification Commands (Commands-First)
+
+```bash
+shellcheck *.sh
+```
+
 ## Package Assets
 
 - [`Dockerfile`](./Dockerfile): Extends `tupynambalucas-dev-base:latest` (`Inherited Configuration`) with `kubectl`, `k3d`, `helm`, `skaffold`, `kubeseal`, and active `docker.service` + `containerd.service`.

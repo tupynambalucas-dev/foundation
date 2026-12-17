@@ -6,6 +6,12 @@
 
 This document serves as the Layer-2 bounded context router for `workstation/virtualization/`, governing Windows 11 host virtualization settings (`%UserProfile%\.wslconfig`), Windows Registry `ModernDistributions` catalog registration (`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Lxss`), workspace package orchestration, and host readiness governance.
 
+## Verification Commands (Commands-First)
+
+```bash
+pnpm format:check
+```
+
 ## Architectural Scope & Assets
 
 - [`virtualization/package.json`](./package.json): Workspace package manifest (`@tupynambalucas-dev/workstation-virtualization`).

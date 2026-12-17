@@ -6,14 +6,21 @@
 
 This document serves as the Layer-2 bounded context router for `workstation/distributions/`, governing declarative Docker Buildx rootfs images, the authoritative Microsoft WSL `ModernDistributions` catalog (`DistributionInfo.json`), OOBE provisioning scripts, Windows Terminal JSON fragment templates, and workspace package orchestration.
 
+## Verification Commands (Commands-First)
+
+```bash
+shellcheck distributions/shared/**/*.sh
+```
+
 ## Subsystem Architecture & Layer-3 Packages
 
-| Layer | Package | Context Router | Documentation | Artifact Produced |
-| :-: | :--- | :--- | :--- | :--- |
-| **3** | [`distributions/base/`](./base/AGENTS.md) | [`base/AGENTS.md`](./base/AGENTS.md) | [`base/README.md`](./base/README.md) | `tupynambalucas-dev.wsl` (Ubuntu 26.04 LTS Daily Developer Workstation) |
+| Layer | Package                                         | Context Router                             | Documentation                              | Artifact Produced                                                           |
+| :---: | :---------------------------------------------- | :----------------------------------------- | :----------------------------------------- | :-------------------------------------------------------------------------- |
+| **3** | [`distributions/base/`](./base/AGENTS.md)       | [`base/AGENTS.md`](./base/AGENTS.md)       | [`base/README.md`](./base/README.md)       | `tupynambalucas-dev.wsl` (Ubuntu 26.04 LTS Daily Developer Workstation)     |
 | **3** | [`distributions/cluster/`](./cluster/AGENTS.md) | [`cluster/AGENTS.md`](./cluster/AGENTS.md) | [`cluster/README.md`](./cluster/README.md) | `tupynambalucas-dev-cluster.wsl` (Ubuntu 26.04 LTS Kubernetes `k3d` Engine) |
 
 Shared assets governed directly by this Layer-2 router (no child `AGENTS.md` or `README.md` permitted):
+
 - [`distributions/package.json`](./package.json): Workspace package manifest (`@tupynambalucas-dev/workstation-distributions`).
 - [`distributions/catalog/DistributionInfo.json`](./catalog/DistributionInfo.json): Single Source of Truth (SSOT) manifest consumed by `wsl.exe --install`, `gh tl distro`, and `.github/workflows/release.yml`.
 - [`distributions/shared/oobe-common.sh`](./shared/oobe-common.sh): Shared first-boot user creation (`tupy`, `uid=1000`), Windows `~/.ssh` and `~/.gitconfig*` bridge, and Windows Terminal `$FRAGMENT_ROOT/monygang.png` media staging.

@@ -7,6 +7,14 @@
 
 This document serves as the bounded context router for `foundation/extensions/gh-tl/`, governing the Go CLI application (`tl` standalone and `gh tl` GitHub CLI extension), its domain-agnostic internal adapters, and its pnpm workspace manifest (`@tupynambalucas-dev/workstation-gh-tl`).
 
+## Verification Commands (Commands-First)
+
+```bash
+go vet ./...
+go test -v ./...
+go build ./cmd/gh-tl
+```
+
 ## Unidirectional Feature-Sliced Architecture (DDD / FSD)
 
 Dependencies inside `gh-tl/` flow strictly downward across three internal tiers:

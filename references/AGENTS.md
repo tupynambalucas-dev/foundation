@@ -9,6 +9,12 @@
 
 This document serves as the sovereign Layer-2 bounded context router for technical documentation in `workstation/references/`, structured according to the **Diátaxis Framework**.
 
+## Verification Commands (Commands-First)
+
+```bash
+pnpm format:check
+```
+
 ## Navigation by Quadrant
 
 - [README.md](./README.md): Master documentation hub and comprehensive quadrant index.
