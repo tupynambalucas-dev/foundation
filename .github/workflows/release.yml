@@ -37,8 +37,14 @@ jobs:
       - name: Setup Go Environment
         uses: ./.github/actions/setup-go-env
 
-      - name: Run Go tests
+      - name: Run Go tests (gh-tl)
         working-directory: extensions/gh-tl
+        run: |
+          go vet ./...
+          go test -race ./...
+
+      - name: Run Go tests (gh-ssh)
+        working-directory: extensions/gh-ssh
         run: |
           go vet ./...
           go test -race ./...
@@ -75,6 +81,15 @@ jobs:
           CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-linux-amd64 ./cmd/tl
           CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-linux-arm64 ./cmd/tl
           CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-darwin-arm64 ./cmd/tl
+
+      - name: Cross-Compile gh-ssh Multi-Platform Binaries
+        working-directory: extensions/gh-ssh
+        run: |
+          mkdir -p ../../output
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-windows-amd64.exe ./cmd/gh-ssh
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-linux-amd64 ./cmd/gh-ssh
+          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-linux-arm64 ./cmd/gh-ssh
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-darwin-arm64 ./cmd/gh-ssh
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
@@ -186,6 +201,10 @@ jobs:
             output/gh-tl-linux-amd64 \
             output/gh-tl-linux-arm64 \
             output/gh-tl-darwin-arm64 \
+            output/gh-ssh-windows-amd64.exe \
+            output/gh-ssh-linux-amd64 \
+            output/gh-ssh-linux-arm64 \
+            output/gh-ssh-darwin-arm64 \
             --title "${GITHUB_REF_NAME}" \
             --notes-file output/RELEASE_NOTES.md \
             --verify-tag

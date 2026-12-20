@@ -320,6 +320,8 @@ importers:
 
   environment: {}
 
+  extensions/gh-ssh: {}
+
   extensions/gh-tl: {}
 
   identity/portal/api:
