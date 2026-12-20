@@ -10,6 +10,38 @@ import (
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-ssh/internal/vault"
 )
 
+// FormatComment builds the canonical structured SSH comment: "<name> | <target> | <scope>".
+func FormatComment(connName, target, scope string) string {
+	name := strings.TrimSpace(connName)
+	t := strings.TrimSpace(target)
+	s := strings.TrimSpace(scope)
+	if t == "" && s == "" {
+		return name
+	}
+	if t == "" {
+		t = "none"
+	}
+	if s == "" {
+		s = "general"
+	}
+	return fmt.Sprintf("%s | %s | %s", name, t, s)
+}
+
+// ParseTarget extracts host and port from a target string ("user@host[:port]").
+func ParseTarget(rawTarget string) (host string, port string, err error) {
+	target := strings.TrimSpace(rawTarget)
+	if target == "" || target == "none" || target == "signing" {
+		return "", "", fmt.Errorf("no remote SSH host target configured (target=%q)", target)
+	}
+	host = target
+	port = "22"
+	if idx := strings.LastIndex(target, ":"); idx > 0 {
+		host = target[:idx]
+		port = target[idx+1:]
+	}
+	return host, port, nil
+}
+
 // CreateKey generates a hardened Ed25519 SSH key pair inside vaultDir with
 // a structured comment ("<name> | <target> | <scope>") for dynamic discovery.
 func CreateKey(vaultDir, fileName, connName, target, scope, passphrase string) (string, error) {
@@ -25,19 +57,7 @@ func CreateKey(vaultDir, fileName, connName, target, scope, passphrase string) (
 		return "", fmt.Errorf("key already exists at %s", privPath)
 	}
 
-	comment := strings.TrimSpace(connName)
-	if target != "" || scope != "" {
-		t := strings.TrimSpace(target)
-		if t == "" {
-			t = "none"
-		}
-		s := strings.TrimSpace(scope)
-		if s == "" {
-			s = "general"
-		}
-		comment = fmt.Sprintf("%s | %s | %s", comment, t, s)
-	}
-
+	comment := FormatComment(connName, target, scope)
 	cmd := exec.Command("ssh-keygen", "-t", "ed25519", "-a", "100", "-C", comment, "-f", privPath, "-N", passphrase)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -80,16 +100,9 @@ func OpenSession(k vault.KeyMetadata) error {
 	if !k.HasPrivate {
 		return fmt.Errorf("private key not found at %s", k.PrivatePath)
 	}
-	target := strings.TrimSpace(k.Target)
-	if target == "" || target == "none" || target == "signing" {
-		return fmt.Errorf("key '%s' has no remote SSH host target (target=%q)", k.Name, target)
-	}
-
-	host := target
-	port := "22"
-	if idx := strings.LastIndex(target, ":"); idx > 0 {
-		host = target[:idx]
-		port = target[idx+1:]
+	host, port, err := ParseTarget(k.Target)
+	if err != nil {
+		return fmt.Errorf("key '%s': %w", k.Name, err)
 	}
 
 	args := []string{"-i", k.PrivatePath, "-p", port, host}
@@ -104,12 +117,23 @@ func OpenSession(k vault.KeyMetadata) error {
 	return cmd.Run()
 }
 
-// RegisterGitHubKey uploads a public key to GitHub via gh CLI as either
-// "authentication" (/user/keys) or "signing" (/user/ssh_signing_keys).
+// RegisterGitHubKey uploads a public key to the authenticated personal GitHub account
+// via `gh ssh-key add` as "authentication", "signing", or "both" (uploaded twice per GitHub docs).
 func RegisterGitHubKey(k vault.KeyMetadata, keyType string) error {
-	if keyType != "authentication" && keyType != "signing" {
-		return fmt.Errorf("invalid key type %q (must be authentication or signing)", keyType)
+	switch keyType {
+	case "authentication", "signing":
+		return uploadSingleGitHubKey(k, keyType)
+	case "both":
+		if err := uploadSingleGitHubKey(k, "authentication"); err != nil {
+			return err
+		}
+		return uploadSingleGitHubKey(k, "signing")
+	default:
+		return fmt.Errorf("invalid key type %q (must be authentication, signing, or both)", keyType)
 	}
+}
+
+func uploadSingleGitHubKey(k vault.KeyMetadata, keyType string) error {
 	title := fmt.Sprintf("%s (%s)", k.Name, keyType)
 	cmd := exec.Command("gh", "ssh-key", "add", k.PublicPath, "--title", title, "--type", keyType)
 	cmd.Stdin = os.Stdin

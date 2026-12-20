@@ -13,6 +13,14 @@ pre-commit:
       root: 'extensions/gh-tl/'
       glob: '*.go'
       run: go test ./...
+    - name: go-vet-ssh
+      root: 'extensions/gh-ssh/'
+      glob: '*.go'
+      run: go vet ./...
+    - name: go-test-ssh
+      root: 'extensions/gh-ssh/'
+      glob: '*.go'
+      run: go test ./...
     - name: shellcheck
       glob: '*.{sh,bash}'
       run: node -e "const {spawnSync}=require('node:child_process');const check=spawnSync('shellcheck',['--version'],{stdio:'ignore'});if(check.error){console.log('[skip] shellcheck not installed locally (enforced in CI)');process.exit(0);}const res=spawnSync('shellcheck',process.argv.slice(1),{stdio:'inherit'});process.exit(res.status??1);" {staged_files}

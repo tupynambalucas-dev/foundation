@@ -168,7 +168,21 @@ func handleCreateFlow(reader *bufio.Reader, vaultDir string) {
 		ui.PrintError(err.Error())
 		return
 	}
-	ui.PrintSuccess(fmt.Sprintf("SSH key created: %s", pubPath))
+	ui.PrintSuccess(fmt.Sprintf("SSH key created in vault: %s", pubPath))
+
+	registerNow := strings.ToLower(prompt(reader, "Register this new key on your GitHub personal account now? [y/N]: "))
+	if registerNow == "y" || registerNow == "yes" {
+		keyType := strings.ToLower(prompt(reader, "GitHub key type (authentication | signing | both) [signing]: "))
+		if keyType == "" {
+			keyType = "signing"
+		}
+		meta := vault.KeyMetadata{Name: connName, PublicPath: pubPath}
+		if err := sshops.RegisterGitHubKey(meta, keyType); err != nil {
+			ui.PrintError(err.Error())
+			return
+		}
+		ui.PrintSuccess(fmt.Sprintf("Key '%s' registered on GitHub (%s).", connName, keyType))
+	}
 }
 
 func handleGitHubSyncFlow(reader *bufio.Reader, keys []vault.KeyMetadata) {
@@ -176,7 +190,7 @@ func handleGitHubSyncFlow(reader *bufio.Reader, keys []vault.KeyMetadata) {
 	if !ok {
 		return
 	}
-	keyType := strings.ToLower(prompt(reader, "GitHub key type (authentication | signing) [signing]: "))
+	keyType := strings.ToLower(prompt(reader, "GitHub key type (authentication | signing | both) [signing]: "))
 	if keyType == "" {
 		keyType = "signing"
 	}
