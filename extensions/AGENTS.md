@@ -17,6 +17,7 @@ cd extensions/gh-tl && go vet ./... && go test -v ./...
 
 ## Navigation
 
-| Extension   | Router                                 | Documentation                          | Responsibility                            |
-| :---------- | :------------------------------------- | :------------------------------------- | :---------------------------------------- |
-| **`gh-tl`** | [`gh-tl/AGENTS.md`](./gh-tl/AGENTS.md) | [`gh-tl/README.md`](./gh-tl/README.md) | Multi-platform GitHub CLI extension (Go). |
+| Extension    | Router                                   | Documentation                            | Responsibility                                                       |
+| :----------- | :--------------------------------------- | :--------------------------------------- | :------------------------------------------------------------------- |
+| **`gh-tl`**  | [`gh-tl/AGENTS.md`](./gh-tl/AGENTS.md)   | [`gh-tl/README.md`](./gh-tl/README.md)   | Multi-platform GitHub CLI extension (Go).                            |
+| **`gh-ssh`** | [`gh-ssh/AGENTS.md`](./gh-ssh/AGENTS.md) | [`gh-ssh/README.md`](./gh-ssh/README.md) | Interactive SSH key vault & GitHub signing key extension (`gh ssh`). |

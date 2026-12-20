@@ -1,0 +1,12 @@
+{
+  "name": "@tupynambalucas-dev/foundation-gh-ssh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub CLI extension in Go for interactive SSH key vault management, ssh-agent connect/disconnect, interactive Ed25519 key creation, and GitHub auth/signing key separation.",
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"const {execFileSync}=require('node:child_process');const out=process.platform==='win32'?'bin/gh-ssh.exe':'bin/gh-ssh';execFileSync('go',['build','-v','-o',out,'./cmd/gh-ssh'],{stdio:'inherit'});\"",
+    "test": "go test -v ./...",
+    "lint": "go vet ./..."
+  }
+}
