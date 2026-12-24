@@ -7,6 +7,7 @@ import { KeyIcon, ServerIcon, CloudIcon, ArrowRightIcon } from '@/shared/ui/Icon
 export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
   const providerIcon = {
     github: <KeyIcon className="text-blue-400" size={18} />,
+    'github-oauth': <KeyIcon className="text-cyan-400" size={18} />,
     gcloud: <CloudIcon className="text-emerald-400" size={18} />,
     workspace: <ServerIcon className="text-purple-400" size={18} />,
     discord: <ServerIcon className="text-indigo-400" size={18} />,
@@ -15,6 +16,7 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
 
   const providerBadgeVariant = {
     github: 'blue' as const,
+    'github-oauth': 'blue' as const,
     gcloud: 'emerald' as const,
     workspace: 'purple' as const,
     discord: 'purple' as const,
@@ -91,7 +93,9 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
         )}
 
         <div className="flex items-center gap-3">
-          {(app.provider === 'github' || app.provider === 'discord') &&
+          {(app.provider === 'github' ||
+            app.provider === 'github-oauth' ||
+            app.provider === 'discord') &&
             app.liveState === 'drifted' && (
               <a
                 href={`/apps/${encodeURIComponent(app.slug)}/drift`}
@@ -102,6 +106,7 @@ export const AppCard: React.FC<{ app: IAppRecord }> = ({ app }) => {
               </a>
             )}
           {app.provider === 'github' &&
+            app.provisioningMode !== 'manual-ui' &&
             (app.liveState === 'unprovisioned' || app.appId === 'Pending Provisioning') && (
               <a
                 href={`/api/github/provision?tier=${encodeURIComponent(app.slug)}`}

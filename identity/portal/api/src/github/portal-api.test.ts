@@ -787,10 +787,11 @@ describe('Immutable App-ID Drift Detection & Zero Trust Admin Endpoints', () => 
     );
     assert.equal(okAll.status, 200);
     const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
-    assert.equal(allReport.apps.length, 7);
+    assert.equal(allReport.apps.length, 8);
     assert.ok(allReport.apps.some((a) => a.slug === 'org-comms'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-community'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-ops'));
+    assert.ok(allReport.apps.some((a) => a.slug === 'cloudflare-access'));
   });
 });
 

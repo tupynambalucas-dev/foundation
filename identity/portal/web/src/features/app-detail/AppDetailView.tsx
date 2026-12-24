@@ -36,6 +36,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
   const providerLabel = {
     github: 'GitHub App',
+    'github-oauth': 'GitHub OAuth App',
     gcloud: 'Google Cloud OAuth',
     workspace: 'Google Cloud & Workspace',
     discord: 'Discord Bot',
@@ -44,6 +45,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
   const badgeVariant = {
     github: 'blue' as const,
+    'github-oauth': 'blue' as const,
     gcloud: 'emerald' as const,
     workspace: 'purple' as const,
     discord: 'purple' as const,
@@ -52,6 +54,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
   const icon = {
     github: <KeyIcon size={24} />,
+    'github-oauth': <KeyIcon size={24} />,
     gcloud: <CloudIcon size={24} />,
     workspace: <ServerIcon size={24} />,
     discord: <ServerIcon size={24} />,
@@ -60,6 +63,7 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
   const iconBoxClass = {
     github: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
+    'github-oauth': 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400',
     gcloud: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
     workspace: 'bg-purple-500/10 border-purple-500/20 text-purple-400',
     discord: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400',
@@ -130,6 +134,20 @@ export const AppDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               <div>
                 <span className="text-slate-500 block">Client ID:</span>
                 <span className="text-emerald-400 font-semibold break-all">{app.clientId}</span>
+              </div>
+            )}
+            {app.provisioningMode && (
+              <div>
+                <span className="text-slate-500 block">Modo de Provisionamento:</span>
+                <span className="text-slate-200 font-semibold">{app.provisioningMode}</span>
+              </div>
+            )}
+            {app.callbackUrls && app.callbackUrls.length > 0 && (
+              <div className="sm:col-span-2">
+                <span className="text-slate-500 block">Callback URL(s):</span>
+                <span className="text-cyan-400 font-semibold break-all">
+                  {app.callbackUrls.join(', ')}
+                </span>
               </div>
             )}
             {app.infisicalPath && (

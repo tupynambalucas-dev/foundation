@@ -1,21 +1,24 @@
-import { z } from "zod";
-import { AppLiveStateSchema } from "./app.schema";
+import { z } from 'zod';
+import { AppLiveStateSchema } from './app.schema';
 
 export const DriftFieldKeySchema = z.enum([
-  "name",
-  "description",
-  "homepage_url",
-  "webhook_url",
-  "permissions",
-  "events",
-  "terms_of_service_url",
-  "privacy_policy_url",
-  "interactions_endpoint_url",
-  "install_params",
-  "tags",
-  "bot_public",
-  "guild_members_intent",
-  "team_owner",
+  'name',
+  'description',
+  'homepage_url',
+  'webhook_url',
+  'permissions',
+  'events',
+  'terms_of_service_url',
+  'privacy_policy_url',
+  'interactions_endpoint_url',
+  'install_params',
+  'tags',
+  'bot_public',
+  'guild_members_intent',
+  'team_owner',
+  'client_id',
+  'redirect_url',
+  'cloudflare_idp_fetch',
 ]);
 export type DriftFieldKey = z.infer<typeof DriftFieldKeySchema>;
 
