@@ -56,20 +56,18 @@ jobs:
           tofu validate
 
       - name: Initialize OpenTofu & Run Plan (Cloudflare R2 State Backend)
-        if: ${{ secrets.R2_STATE_ENDPOINT != '' }}
         env:
           AWS_ENDPOINT_URL_S3: ${{ secrets.R2_STATE_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
         run: |
+          if [ -z "$AWS_ENDPOINT_URL_S3" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "### OpenTofu Plan Skipped (Pending R2 State Secrets)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Formatting, OIDC authentication, and backend-free validation passed. Configure R2_STATE_ENDPOINT, R2_STATE_ACCESS_KEY_ID, and R2_STATE_SECRET_ACCESS_KEY to enable live tofu plan." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           tofu init -reconfigure -input=false
           tofu plan -input=false -no-color
-
-      - name: Notice when R2 state backend secrets are not yet configured
-        if: ${{ secrets.R2_STATE_ENDPOINT == '' }}
-        run: |
-          echo "### OpenTofu Plan Skipped (Pending R2 State Secrets)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Formatting, OIDC authentication, and backend-free validation passed. Configure R2_STATE_ENDPOINT, R2_STATE_ACCESS_KEY_ID, and R2_STATE_SECRET_ACCESS_KEY to enable live tofu plan." >> "$GITHUB_STEP_SUMMARY"
 
   apply:
     name: OpenTofu Apply (Main-Only OIDC)
