@@ -5,6 +5,7 @@ import type {
   IAppRecord,
   IDiscordAppTierSpec,
   IGitHubAppTierSpec,
+  IGitHubOAuthAppSpec,
   IMetaAppTierSpec,
   ProviderType,
 } from '../src/schemas/app.schema';
@@ -12,6 +13,7 @@ import {
   UnifiedAppManifestSchema,
   type DiscordManifestPayload,
   type GitHubManifestPayload,
+  type GitHubOAuthManifestPayload,
   type MetaManifestPayload,
 } from '../src/schemas/manifest.schema';
 
@@ -21,6 +23,8 @@ interface DiscoveredEntry {
   record: IAppRecord;
   githubTier?: IGitHubAppTierSpec;
   githubManifest?: GitHubManifestPayload;
+  oauthSpec?: IGitHubOAuthAppSpec;
+  oauthManifest?: GitHubOAuthManifestPayload;
   discordTier?: IDiscordAppTierSpec;
   discordManifest?: DiscordManifestPayload;
   metaTier?: IMetaAppTierSpec;
@@ -113,7 +117,7 @@ function discoverApps(): DiscoveredEntry[] {
   const entries: DiscoveredEntry[] = [];
   const seenSlugs = new Set<string>();
 
-  for (const providerDir of ['github', 'gcloud', 'discord', 'meta'] as const) {
+  for (const providerDir of ['github', 'github-oauth', 'gcloud', 'discord', 'meta'] as const) {
     const groupRoot = path.join(APPS_ROOT, providerDir);
     for (const slug of listSubdirectories(groupRoot)) {
       const appDir = path.join(groupRoot, slug);
@@ -173,6 +177,8 @@ function discoverApps(): DiscoveredEntry[] {
           landingUrl,
           docsPath: `foundation/identity/apps/github/${slug}`,
           infisicalPath,
+          provisioningMode: 'manifest-flow',
+          auditMode: 'github-installations',
           ...(portal.page ? { page: portal.page } : {}),
         };
 
@@ -192,6 +198,52 @@ function discoverApps(): DiscoveredEntry[] {
             ...(portal.isPrApprover ? { isPrApprover: portal.isPrApprover } : {}),
           },
           githubManifest: pureGitHubManifest,
+        });
+      } else if (parsed.provider === 'github-oauth') {
+        const oauth = parsed.github_oauth;
+        const description =
+          portal.summary || extractedSummary || inferSummaryFromMarkdown(cleanDescription);
+        const clientId = portal.clientId || oauth.client_id;
+
+        const record: IAppRecord = {
+          id: `github-oauth-${slug}`,
+          slug,
+          name: portal.displayName || oauth.app_name,
+          provider: 'github-oauth',
+          tier: portal.tier || 'OAuth App',
+          description,
+          ...(clientId ? { clientId } : {}),
+          status: clientId ? 'Active in Production' : 'Pending Provisioning',
+          scopes: oauth.scopes,
+          homepageUrl: oauth.branding.homepage_url,
+          landingUrl,
+          docsPath: `foundation/identity/apps/github-oauth/${slug}`,
+          provisioningMode: 'manual-ui',
+          auditMode: oauth.cloudflare_idp_id ? 'cloudflare-access-idp' : 'declarative-only',
+          callbackUrls: oauth.callback_urls,
+          ...(oauth.cloudflare_idp_id ? { cloudflareIdpId: oauth.cloudflare_idp_id } : {}),
+          ...(portal.page ? { page: portal.page } : {}),
+        };
+
+        const oauthSpec: IGitHubOAuthAppSpec = {
+          slug,
+          name: oauth.app_name,
+          ...(clientId ? { clientId } : {}),
+          homepageUrl: oauth.homepage_url,
+          callbackUrls: oauth.callback_urls,
+          scopes: oauth.scopes,
+          deviceFlowEnabled: oauth.device_flow_enabled,
+          expiringTokensEnabled: oauth.expiring_tokens_enabled,
+          ...(oauth.cloudflare_idp_id ? { cloudflareIdpId: oauth.cloudflare_idp_id } : {}),
+          ...(oauth.cloudflare_idp_name ? { cloudflareIdpName: oauth.cloudflare_idp_name } : {}),
+        };
+
+        entries.push({
+          order: portal.order ?? 150,
+          slug,
+          record,
+          oauthSpec,
+          oauthManifest: oauth,
         });
       } else if (parsed.provider === 'gcloud') {
         const gc = parsed.gcloud;
@@ -220,6 +272,8 @@ function discoverApps(): DiscoveredEntry[] {
           homepageUrl: gc.branding.homepage_url,
           landingUrl,
           docsPath: `foundation/identity/apps/gcloud/${slug}`,
+          provisioningMode: 'cli-assisted',
+          auditMode: 'declarative-only',
           ...(portal.page ? { page: portal.page } : {}),
         };
 
@@ -259,6 +313,8 @@ function discoverApps(): DiscoveredEntry[] {
           landingUrl,
           docsPath: `foundation/identity/apps/discord/${slug}`,
           infisicalPath,
+          provisioningMode: 'cli-assisted',
+          auditMode: 'discord-api',
           ...(portal.page ? { page: portal.page } : {}),
         };
 
@@ -319,6 +375,8 @@ function discoverApps(): DiscoveredEntry[] {
           landingUrl,
           docsPath: `foundation/identity/apps/meta/${slug}`,
           infisicalPath,
+          provisioningMode: 'cli-assisted',
+          auditMode: 'declarative-only',
           ...(portal.page ? { page: portal.page } : {}),
         };
 
@@ -356,6 +414,7 @@ function buildGeneratedSource(entries: DiscoveredEntry[]): string {
 
   const githubTiers: IGitHubAppTierSpec[] = [];
   const githubManifests: Record<string, GitHubManifestPayload> = {};
+  const oauthAppSpecs: IGitHubOAuthAppSpec[] = [];
   const discordTiers: IDiscordAppTierSpec[] = [];
   const discordManifests: Record<string, DiscordManifestPayload> = {};
   const metaTiers: IMetaAppTierSpec[] = [];
@@ -368,6 +427,9 @@ function buildGeneratedSource(entries: DiscoveredEntry[]): string {
 
   for (const entry of sorted) {
     catalog.push(entry.record);
+    if (entry.oauthSpec) {
+      oauthAppSpecs.push(entry.oauthSpec);
+    }
     if (entry.discordTier && entry.discordManifest) {
       discordTiers.push(entry.discordTier);
       discordManifests[entry.discordTier.slug] = entry.discordManifest;
@@ -400,12 +462,14 @@ function buildGeneratedSource(entries: DiscoveredEntry[]): string {
   return [
     '/* eslint-disable */',
     '// AUTO-GENERATED FILE - DO NOT EDIT MANUALLY.',
-    '// Generated by scripts/generate-registry.ts from foundation/identity/apps/{github,gcloud,discord,meta}/*',
-    "import type { IAppRecord, IDiscordAppTierSpec, IGitHubAppTierSpec, IMetaAppTierSpec } from './schemas/app.schema';",
+    '// Generated by scripts/generate-registry.ts from foundation/identity/apps/{github,github-oauth,gcloud,discord,meta}/*',
+    "import type { IAppRecord, IDiscordAppTierSpec, IGitHubAppTierSpec, IGitHubOAuthAppSpec, IMetaAppTierSpec } from './schemas/app.schema';",
     '',
     `export const GITHUB_APP_TIERS: readonly IGitHubAppTierSpec[] = ${JSON.stringify(githubTiers, null, 2)} as const;`,
     '',
     `export const GITHUB_MANIFESTS_BY_SLUG: Readonly<Record<string, Readonly<Record<string, unknown>>>> = ${JSON.stringify(githubManifests, null, 2)};`,
+    '',
+    `export const OAUTH_APP_SPECS: readonly IGitHubOAuthAppSpec[] = ${JSON.stringify(oauthAppSpecs, null, 2)} as const;`,
     '',
     `export const DISCORD_APP_TIERS: readonly IDiscordAppTierSpec[] = ${JSON.stringify(discordTiers, null, 2)} as const;`,
     '',

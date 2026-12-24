@@ -3,6 +3,7 @@ import {
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
   GITHUB_ORG_SLUG,
+  OAUTH_APP_SPECS,
   type AppLiveState,
   type IAllAppsDriftResponse,
   type IAppDriftDiffItem,
@@ -10,6 +11,7 @@ import {
   type IAppLiveStatus,
   type IGitHubAppTierSpec,
 } from '@tupynambalucas-dev/identity-portal-core';
+import { evaluateAllOAuthApps, evaluateOAuthAppDrift } from '../cloudflare/idp-drift';
 import { evaluateAllDiscordTiers, evaluateDiscordTierDrift } from '../discord/drift';
 import { listInfisicalSecrets } from '../infisical/client';
 import type { PortalEnv } from '../types';
@@ -487,15 +489,16 @@ export async function evaluateAllTiers(
 ): Promise<{ checkedAt: string; results: TierEvaluationResult[] }> {
   const checkedAt = new Date().toISOString();
   const guardianToken = await mintOptionalGuardianToken(env);
-  const [githubResults, discordResults] = await Promise.all([
+  const [githubResults, discordResults, oauthResults] = await Promise.all([
     Promise.all(
       GITHUB_APP_TIERS.map((tier) =>
         evaluateTierDrift(tier, env, checkedAt, guardianToken, options)
       )
     ),
     evaluateAllDiscordTiers(env, checkedAt, options),
+    evaluateAllOAuthApps(env, options.fetcher),
   ]);
-  return { checkedAt, results: [...githubResults, ...discordResults] };
+  return { checkedAt, results: [...githubResults, ...discordResults, ...oauthResults] };
 }
 
 /**
@@ -561,6 +564,16 @@ export async function handleAdminAppDrift(
   if (discordTier) {
     const checkedAt = new Date().toISOString();
     const evaluation = await evaluateDiscordTierDrift(discordTier, env, checkedAt, options);
+
+    return Response.json(evaluation.driftReport, {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
+
+  const oauthSpec = OAUTH_APP_SPECS.find((item) => item.slug === slug);
+  if (oauthSpec) {
+    const evaluation = await evaluateOAuthAppDrift(oauthSpec, env, options.fetcher);
 
     return Response.json(evaluation.driftReport, {
       status: 200,
