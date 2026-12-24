@@ -3,14 +3,14 @@
 locals {
   org_group_bindings = flatten([
     for group, roles in {
-      "gcp-org-admins@${var.domain}"        = [
+      "gcp-org-admins@${var.domain}" = [
         "roles/resourcemanager.organizationAdmin",
         "roles/resourcemanager.folderAdmin",
         "roles/resourcemanager.projectCreator",
         "roles/resourcemanager.projectMover",
         "roles/orgpolicy.policyAdmin",
       ]
-      "gcp-billing-admins@${var.domain}"    = [
+      "gcp-billing-admins@${var.domain}" = [
         "roles/billing.admin",
         "roles/billing.creator",
       ]

@@ -48,7 +48,7 @@ jobs:
           service_account: 'iac-foundation-plan@tupynambalucas-sso.iam.gserviceaccount.com'
 
       - name: Check formatting
-        run: tofu fmt -check -recursive
+        run: tofu fmt -check -diff -recursive
 
       - name: Validate configuration (backend-free)
         run: |
