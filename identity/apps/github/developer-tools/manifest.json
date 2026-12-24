@@ -11,10 +11,17 @@
     "redirect_url": "https://identity-portal.tupynambalucas.dev/api/github/callback",
     "public": false,
     "default_permissions": {
+      "actions": "read",
+      "checks": "read",
       "contents": "write",
-      "metadata": "read",
-      "pull_requests": "write",
+      "deployments": "read",
+      "discussions": "write",
       "issues": "write",
+      "members": "read",
+      "metadata": "read",
+      "organization_events": "read",
+      "pull_requests": "write",
+      "statuses": "read",
       "workflows": "write"
     },
     "default_events": []

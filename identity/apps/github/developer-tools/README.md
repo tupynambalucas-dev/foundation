@@ -44,15 +44,22 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Event Matrix
 
-Permissions declared in [`manifest.json`](./manifest.json) represent the upper ceiling for user-to-server tokens (further constrained by each user's team RBAC):
+All 12 permissions declared in [`manifest.json`](./manifest.json) represent the upper ceiling for user-to-server tokens (further constrained by each user's team RBAC):
 
-| Permission      | Access  | Operational Rationale                                                                          |
-| :-------------- | :-----: | :--------------------------------------------------------------------------------------------- |
-| `contents`      | `write` | Push feature branches and inspect repository files during local development.                   |
-| `issues`        | `write` | Create, comment on, and triage engineering issues from CLI workflows.                          |
-| `metadata`      | `read`  | Mandatory baseline permission for repository discovery.                                        |
-| `pull_requests` | `write` | Open, update, and review Pull Requests from developer workstations.                            |
-| `workflows`     | `write` | Allow authorized engineers to author and update `.github/workflows/*.yml` on feature branches. |
+| Permission            | Access  | Operational Rationale                                                                          |
+| :-------------------- | :-----: | :--------------------------------------------------------------------------------------------- |
+| `actions`             | `read`  | Inspect GitHub Actions workflow runs and logs from developer workstations.                     |
+| `checks`              | `read`  | Inspect CI check run results on feature branches and Pull Requests.                            |
+| `contents`            | `write` | Push feature branches and inspect repository files during local development.                   |
+| `deployments`         | `read`  | Inspect deployment statuses for preview and staging environments.                              |
+| `discussions`         | `write` | Participate in repository Discussions from CLI and developer tooling workflows.                |
+| `issues`              | `write` | Create, comment on, and triage engineering issues from CLI workflows.                          |
+| `members`             | `read`  | Read organization team membership for local context and onboarding verification.               |
+| `metadata`            | `read`  | Mandatory baseline permission for repository discovery.                                        |
+| `organization_events` | `read`  | Read organization activity feeds during workstation diagnostics.                               |
+| `pull_requests`       | `write` | Open, update, and review Pull Requests from developer workstations.                            |
+| `statuses`            | `read`  | Read commit status checks during local pre-merge verification.                                 |
+| `workflows`           | `write` | Allow authorized engineers to author and update `.github/workflows/*.yml` on feature branches. |
 
 - **Subscribed Webhook Events**: None (`default_events: []`).
 
