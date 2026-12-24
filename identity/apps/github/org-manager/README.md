@@ -45,18 +45,31 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Event Matrix
 
-All permissions declared in [`manifest.json`](./manifest.json) map strictly to administrative plane operations:
+All 21 permissions declared in [`manifest.json`](./manifest.json) map strictly to the executive Governance Plane (zero code/CI/PR overlap with `org-automation` or `org-guardian`):
 
-| Permission                    | Access  | Operational Rationale                                                                   |
-| :---------------------------- | :-----: | :-------------------------------------------------------------------------------------- |
-| `administration`              | `write` | Provision repositories, configure merge settings, and manage repository-level rulesets. |
-| `members`                     | `write` | Manage organization membership, teams, and team-to-repository RBAC assignments.         |
-| `organization_administration` | `write` | Enforce organization-wide rulesets, security policies, and enterprise settings.         |
-| `organization_custom_roles`   | `write` | Create and maintain fine-grained custom repository roles.                               |
-| `organization_plan`           | `read`  | Inspect organization plan capabilities and feature availability during audits.          |
-| `organization_projects`       | `write` | Manage organization-level Projects boards and governance trackers.                      |
-| `organization_secrets`        | `write` | Rotate and synchronize organization-wide Actions secrets from Infisical.                |
-| `secrets`                     | `write` | Manage repository-scoped Actions secrets during onboarding and rotation.                |
+| Permission                       | Access  | Operational Rationale                                                                    |
+| :------------------------------- | :-----: | :--------------------------------------------------------------------------------------- |
+| `actions_variables`              | `write` | Manage repository-scoped GitHub Actions configuration variables.                         |
+| `administration`                 | `write` | Provision repositories, configure merge settings, and manage repository-level rulesets.  |
+| `dependabot_secrets`             | `write` | Rotate and synchronize repository-scoped Dependabot secrets from Infisical.              |
+| `environments`                   | `write` | Configure repository deployment environments, reviewers, and branch protection policies. |
+| `members`                        | `write` | Manage organization membership, teams, and team-to-repository RBAC assignments.          |
+| `metadata`                       | `read`  | Mandatory baseline permission for repository discovery and governance audits.            |
+| `organization_actions_variables` | `write` | Manage organization-wide GitHub Actions configuration variables.                         |
+| `organization_administration`    | `write` | Enforce organization-wide rulesets, security policies, and core governance settings.     |
+| `organization_custom_org_roles`  | `write` | Assign and manage organization-level roles (`Security Manager`, `Org CI/CD`, etc.).      |
+| `organization_custom_properties` | `write` | Define and update organization custom property schemas for repository classification.    |
+| `organization_custom_roles`      | `write` | Create and maintain fine-grained custom repository roles.                                |
+| `organization_events`            | `read`  | Inspect organization activity events during compliance and drift audits.                 |
+| `organization_plan`              | `read`  | Inspect organization plan capabilities and feature availability during audits.           |
+| `organization_projects`          | `write` | Manage organization-level Projects boards and governance trackers.                       |
+| `organization_secrets`           | `write` | Rotate and synchronize organization-wide Actions secrets from Infisical.                 |
+| `repository_creation`            | `write` | Provision new repositories under `tupynambalucas-dev` via standardized governance flows. |
+| `repository_custom_properties`   | `write` | Assign custom property values across repositories for dynamic ruleset targeting.         |
+| `secret_scanning_alerts`         | `write` | Audit and remediate organization-wide Secret Scanning alerts.                            |
+| `secrets`                        | `write` | Manage repository-scoped Actions secrets during onboarding and rotation.                 |
+| `security_events`                | `write` | Audit and manage Code Scanning (CodeQL/SARIF) security events across repositories.       |
+| `vulnerability_alerts`           | `write` | Audit and manage Dependabot vulnerability alerts across repositories.                    |
 
 - **Subscribed Webhook Events**: None (`default_events: []`).
 

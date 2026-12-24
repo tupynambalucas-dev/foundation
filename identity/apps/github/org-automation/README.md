@@ -45,21 +45,25 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Event Matrix
 
-All permissions declared in [`manifest.json`](./manifest.json) are scoped strictly to repository build, release, and package delivery:
+All 15 permissions declared in [`manifest.json`](./manifest.json) are scoped strictly to repository build, release, and package delivery:
 
-| Permission      | Access  | Operational Rationale                                                      |
-| :-------------- | :-----: | :------------------------------------------------------------------------- |
-| `actions`       | `write` | Dispatch and manage workflow runs and artifact lifecycles.                 |
-| `attestations`  | `write` | Attach Sigstore/SLSA build provenance attestations to published artifacts. |
-| `checks`        | `write` | Report granular CI check run annotations and build summaries.              |
-| `contents`      | `write` | Push release commits, update changelogs, and create release tags.          |
-| `deployments`   | `write` | Record Cloudflare Workers and environment deployment statuses.             |
-| `issues`        | `write` | Label and comment on release tracking and automation issues.               |
-| `metadata`      | `read`  | Mandatory baseline permission for repository discovery.                    |
-| `packages`      | `write` | Publish versioned packages to GitHub Packages (`npm.pkg.github.com`).      |
-| `pull_requests` | `write` | Open, update, and label automated release and localization PRs.            |
-| `statuses`      | `write` | Publish commit statuses for external build and verification pipelines.     |
-| `workflows`     | `write` | Propagate standardized starter workflow templates across repositories.     |
+| Permission               | Access  | Operational Rationale                                                         |
+| :----------------------- | :-----: | :---------------------------------------------------------------------------- |
+| `actions`                | `write` | Dispatch and manage workflow runs and artifact lifecycles.                    |
+| `artifact_metadata`      | `write` | Write and manage build artifact metadata for release pipelines.               |
+| `attestations`           | `write` | Attach Sigstore/SLSA build provenance attestations to published artifacts.    |
+| `checks`                 | `write` | Report granular CI check run annotations and build summaries.                 |
+| `contents`               | `write` | Push release commits, update changelogs, and create release tags.             |
+| `deployments`            | `write` | Record Cloudflare Workers and environment deployment statuses.                |
+| `environments`           | `write` | Deploy to protected release environments during automated delivery pipelines. |
+| `issues`                 | `write` | Label and comment on release tracking and automation issues.                  |
+| `metadata`               | `read`  | Mandatory baseline permission for repository discovery.                       |
+| `packages`               | `write` | Publish versioned packages to GitHub Packages (`npm.pkg.github.com`).         |
+| `pull_requests`          | `write` | Open, update, and label automated release and localization PRs.               |
+| `secret_scanning_alerts` | `read`  | Inspect Secret Scanning status in CI/delivery pre-flight gates.               |
+| `statuses`               | `write` | Publish commit statuses for external build and verification pipelines.        |
+| `vulnerability_alerts`   | `read`  | Inspect Dependabot vulnerability alerts during CI/release verification gates. |
+| `workflows`              | `write` | Propagate standardized starter workflow templates across repositories.        |
 
 - **Subscribed Webhook Events**: None (`default_events: []`).
 
