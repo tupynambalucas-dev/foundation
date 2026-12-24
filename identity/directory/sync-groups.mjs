@@ -18,12 +18,99 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MAPPING_PATH = resolve(__dirname, 'mapping.yaml');
 
+function unquote(val) {
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
+function parseSimpleYaml(raw) {
+  const result = {};
+  const lines = raw.split(/\r?\n/);
+  let currentSection = null;
+  let currentSubKey = null;
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) {
+      continue;
+    }
+
+    const indent = rawLine.length - rawLine.trimStart().length;
+
+    if (indent === 0) {
+      currentSubKey = null;
+      const sep = trimmed.indexOf(':');
+      if (sep === -1) {
+        continue;
+      }
+      const key = unquote(trimmed.slice(0, sep));
+      const rest = trimmed.slice(sep + 1).trim();
+      if (rest) {
+        result[key] = unquote(rest);
+        currentSection = null;
+      } else {
+        currentSection = key;
+        result[key] = null;
+      }
+      continue;
+    }
+
+    if (!currentSection) {
+      continue;
+    }
+
+    if (indent === 2) {
+      if (trimmed.startsWith('- ')) {
+        if (!Array.isArray(result[currentSection])) {
+          result[currentSection] = [];
+        }
+        result[currentSection].push(unquote(trimmed.slice(2)));
+        currentSubKey = null;
+      } else {
+        const sep = trimmed.indexOf(':');
+        if (sep === -1) {
+          continue;
+        }
+        if (result[currentSection] === null || Array.isArray(result[currentSection])) {
+          result[currentSection] = {};
+        }
+        const subKey = unquote(trimmed.slice(0, sep));
+        const rest = trimmed.slice(sep + 1).trim();
+        if (rest) {
+          result[currentSection][subKey] = unquote(rest);
+          currentSubKey = null;
+        } else {
+          result[currentSection][subKey] = [];
+          currentSubKey = subKey;
+        }
+      }
+      continue;
+    }
+
+    if (indent >= 4 && currentSubKey && trimmed.startsWith('- ')) {
+      result[currentSection][currentSubKey].push(unquote(trimmed.slice(2)));
+    }
+  }
+
+  return result;
+}
+
 export function parseMapping(raw) {
   const withoutComments = raw
     .split(/\r?\n/)
     .filter((line) => !line.trim().startsWith('#'))
-    .join('\n');
-  const parsed = JSON.parse(withoutComments);
+    .join('\n')
+    .trim();
+
+  const parsed = withoutComments.startsWith('{')
+    ? JSON.parse(withoutComments)
+    : parseSimpleYaml(raw);
 
   if (!parsed.githubOrg || !parsed.cloudIdentityDomain || !Array.isArray(parsed.syncedTeams)) {
     throw new Error(

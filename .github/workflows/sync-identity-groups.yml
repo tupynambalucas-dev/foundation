@@ -58,6 +58,7 @@ jobs:
           access_token_scopes: 'https://www.googleapis.com/auth/cloud-identity.groups'
 
       - name: Reconcile Cloud Identity Groups
+        if: ${{ secrets.ORG_TEAMS_READ_TOKEN != '' || github.event_name != 'pull_request' }}
         env:
           GITHUB_TOKEN: ${{ secrets.ORG_TEAMS_READ_TOKEN || github.token }}
           GOOGLE_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
@@ -69,3 +70,9 @@ jobs:
           else
             node identity/directory/sync-groups.mjs --apply
           fi
+
+      - name: Notice when ORG_TEAMS_READ_TOKEN is not yet configured on PR
+        if: ${{ secrets.ORG_TEAMS_READ_TOKEN == '' && github.event_name == 'pull_request' }}
+        run: |
+          echo "### Live Cloud Identity Dry-Run Skipped (Pending ORG_TEAMS_READ_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Reconciler unit tests and keyless GCP OIDC authentication passed. Configure ORG_TEAMS_READ_TOKEN and complete Groups Administrator role assignment to enable live PR dry-run." >> "$GITHUB_STEP_SUMMARY"
