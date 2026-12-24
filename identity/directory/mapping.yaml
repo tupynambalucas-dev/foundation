@@ -1,0 +1,29 @@
+# Declarative SSOT mapping GitHub Teams (tupynambalucas-dev) -> Cloud Identity Free Groups (tupynambalucas.dev).
+# Consumed by foundation/identity/directory/sync-groups.mjs in .github/workflows/sync-identity-groups.yml.
+# Authentication: Keyless OIDC via Workload Identity Federation (Groups Administrator, zero DWD, zero JSON keys).
+{
+  'githubOrg': 'tupynambalucas-dev',
+  'cloudIdentityDomain': 'tupynambalucas.dev',
+  'cloudIdentityCustomerId': 'C01yqweao',
+  'protectedAccounts': ['admin@tupynambalucas.dev', 'tupynamba@tupynambalucas.dev'],
+  'protectedTier0Groups':
+    ['gcp-org-admins@tupynambalucas.dev', 'gcp-billing-admins@tupynambalucas.dev'],
+  'githubToCloudIdentity': { 'tupynambalucas': 'tupynamba@tupynambalucas.dev' },
+  'staticMembers':
+    {
+      'engineering': ['vitoria@tupynambalucas.dev'],
+      'core-engineers': ['vitoria@tupynambalucas.dev'],
+    },
+  'syncedTeams':
+    [
+      'lead-architects',
+      'core-maintainers',
+      'infra-ops',
+      'security-managers',
+      'engineering',
+      'core-engineers',
+      'creative-team',
+      'technical-writers',
+      'contractors',
+    ],
+}

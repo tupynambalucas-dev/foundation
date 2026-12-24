@@ -1,0 +1,102 @@
+name: gcp-iac
+
+on:
+  pull_request:
+    paths:
+      - 'infra/gcp/**'
+      - '.github/workflows/gcp-iac.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'infra/gcp/**'
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: gcp-iac-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: infra/gcp
+
+jobs:
+  plan:
+    name: OpenTofu Format, Validate & Plan (Read-Only OIDC)
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1
+        with:
+          tofu_version: '1.10.0'
+
+      - name: Authenticate to Google Cloud (Read-Only Plan SA)
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: 'projects/1015678507430/locations/global/workloadIdentityPools/github-actions/providers/github-oidc'
+          service_account: 'iac-foundation-plan@tupynambalucas-sso.iam.gserviceaccount.com'
+
+      - name: Check formatting
+        run: tofu fmt -check -recursive
+
+      - name: Initialize OpenTofu (Cloudflare R2 State Backend)
+        env:
+          AWS_ENDPOINT_URL_S3: ${{ secrets.R2_STATE_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+        run: tofu init -input=false
+
+      - name: Validate configuration
+        run: tofu validate
+
+      - name: Run OpenTofu Plan
+        env:
+          AWS_ENDPOINT_URL_S3: ${{ secrets.R2_STATE_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+        run: tofu plan -input=false -no-color
+
+  apply:
+    name: OpenTofu Apply (Main-Only OIDC)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1
+        with:
+          tofu_version: '1.10.0'
+
+      - name: Authenticate to Google Cloud (Main-Only Apply SA)
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: 'projects/1015678507430/locations/global/workloadIdentityPools/github-actions/providers/github-oidc'
+          service_account: 'iac-foundation-apply@tupynambalucas-sso.iam.gserviceaccount.com'
+
+      - name: Initialize OpenTofu (Cloudflare R2 State Backend)
+        env:
+          AWS_ENDPOINT_URL_S3: ${{ secrets.R2_STATE_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+        run: tofu init -input=false
+
+      - name: Apply OpenTofu Configuration
+        env:
+          AWS_ENDPOINT_URL_S3: ${{ secrets.R2_STATE_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+        run: tofu apply -auto-approve -input=false -no-color

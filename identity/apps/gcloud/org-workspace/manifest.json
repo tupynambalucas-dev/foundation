@@ -3,20 +3,15 @@
   "scope": "org",
   "gcloud": {
     "app_name": "tupynambalucas-org-workspace",
-    "client_type": "hybrid",
-    "project_id": "tupynambalucas-dev-core",
-    "support_email": "tupynambalucas@gmail.com",
+    "client_type": "service-account",
+    "project_id": "tupynambalucas-workspace",
+    "support_email": "privacy@tupynambalucas.dev",
     "enabled_apis": ["drive.googleapis.com", "sheets.googleapis.com", "docs.googleapis.com"],
     "identities": {
-      "oauth_desktop": {
-        "name": "Rclone & Local CLI Desktop Client",
-        "client_id": "614272183592-tupynambalucas.apps.googleusercontent.com",
-        "redirect_uris": ["http://localhost:53682/", "http://127.0.0.1:53682/"]
-      },
       "service_account": {
         "account_id": "org-workspace",
-        "email": "org-workspace@tupynambalucas-dev-core.iam.gserviceaccount.com",
-        "consumers": ["agent-mesh/gwork", "agent-mesh/appsheet"]
+        "email": "org-workspace@tupynambalucas-workspace.iam.gserviceaccount.com",
+        "consumers": ["agent-mesh/gwork", "agent-mesh/appsheet", "agent-mesh/gcp"]
       }
     },
     "branding": {
@@ -27,13 +22,8 @@
     },
     "scopes": [
       {
-        "scope": "https://www.googleapis.com/auth/drive",
-        "description": "Full access to Google Drive files for virtual disk mounting and bidirectional syncing via Rclone.",
-        "required": true
-      },
-      {
         "scope": "https://www.googleapis.com/auth/drive.file",
-        "description": "Management of organizational folders and files created or opened by Workspace automations.",
+        "description": "Scoped management of organizational folders and files created or opened by Workspace automations.",
         "required": true
       },
       {
@@ -53,27 +43,26 @@
     "displayProvider": "workspace",
     "tier": "Service Account",
     "displayName": "tupynambalucas-org-workspace",
-    "clientId": "614272183592-tupynambalucas.apps.googleusercontent.com",
     "landingUrl": "/apps/org-workspace",
     "page": {
-      "subtitle": "Google Cloud Workspace Platform (OAuth Desktop + Service Account)",
-      "identityType": "Hybrid Google Cloud Identity (tupynambalucas-dev-core)",
+      "subtitle": "Google Cloud Workspace & MCP Operations Platform (Service Account)",
+      "identityType": "Organizational Google Cloud Identity (tupynambalucas-workspace)",
       "highlights": [
-        {
-          "title": "Strict Local Storage (Rclone)",
-          "description": "OAuth 2.0 access and refresh tokens reside exclusively in the workstation local rclone.conf file with zero remote server retention."
-        },
         {
           "title": "Workspace & AppSheet Automation (1NF)",
           "description": "Dedicated Service Account powering agent-mesh gwork and appsheet plugins for 1NF spreadsheet synthesis and corporate Google Docs."
+        },
+        {
+          "title": "Official Google MCP Operations Hub",
+          "description": "Hosts scoped Google Cloud and Workspace MCP operational quotas under the foundation folder, isolated from Tier-0 SSO."
         },
         {
           "title": "Limited Use Compliance",
           "description": "No data obtained via Google APIs is shared with third parties or used for AI training, fully adhering to the Google API Services User Data Policy."
         }
       ],
-      "externalDocsUrl": "https://rclone.org/drive/",
-      "externalDocsLabel": "Official Rclone Drive Documentation"
+      "externalDocsUrl": "https://developers.google.com/workspace/guides/mcp-server-tools",
+      "externalDocsLabel": "Google Workspace Official MCP Documentation"
     }
   }
 }

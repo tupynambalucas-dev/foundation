@@ -452,7 +452,7 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
     assert.equal(gcloudApps[0]?.slug, 'org-workspace');
     assert.equal(gcloudApps[0]?.landingUrl, '/apps/org-workspace');
     const gcloudScopes = new Set(gcloudApps[0]?.scopes || []);
-    assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/drive'));
+    assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/drive.file'));
     assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/spreadsheets'));
 
     const discordApps = PORTAL_APPS_CATALOG.filter((a) => a.provider === 'discord');
