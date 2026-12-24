@@ -2,14 +2,14 @@
 
 ### Sovereign Organizational Governance & Machine Identity Operator
 
-`tupynambalucas-org-manager` is the Tier-1 executive machine identity for `tupynambalucas-dev`, providing automated organizational governance, team RBAC orchestration, ruleset administration, and package lifecycle management.
+`tupynambalucas-org-manager` is the Tier-1 executive machine identity for `tupynambalucas-dev`, providing automated organizational governance, team RBAC orchestration, custom properties, ruleset administration, and security posture auditing.
 
 #### Core Responsibilities
 
 - **RBAC & Team Administration**: Programmatic management of functional teams (`lead-architects`, `security-managers`, `infra-ops`, `core-engineers`) and organization role assignments.
 - **Rulesets & Protection**: Enforcement of branch protection rulesets, release tag protection policies, and Break-Glass governance.
 - **App & Identity Auditing**: Declarative drift detection across the 4-Tier GitHub App suite via `@tupynambalucas-dev/mcp-github-governance`.
-- **Package Governance**: Administrative cleanup and visibility governance on GitHub Packages (`npm.pkg.github.com`).
+- **Security & Alert Auditing**: Centralized governance over Dependabot, Code Scanning, and Secret Scanning alerts across repositories.
 - **Secrets & Token Governance**: Centralized management of organization secrets and variables.
 
 #### Custody & Security Architecture

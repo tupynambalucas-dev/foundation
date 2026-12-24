@@ -6,14 +6,14 @@ Tier-1 executive machine identity (`App ID: 5648756`, `Bot User ID: 353527435`) 
 
 ## 1. Overview & Operational Role
 
-`tupynambalucas-org-manager` is the **Administrative Plane** identity in the 4-Tier Separation of Duties (SoD) GitHub App model. It exists so that organization-level mutations (team creation, repository provisioning, ruleset enforcement, secret synchronization, and package visibility governance) execute under an auditable, cryptographically signed machine identity rather than personal admin PATs.
+`tupynambalucas-org-manager` is the **Administrative Plane** identity in the 4-Tier Separation of Duties (SoD) GitHub App model. It exists so that organization-level mutations (team creation, organization roles, custom properties, repository provisioning, ruleset enforcement, and secret synchronization) execute under an auditable, cryptographically signed machine identity rather than personal admin PATs.
 
 Primary consumers and operational use cases:
 
 - **MCP Governance Plane (`@tupynambalucas-dev/mcp-github-governance`)**: Audits org repositories, teams, rulesets, and installed GitHub Apps across the organization.
 - **Organization Provisioning & RBAC Automation**: Creates and reconciles functional teams (`lead-architects`, `core-maintainers`, `security-managers`, `infra-ops`, `core-engineers`) and custom organization roles.
-- **Ruleset & Secret Lifecycle**: Configures trunk protection rulesets, release tag immutability rules, and scoped organization/repository GitHub Actions secrets.
-- **GitHub Packages Administration**: Governs visibility and retention cleanup on `npm.pkg.github.com`.
+- **Ruleset & Secret Lifecycle**: Configures trunk protection rulesets, release tag immutability rules, custom properties, and scoped organization/repository GitHub Actions secrets and variables.
+- **Security Posture Governance**: Audits and remediates Dependabot vulnerability alerts, Code Scanning (CodeQL), and Secret Scanning alerts across the organization.
 
 ---
 
