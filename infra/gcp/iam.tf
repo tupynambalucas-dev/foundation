@@ -19,7 +19,7 @@ locals {
         "roles/cloudasset.viewer",
         "roles/logging.viewer",
       ]
-    } : [
+      } : [
       for role in roles : {
         key    = "${group}::${role}"
         member = "group:${group}"
