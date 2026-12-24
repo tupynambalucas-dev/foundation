@@ -12,16 +12,20 @@
     "public": false,
     "default_permissions": {
       "actions": "write",
+      "artifact_metadata": "write",
+      "attestations": "write",
       "checks": "write",
       "contents": "write",
       "deployments": "write",
+      "environments": "write",
       "issues": "write",
       "metadata": "read",
       "packages": "write",
       "pull_requests": "write",
+      "secret_scanning_alerts": "read",
       "statuses": "write",
-      "workflows": "write",
-      "attestations": "write"
+      "vulnerability_alerts": "read",
+      "workflows": "write"
     },
     "default_events": []
   },
