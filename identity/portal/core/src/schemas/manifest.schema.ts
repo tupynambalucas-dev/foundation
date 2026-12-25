@@ -81,6 +81,16 @@ export const GCloudManifestPayloadSchema = z.object({
           redirect_uris: z.array(z.string().min(1)),
         })
         .optional(),
+      oauth_web: z
+        .object({
+          name: z.string().min(1),
+          client_id: z.string().min(1).optional(),
+          audience: z.enum(['internal', 'external']).default('internal'),
+          javascript_origins: z.array(z.url()).optional(),
+          redirect_uris: z.array(z.url()).min(1),
+          consumers: z.array(z.string().min(1)).optional(),
+        })
+        .optional(),
       service_account: z
         .object({
           account_id: z.string().min(1),

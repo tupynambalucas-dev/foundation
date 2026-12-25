@@ -448,11 +448,18 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
     const gcloudApps = PORTAL_APPS_CATALOG.filter(
       (a) => a.provider === 'gcloud' || a.provider === 'workspace'
     );
-    assert.equal(gcloudApps.length, 1);
-    assert.equal(gcloudApps[0]?.slug, 'org-workspace');
-    assert.equal(gcloudApps[0]?.landingUrl, '/apps/org-workspace');
-    const gcloudScopes = new Set(gcloudApps[0]?.scopes || []);
-    assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/drive'));
+    assert.equal(gcloudApps.length, 2);
+    assert.deepEqual(
+      gcloudApps.map((a) => a.slug),
+      ['org-sso', 'org-workspace']
+    );
+    const orgSso = gcloudApps.find((a) => a.slug === 'org-sso');
+    assert.equal(orgSso?.landingUrl, '/apps/org-sso');
+    assert.ok(orgSso?.scopes.includes('openid'));
+    const orgWorkspace = gcloudApps.find((a) => a.slug === 'org-workspace');
+    assert.equal(orgWorkspace?.landingUrl, '/apps/org-workspace');
+    const gcloudScopes = new Set(orgWorkspace?.scopes || []);
+    assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/drive.file'));
     assert.ok(gcloudScopes.has('https://www.googleapis.com/auth/spreadsheets'));
 
     const discordApps = PORTAL_APPS_CATALOG.filter((a) => a.provider === 'discord');

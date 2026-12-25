@@ -1,0 +1,77 @@
+name: sync-identity-groups
+
+on:
+  pull_request:
+    paths:
+      - 'identity/directory/**'
+      - '.github/workflows/sync-identity-groups.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'identity/directory/**'
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Apply group changes (false runs dry-run)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: sync-identity-groups-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  reconcile-groups:
+    name: Reconcile GitHub Teams -> Cloud Identity Groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Run reconciler unit tests
+        run: node --test identity/directory/sync-groups.test.mjs
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation (Keyless OIDC)
+        id: gcp_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: 'projects/1015678507430/locations/global/workloadIdentityPools/github-actions/providers/github-oidc'
+          service_account: 'identity-group-sync@tupynambalucas-sso.iam.gserviceaccount.com'
+          token_format: 'access_token'
+          access_token_scopes: 'https://www.googleapis.com/auth/cloud-identity.groups'
+
+      - name: Reconcile Cloud Identity Groups
+        env:
+          ORG_TEAMS_READ_TOKEN: ${{ secrets.ORG_TEAMS_READ_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.ORG_TEAMS_READ_TOKEN || github.token }}
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -z "$ORG_TEAMS_READ_TOKEN" ]; then
+            echo "### Live Cloud Identity Dry-Run Skipped (Pending ORG_TEAMS_READ_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Reconciler unit tests and keyless GCP OIDC authentication passed. Configure ORG_TEAMS_READ_TOKEN and complete Groups Administrator role assignment to enable live PR dry-run." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node identity/directory/sync-groups.mjs --dry-run
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.apply }}" != "true" ]; then
+            node identity/directory/sync-groups.mjs --dry-run
+          else
+            node identity/directory/sync-groups.mjs --apply
+          fi
