@@ -18,14 +18,14 @@ packages:
   - 'extensions/*'
 
 catalog:
-  '@cloudflare/workers-types': '^4.20250214.0'
-  '@types/node': ^26.6.2
-  'typescript': ^6.0.3
-  'tsx': ^4.23.15
-  'rimraf': '^6.1.3'
-  'lefthook': '^2.2.2'
-  'turbo': 2.11.5
-  'wrangler': '^4.165.0'
+  '@cloudflare/workers-types': '^5.20261217.1'
+  '@types/node': ^26.6.12
+  'typescript': ^7.1.2
+  'tsx': ^4.23.16
+  'rimraf': '^6.1.5'
+  'lefthook': '^2.3.3'
+  'turbo': 2.11.17
+  'wrangler': '^4.176.0'
 
 catalogs:
   shared-stack:
@@ -33,10 +33,10 @@ catalogs:
 
   tooling-stack:
     '@eslint/js': '10.0.1'
-    'eslint': 10.11.0
-    'eslint-config-prettier': '^10.1.8'
-    'prettier': 3.9.9
-    'typescript-eslint': 8.70.1
+    'eslint': 10.17.0
+    'eslint-config-prettier': '^10.2.0'
+    'prettier': 3.10.3
+    'typescript-eslint': 8.76.0
 
   plugins-stack:
     '@tupynambalucas-dev/agent-mesh': 'github:tupynambalucas-dev/agent-mesh'
@@ -44,10 +44,10 @@ catalogs:
   web-stack:
     'react': ^19.3.0
     'react-dom': ^19.3.0
-    '@types/react': ^19.3.0
+    '@types/react': ^19.3.4
     '@types/react-dom': ^19.3.0
-    'vite': ^8.3.1
-    '@vitejs/plugin-react': '^4.3.4'
+    'vite': ^8.4.4
+    '@vitejs/plugin-react': '^6.3.1'
     'tailwindcss': ^4.3.3
     '@tailwindcss/vite': ^4.3.3
     'clsx': '^2.1.1'
