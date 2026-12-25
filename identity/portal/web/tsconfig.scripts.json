@@ -6,7 +6,6 @@
     "jsx": "react-jsx",
     "ignoreDeprecations": "6.0",
     "types": ["vite/client", "node"],
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
