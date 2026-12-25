@@ -35,7 +35,7 @@ export const PRIVACY_CONTENT: IComplianceDocument = ComplianceDocumentSchema.par
       title: 'Commitment to Privacy and Security',
       paragraphs: [
         'The tupynambalucas-dev organization is committed to safeguarding the privacy, data integrity, and security of all users, customers, and systems interacting with our applications, CLI tools, and cloud integrations.',
-        'This Privacy Policy establishes the data governance and processing standards observed across all organization applications — including the Google Cloud platform app tupynambalucas-org-workspace (Rclone Desktop Client and Workspace/AppSheet automation), the 4-Tier GitHub Apps, the Discord Bot applications (org-comms, org-community, org-ops), and the Meta Business application (tupynambalucas-org-meta) — in compliance with LGPD (Brazilian Law No. 13.709/2018), GDPR (EU Regulation 2016/679), and the Google API Services User Data Policy.',
+        'This Privacy Policy establishes the data governance and processing standards observed across all organization applications — including the Google Cloud platform app tupynambalucas-org-workspace (Workspace, AppSheet, and MCP automation), the 4-Tier GitHub Apps, the Discord Bot applications (org-comms, org-community, org-ops), and the Meta Business application (tupynambalucas-org-meta) — in compliance with LGPD (Brazilian Law No. 13.709/2018), GDPR (EU Regulation 2016/679), and the Google API Services User Data Policy.',
       ],
     },
     {
@@ -44,8 +44,7 @@ export const PRIVACY_CONTENT: IComplianceDocument = ComplianceDocumentSchema.par
       title: 'Data Collected and Processing Purpose',
       paragraphs: [
         'All organization applications operate strictly under the Principle of Least Privilege (PoLP) and Data Minimization:',
-        'tupynambalucas-org-workspace (Rclone Desktop Client & CLI): OAuth 2.0 tokens are stored exclusively on the user workstation (encrypted rclone.conf or OS credential vault). Our remote servers never receive, intercept, or store your access tokens or synchronized files.',
-        'tupynambalucas-org-workspace (Google Workspace / AppSheet Automation): Spreadsheets and documents flow strictly between authorized Google Drive, Sheets, and Docs endpoints via a dedicated Service Account with zero parallel business-data retention.',
+        'tupynambalucas-org-workspace (Google Workspace, AppSheet & MCP Automation): Spreadsheets and documents flow strictly between authorized Google Drive, Sheets, and Docs endpoints via a dedicated Service Account with zero parallel business-data retention.',
         'Organizational GitHub Apps (org-manager, org-automation, org-guardian, developer-tools): Machine identities operate with ephemeral, repository-scoped Installation Access Tokens minted via GitHub Actions OIDC (actions/create-github-app-token) or Cloudflare Workers Web Crypto (identity-portal.tupynambalucas.dev).',
         'Discord Bot Applications (org-comms, org-community, org-ops) and Meta Business Application (tupynambalucas-org-meta): Process only operational events, webhook payloads verified via cryptographic signatures (Ed25519 / X-Hub-Signature-256), and editorial/messaging payloads explicitly authorized by organization administrators.',
       ],
@@ -162,7 +161,7 @@ export const DATA_DELETION_CONTENT: IComplianceDocument = ComplianceDocumentSche
       title: 'Immediate Self-Service Access Revocation',
       paragraphs: [
         'Meta (Facebook / Instagram / WhatsApp): Open your Facebook or Instagram account Settings -> Security and Login -> Apps and Websites (or Business Integrations), locate tupynambalucas-org-meta, and click Remove.',
-        'Google Account: Visit https://myaccount.google.com/permissions, select tupynambalucas-org-workspace, and revoke access. Locally stored Rclone tokens can be removed directly from your rclone.conf file.',
+        'Google Account: Visit https://myaccount.google.com/permissions, select tupynambalucas-org-workspace, and revoke access.',
         'GitHub & Discord: Revoke application authorization in GitHub Settings -> Applications or Discord User Settings -> Authorized Apps.',
       ],
     },

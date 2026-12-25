@@ -1,12 +1,31 @@
 import { z } from 'zod';
 
-export const ProviderTypeSchema = z.enum(['github', 'gcloud', 'workspace', 'discord', 'meta']);
+export const ProviderTypeSchema = z.enum([
+  'github',
+  'github-oauth',
+  'gcloud',
+  'workspace',
+  'discord',
+  'meta',
+]);
 export type ProviderType = z.infer<typeof ProviderTypeSchema>;
+
+export const AppProvisioningModeSchema = z.enum(['manifest-flow', 'cli-assisted', 'manual-ui']);
+export type AppProvisioningMode = z.infer<typeof AppProvisioningModeSchema>;
+
+export const AppAuditModeSchema = z.enum([
+  'github-installations',
+  'discord-api',
+  'cloudflare-access-idp',
+  'declarative-only',
+]);
+export type AppAuditMode = z.infer<typeof AppAuditModeSchema>;
 
 export const AppTierSchema = z.enum([
   'Tier 1',
   'Tier 2',
   'Tier 3',
+  'OAuth App',
   'Desktop App',
   'Service Account',
   'Bot Application',
@@ -57,6 +76,10 @@ export const AppRecordSchema = z.object({
   landingUrl: z.string().min(1),
   docsPath: z.string().min(1),
   infisicalPath: z.string().min(1).optional(),
+  provisioningMode: AppProvisioningModeSchema.optional(),
+  auditMode: AppAuditModeSchema.optional(),
+  callbackUrls: z.array(z.url()).optional(),
+  cloudflareIdpId: z.string().min(1).optional(),
   liveState: AppLiveStateSchema.optional(),
   driftCount: z.number().int().nonnegative().optional(),
   liveName: z.string().nullable().optional(),
@@ -132,3 +155,17 @@ export const MetaAppTierSpecSchema = z.object({
   homepageUrl: z.url(),
 });
 export type IMetaAppTierSpec = z.infer<typeof MetaAppTierSpecSchema>;
+
+export const GitHubOAuthAppSpecSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  clientId: z.string().min(1).optional(),
+  homepageUrl: z.url(),
+  callbackUrls: z.array(z.url()).min(1),
+  scopes: z.array(z.string().min(1)).min(1),
+  deviceFlowEnabled: z.boolean(),
+  expiringTokensEnabled: z.boolean(),
+  cloudflareIdpId: z.string().min(1).optional(),
+  cloudflareIdpName: z.string().min(1).optional(),
+});
+export type IGitHubOAuthAppSpec = z.infer<typeof GitHubOAuthAppSpecSchema>;

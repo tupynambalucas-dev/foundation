@@ -50,5 +50,6 @@ Thumbs.db
 *.pem
 *.key
 
-# Agent Plans Container (Ignored by Git, preserved for local @ attachment via .ignore / .rgignore)
+# Agent Plans & Local References (Ignored by Git, preserved for local @ attachment via .ignore / .rgignore)
 .agents/plans/
+.agents/references/

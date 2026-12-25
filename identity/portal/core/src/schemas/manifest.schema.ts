@@ -81,6 +81,16 @@ export const GCloudManifestPayloadSchema = z.object({
           redirect_uris: z.array(z.string().min(1)),
         })
         .optional(),
+      oauth_web: z
+        .object({
+          name: z.string().min(1),
+          client_id: z.string().min(1).optional(),
+          audience: z.enum(['internal', 'external']).default('internal'),
+          javascript_origins: z.array(z.url()).optional(),
+          redirect_uris: z.array(z.url()).min(1),
+          consumers: z.array(z.string().min(1)).optional(),
+        })
+        .optional(),
       service_account: z
         .object({
           account_id: z.string().min(1),
@@ -171,8 +181,35 @@ export const MetaAppManifestFileSchema = z.object({
   portal: PortalMetadataSchema.default({}),
 });
 
+export const GitHubOAuthManifestPayloadSchema = z.object({
+  app_name: z.string().min(2).max(64),
+  client_id: z.string().min(1).optional(),
+  homepage_url: z.url(),
+  callback_urls: z.array(z.url()).min(1).max(10),
+  device_flow_enabled: z.boolean().default(false),
+  expiring_tokens_enabled: z.boolean().default(true),
+  scopes: z.array(z.string().min(1)).min(1),
+  consumers: z.array(z.string().min(1)).optional(),
+  cloudflare_idp_id: z.string().min(1).optional(),
+  cloudflare_idp_name: z.string().min(1).optional(),
+  branding: z.object({
+    homepage_url: z.url(),
+    privacy_policy_url: z.url(),
+    terms_of_service_url: z.url(),
+  }),
+});
+export type GitHubOAuthManifestPayload = z.infer<typeof GitHubOAuthManifestPayloadSchema>;
+
+export const GitHubOAuthAppManifestFileSchema = z.object({
+  provider: z.literal('github-oauth'),
+  scope: AppScopeNamespaceSchema,
+  github_oauth: GitHubOAuthManifestPayloadSchema,
+  portal: PortalMetadataSchema.default({}),
+});
+
 export const UnifiedAppManifestSchema = z.discriminatedUnion('provider', [
   GitHubAppManifestFileSchema,
+  GitHubOAuthAppManifestFileSchema,
   GCloudAppManifestFileSchema,
   DiscordAppManifestFileSchema,
   MetaAppManifestFileSchema,

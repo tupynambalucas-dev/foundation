@@ -45,6 +45,8 @@ export interface PortalEnv {
   ORG_OPS_DISCORD_BOT_TOKEN?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
+  CLOUDFLARE_ACCESS_READ_TOKEN?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_HOSTNAMES?: string;
 }
