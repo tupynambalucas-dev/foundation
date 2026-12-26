@@ -1,5 +1,3 @@
-<!-- portal-summary: Interactive workstation automation, CLI extensions (gh tl), autonomous agents (Antigravity), and OAuth Device-Flow branch workflows. -->
-
 ### Interactive Developer Tooling & Workstation Self-Service Identity
 
 `tupynambalucas-developer-tools` is the Tier-3 developer enablement identity for `tupynambalucas-dev`, providing secure, passwordless OAuth Device-Flow authentication for developer workstations, internal CLI extensions (`gh-tl`), IDE tools, and local engineering workflows without static access tokens.

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TERMS_CONTENT } from '@tupynambalucas-dev/identity-portal-core';
+import { TERMS_CONTENT } from '@tupynambalucas-dev/identity-core';
 import { Link } from '@/shared/router/useRouter';
 import { FileTextIcon } from '@/shared/ui/Icons';
 import { Badge } from '@/shared/ui/Badge';

@@ -16,7 +16,8 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@tupynambalucas-dev/identity-portal-core": "workspace:*"
+    "@tupynambalucas-dev/identity-apps": "workspace:*",
+    "@tupynambalucas-dev/identity-core": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",

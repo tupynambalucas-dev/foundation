@@ -2,15 +2,17 @@ import {
   DISCORD_APP_TIERS,
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
-  GITHUB_ORG_SLUG,
   OAUTH_APP_SPECS,
+} from '@tupynambalucas-dev/identity-apps';
+import {
+  GITHUB_ORG_SLUG,
   type AppLiveState,
   type IAllAppsDriftResponse,
   type IAppDriftDiffItem,
   type IAppDriftReport,
   type IAppLiveStatus,
   type IGitHubAppTierSpec,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-core';
 import { evaluateAllOAuthApps, evaluateOAuthAppDrift } from '../cloudflare/idp-drift';
 import { evaluateAllDiscordTiers, evaluateDiscordTierDrift } from '../discord/drift';
 import { listInfisicalSecrets } from '../infisical/client';
@@ -364,6 +366,78 @@ export async function evaluateTierDrift(
       }
     } catch {
       // Fall through to public probe / vaulted fallback
+    }
+  }
+
+  // Path 1B: Keyless OIDC Org Installations Audit (GET /orgs/{org}/installations) for workload-federation apps (0 .pem)
+  if (tier.authentication === 'workload-federation' && guardianAuthToken) {
+    try {
+      const instRes = await fetcher(
+        `https://api.github.com/orgs/${encodeURIComponent(GITHUB_ORG_SLUG)}/installations?per_page=100`,
+        {
+          method: 'GET',
+          headers: {
+            ...DEFAULT_HEADERS,
+            Authorization: `Bearer ${guardianAuthToken}`,
+          },
+        }
+      );
+      if (instRes.ok) {
+        const payload = (await instRes.json()) as {
+          installations?: Array<{
+            app_id?: number;
+            app_slug?: string;
+            permissions?: Record<string, string>;
+            html_url?: string;
+          }>;
+        };
+        const match = (payload.installations || []).find(
+          (inst) =>
+            inst.app_slug === tier.name ||
+            (creds.appId !== undefined && String(inst.app_id) === creds.appId)
+        );
+        if (match && match.app_id) {
+          const liveApp: LiveGitHubAppPayload = {
+            id: match.app_id,
+            slug: match.app_slug || tier.name,
+            name: match.app_slug || tier.name,
+            permissions: match.permissions || {},
+            html_url: match.html_url,
+          };
+          const diffs = computeAppDriftDiffs(manifest, liveApp, null, {
+            includePrivateFields: true,
+          }).filter((d) => d.field === 'permissions' || d.field === 'name');
+          const state: AppLiveState = diffs.length > 0 ? 'drifted' : 'synced';
+          const liveSlug = match.app_slug || tier.name;
+          return {
+            liveStatus: {
+              slug: tier.slug,
+              name: tier.name,
+              liveName: liveSlug,
+              liveSlug,
+              state,
+              provisioned: true,
+              driftCount: diffs.length,
+              appId: String(match.app_id),
+              htmlUrl: match.html_url || null,
+              checkedAt,
+            },
+            driftReport: {
+              slug: tier.slug,
+              expectedName: tier.name,
+              liveName: liveSlug,
+              liveSlug,
+              appId: String(match.app_id),
+              state,
+              settingsUrl: buildSettingsUrl(liveSlug),
+              diffs,
+              checkedAt,
+            },
+          };
+        }
+      }
+    } catch {
+      // Fall through to public probe
     }
   }
 

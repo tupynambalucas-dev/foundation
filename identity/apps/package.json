@@ -1,0 +1,33 @@
+{
+  "name": "@tupynambalucas-dev/identity-apps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Typed multi-provider organizational app catalog (app.config.ts + pure description.md) powered by @tupynambalucas-dev/identity-core.",
+  "author": "Tupynamba Lucas Varela Rodrigues <tupynambalucas.dev>",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "clean": "rimraf dist tsconfig.tsbuildinfo src/descriptions.generated.ts",
+    "embed:descriptions": "node ./scripts/embed-descriptions.mjs",
+    "prebuild": "pnpm run embed:descriptions",
+    "build": "tsc -b",
+    "pretypecheck": "pnpm run embed:descriptions",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@tupynambalucas-dev/identity-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "rimraf": "catalog:",
+    "typescript": "catalog:"
+  }
+}

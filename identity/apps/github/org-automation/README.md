@@ -20,7 +20,7 @@ Primary consumers and operational use cases:
 ## 2. Architecture & Runtime Flow
 
 1. **Ephemeral Runner Minting**: GitHub Actions workflows authenticate via `actions/create-github-app-token` using secrets vaulted in Infisical (`/delivery`), receiving a single-repository, 60-minute Installation Access Token (IAT).
-2. **Automated PR Authoring (`canOpenAutomatedPrs: true`)**: Because `manifest.json` marks `canOpenAutomatedPrs: true` and binds immutable `Bot User ID: 353557933`, PRs opened by `org-automation[bot]` trigger CI checks and are eligible for automated evaluation by `org-guardian` under Gate 3 (RBAC) and Gate 7 (bot file confinement).
+2. **Automated PR Authoring (`canOpenAutomatedPrs: true`)**: Because `app.config.ts` marks `canOpenAutomatedPrs: true` and binds immutable `Bot User ID: 353557933`, PRs opened by `org-automation[bot]` trigger CI checks and are eligible for automated evaluation by `org-guardian` under Gate 3 (RBAC) and Gate 7 (bot file confinement).
 3. **Outbound-Only Execution**: Webhooks are disabled (`hook_attributes.active: false`). The app is invoked strictly by CI/CD pipelines and delivery MCP servers.
 4. **Cryptographic Attribution**: Commits, release tags, and packages carry GitHub's **Verified** badge under `@tupynambalucas-org-automation[bot]`.
 
@@ -45,7 +45,7 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Event Matrix
 
-All 15 permissions declared in [`manifest.json`](./manifest.json) are scoped strictly to repository build, release, and package delivery:
+All 15 permissions declared in [`app.config.ts`](./app.config.ts) are scoped strictly to repository build, release, and package delivery:
 
 | Permission               | Access  | Operational Rationale                                                         |
 | :----------------------- | :-----: | :---------------------------------------------------------------------------- |
@@ -95,6 +95,6 @@ org-automation/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

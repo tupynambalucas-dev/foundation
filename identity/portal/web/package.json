@@ -14,7 +14,8 @@
     "typecheck": "tsc -b && tsc -p tsconfig.scripts.json --noEmit"
   },
   "dependencies": {
-    "@tupynambalucas-dev/identity-portal-core": "workspace:*",
+    "@tupynambalucas-dev/identity-apps": "workspace:*",
+    "@tupynambalucas-dev/identity-core": "workspace:*",
     "clsx": "catalog:web-stack",
     "react": "catalog:web-stack",
     "react-dom": "catalog:web-stack"

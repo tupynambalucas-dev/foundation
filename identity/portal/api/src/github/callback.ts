@@ -1,4 +1,5 @@
-import { GITHUB_APP_TIERS, GITHUB_ORG_SLUG } from '@tupynambalucas-dev/identity-portal-core';
+import { GITHUB_APP_TIERS } from '@tupynambalucas-dev/identity-apps';
+import { GITHUB_ORG_SLUG } from '@tupynambalucas-dev/identity-core';
 import type { PortalEnv } from '../types';
 import { upsertInfisicalSecrets } from '../infisical/client';
 import { requireCloudflareAccess } from './access';
@@ -91,12 +92,15 @@ export async function handleGitHubManifestCallback(
   const appData = (await conversionRes.json()) as ManifestConversionResponse;
 
   if (env.INFISICAL_CLIENT_ID && env.INFISICAL_CLIENT_SECRET && env.INFISICAL_PROJECT_ID) {
+    const isKeyless = tierSpec.authentication !== 'private-key';
     const secretsToStore: Record<string, string> = {
       [`${tierSpec.secretPrefix}_APP_ID`]: String(appData.id),
       [`${tierSpec.secretPrefix}_APP_CLIENT_ID`]: appData.client_id,
-      [`${tierSpec.secretPrefix}_APP_PRIVATE_KEY_BASE64`]: pemToBase64(appData.pem),
     };
-    if (appData.webhook_secret) {
+    if (!isKeyless) {
+      secretsToStore[`${tierSpec.secretPrefix}_APP_PRIVATE_KEY_BASE64`] = pemToBase64(appData.pem);
+    }
+    if (appData.webhook_secret && !isKeyless) {
       secretsToStore[`${tierSpec.secretPrefix}_APP_WEBHOOK_SECRET`] = appData.webhook_secret;
     }
 

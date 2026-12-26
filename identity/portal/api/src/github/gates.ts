@@ -2,7 +2,7 @@ import {
   AUTHORIZED_BOT_LOGINS as CORE_AUTHORIZED_BOT_LOGINS,
   AUTHORIZED_BOT_USER_IDS as CORE_AUTHORIZED_BOT_USER_IDS,
   AUTHORIZED_HUMAN_USER_IDS as CORE_AUTHORIZED_HUMAN_USER_IDS,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-apps';
 import type { GateOutcome } from '../types';
 
 export const AUTHORIZED_HUMAN_LOGINS = new Set(['tupynambalucas', 'tupynambalucas-dev']);

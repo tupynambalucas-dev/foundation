@@ -190,7 +190,7 @@ async function fetchGitHubTeamMembers(org, teamSlug, token) {
   while (true) {
     const url = `https://api.github.com/orgs/${encodeURIComponent(org)}/teams/${encodeURIComponent(teamSlug)}/members?per_page=100&page=${page}`;
     const batch = await fetchJson(url, token, {
-      headers: { 'X-GitHub-Api-Version': '2022-11-28' },
+      headers: { 'X-GitHub-Api-Version': '2026-03-10' },
     });
     members.push(...batch.map((u) => u.login));
     if (batch.length < 100) break;

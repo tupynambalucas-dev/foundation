@@ -1,5 +1,3 @@
-<!-- portal-summary: Modular Serverless Discord Ops Slash-Commands Application (Ed25519 HTTP Interactions) for internal /status, /drift, /pr, and /deploy operations on tupynambalucas.dev. -->
-
 # tupynambalucas-org-ops
 
 Modular Tier 3 Discord Application providing serverless HTTP Interactions (Slash Commands) for internal engineering and operations teams on `tupynambalucas.dev`.

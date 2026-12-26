@@ -1,7 +1,5 @@
-import {
-  GITHUB_MANIFESTS_BY_SLUG,
-  GITHUB_ORG_SLUG,
-} from '@tupynambalucas-dev/identity-portal-core';
+import { GITHUB_MANIFESTS_BY_SLUG } from '@tupynambalucas-dev/identity-apps';
+import { GITHUB_ORG_SLUG } from '@tupynambalucas-dev/identity-core';
 import type { PortalEnv } from '../types';
 import { requireCloudflareAccess } from './access';
 import { signPortalState } from './signature';

@@ -1,5 +1,3 @@
-<!-- portal-summary: Modular Discord Community & Member Lifecycle Bot for welcome/departure notifications, Code of Conduct onboarding, threads, and scheduled events on tupynambalucas.dev. -->
-
 # tupynambalucas-org-community
 
 Modular Tier 2 Discord Bot Application dedicated to community engagement and member lifecycle events (`GUILD_MEMBER_ADD` and `GUILD_MEMBER_REMOVE`) on `tupynambalucas.dev`.

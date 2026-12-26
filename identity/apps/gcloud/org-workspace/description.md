@@ -1,5 +1,3 @@
-<!-- portal-summary: Organizational Google Workspace and MCP operations platform powering 1NF AppSheet, Google Docs/Sheets automation, and scoped Google MCP tools via Service Account. -->
-
 ### Google Cloud & Workspace Organizational Platform (`tupynambalucas-org-workspace`)
 
 `tupynambalucas-org-workspace` is the organizational Google Cloud Workspace identity (`tupynambalucas-workspace`) for `tupynambalucas-dev`, powering headless Google Workspace / AppSheet orchestration (`agent-mesh` plugins `gwork`, `appsheet`, and `gcp`) under the `foundation` GCP folder.

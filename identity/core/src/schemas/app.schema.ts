@@ -10,6 +10,13 @@ export const ProviderTypeSchema = z.enum([
 ]);
 export type ProviderType = z.infer<typeof ProviderTypeSchema>;
 
+export const GitHubAuthenticationStrategySchema = z.enum([
+  'private-key',
+  'workload-federation',
+  'oauth-user',
+]);
+export type GitHubAuthenticationStrategy = z.infer<typeof GitHubAuthenticationStrategySchema>;
+
 export const AppProvisioningModeSchema = z.enum(['manifest-flow', 'cli-assisted', 'manual-ui']);
 export type AppProvisioningMode = z.infer<typeof AppProvisioningModeSchema>;
 
@@ -78,6 +85,7 @@ export const AppRecordSchema = z.object({
   infisicalPath: z.string().min(1).optional(),
   provisioningMode: AppProvisioningModeSchema.optional(),
   auditMode: AppAuditModeSchema.optional(),
+  authentication: GitHubAuthenticationStrategySchema.optional(),
   callbackUrls: z.array(z.url()).optional(),
   cloudflareIdpId: z.string().min(1).optional(),
   liveState: AppLiveStateSchema.optional(),
@@ -113,6 +121,7 @@ export const GitHubAppTierSpecSchema = z.object({
   name: z.string().min(1),
   secretPrefix: z.string().min(1),
   infisicalPath: z.string().min(1),
+  authentication: GitHubAuthenticationStrategySchema.default('private-key'),
   botUserId: z.number().int().positive().optional(),
   canOpenAutomatedPrs: z.boolean().optional(),
   isPrApprover: z.boolean().optional(),

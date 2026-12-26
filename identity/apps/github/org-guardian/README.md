@@ -50,7 +50,7 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Event Matrix
 
-Permissions declared in [`manifest.json`](./manifest.json) enforce read-heavy inspection plus review submission:
+Permissions declared in [`app.config.ts`](./app.config.ts) enforce read-heavy inspection plus review submission:
 
 | Permission             | Access  | Operational Rationale                                                                  |
 | :--------------------- | :-----: | :------------------------------------------------------------------------------------- |
@@ -92,6 +92,6 @@ org-guardian/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

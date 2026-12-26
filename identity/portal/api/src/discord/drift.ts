@@ -1,18 +1,17 @@
+import { DISCORD_APP_TIERS } from '@tupynambalucas-dev/identity-apps';
 import {
-  DISCORD_APP_TIERS,
   type AppLiveState,
   type IAppDriftDiffItem,
   type IAppDriftReport,
   type IAppLiveStatus,
   type IDiscordAppTierSpec,
-} from "@tupynambalucas-dev/identity-portal-core";
-import { listInfisicalSecrets } from "../infisical/client";
-import type { PortalEnv } from "../types";
+} from '@tupynambalucas-dev/identity-core';
+import { listInfisicalSecrets } from '../infisical/client';
+import type { PortalEnv } from '../types';
 
-export const DISCORD_API_BASE = "https://discord.com/api/v10";
+export const DISCORD_API_BASE = 'https://discord.com/api/v10';
 
-const DISCORD_USER_AGENT =
-  "DiscordBot (https://identity-portal.tupynambalucas.dev, 1.0)";
+const DISCORD_USER_AGENT = 'DiscordBot (https://identity-portal.tupynambalucas.dev, 1.0)';
 
 export interface DiscordInstallParams {
   scopes?: string[];
@@ -61,36 +60,33 @@ export interface DiscordReconcileResult {
 }
 
 function normalizeText(value: string | null | undefined): string {
-  return (value || "").replace(/\r\n/g, "\n").trim();
+  return (value || '').replace(/\r\n/g, '\n').trim();
 }
 
 function normalizeUrl(value: string | null | undefined): string {
-  return (value || "").trim().replace(/\/+$/, "");
+  return (value || '').trim().replace(/\/+$/, '');
 }
 
-function formatSortedList(
-  values: readonly string[] | null | undefined,
-): string {
-  if (!values || values.length === 0) return "(none)";
+function formatSortedList(values: readonly string[] | null | undefined): string {
+  if (!values || values.length === 0) return '(none)';
   return [...new Set(values.map((v) => v.trim()).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b))
-    .join(", ");
+    .join(', ');
 }
 
 function formatInstallParams(
   scopes: readonly string[] | undefined,
-  permissions: string | undefined,
+  permissions: string | undefined
 ): string {
   const scopeStr = formatSortedList(scopes);
-  const permStr = (permissions || "0").trim();
+  const permStr = (permissions || '0').trim();
   return `scopes=[${scopeStr}] permissions=${permStr}`;
 }
 
 function extractLiveInstallParams(
-  liveApp: LiveDiscordApplicationPayload,
+  liveApp: LiveDiscordApplicationPayload
 ): DiscordInstallParams | null {
-  const guildConfig =
-    liveApp.integration_types_config?.["0"]?.oauth2_install_params;
+  const guildConfig = liveApp.integration_types_config?.['0']?.oauth2_install_params;
   if (guildConfig && (guildConfig.scopes?.length || guildConfig.permissions)) {
     return guildConfig;
   }
@@ -108,19 +104,19 @@ function buildDiscordSettingsUrl(appId: string | null): string | null {
  */
 export function computeDiscordAppDriftDiffs(
   tier: IDiscordAppTierSpec,
-  liveApp: LiveDiscordApplicationPayload,
+  liveApp: LiveDiscordApplicationPayload
 ): IAppDriftDiffItem[] {
   const diffs: IAppDriftDiffItem[] = [];
 
   // UI-only: Application Name (not editable via PATCH /applications/@me)
   const expectedName = tier.name.trim();
-  const actualName = (liveApp.name || "").trim();
+  const actualName = (liveApp.name || '').trim();
   if (expectedName && actualName !== expectedName) {
     diffs.push({
-      field: "name",
-      label: "Discord Application Name",
+      field: 'name',
+      label: 'Discord Application Name',
       expected: expectedName,
-      actual: actualName || "(empty)",
+      actual: actualName || '(empty)',
       autoReconcilable: false,
       manualInstruction:
         'Open Discord Developer Portal -> General Information, update "Name" to match manifest.json, and save changes.',
@@ -132,13 +128,13 @@ export function computeDiscordAppDriftDiffs(
   const actualDesc = normalizeText(liveApp.description);
   if (expectedDesc && actualDesc !== expectedDesc) {
     diffs.push({
-      field: "description",
-      label: "Application Description",
+      field: 'description',
+      label: 'Application Description',
       expected: expectedDesc,
-      actual: actualDesc || "(empty)",
+      actual: actualDesc || '(empty)',
       autoReconcilable: true,
       manualInstruction:
-        "Auto-reconcilable via PATCH /applications/@me on push to main or daily scheduled drift audit.",
+        'Auto-reconcilable via PATCH /applications/@me on push to main or daily scheduled drift audit.',
     });
   }
 
@@ -147,10 +143,10 @@ export function computeDiscordAppDriftDiffs(
   const actualTos = normalizeUrl(liveApp.terms_of_service_url);
   if (expectedTos && actualTos !== expectedTos) {
     diffs.push({
-      field: "terms_of_service_url",
-      label: "Terms of Service URL",
+      field: 'terms_of_service_url',
+      label: 'Terms of Service URL',
       expected: expectedTos,
-      actual: actualTos || "(empty)",
+      actual: actualTos || '(empty)',
       autoReconcilable: false,
       manualInstruction:
         'Open Discord Developer Portal -> General Information and set "Terms of Service URL" to the canonical portal URL.',
@@ -162,10 +158,10 @@ export function computeDiscordAppDriftDiffs(
   const actualPrivacy = normalizeUrl(liveApp.privacy_policy_url);
   if (expectedPrivacy && actualPrivacy !== expectedPrivacy) {
     diffs.push({
-      field: "privacy_policy_url",
-      label: "Privacy Policy URL",
+      field: 'privacy_policy_url',
+      label: 'Privacy Policy URL',
       expected: expectedPrivacy,
-      actual: actualPrivacy || "(empty)",
+      actual: actualPrivacy || '(empty)',
       autoReconcilable: false,
       manualInstruction:
         'Open Discord Developer Portal -> General Information and set "Privacy Policy URL" to the canonical portal URL.',
@@ -173,13 +169,10 @@ export function computeDiscordAppDriftDiffs(
   }
 
   // UI-only (Security Critical): Public Bot toggle
-  if (
-    typeof liveApp.bot_public === "boolean" &&
-    liveApp.bot_public !== tier.publicBot
-  ) {
+  if (typeof liveApp.bot_public === 'boolean' && liveApp.bot_public !== tier.publicBot) {
     diffs.push({
-      field: "bot_public",
-      label: "Public Bot Setting",
+      field: 'bot_public',
+      label: 'Public Bot Setting',
       expected: String(tier.publicBot),
       actual: String(liveApp.bot_public),
       autoReconcilable: false,
@@ -191,40 +184,35 @@ export function computeDiscordAppDriftDiffs(
   // Auto-reconcilable: Default Install Params & Guild Install context (PATCH /applications/@me)
   // Discord strictly forbids default install links on Private Bots (publicBot === false).
   const liveInstall = extractLiveInstallParams(liveApp);
-  const hasLiveInstallLink = Boolean(
-    liveInstall || normalizeUrl(liveApp.custom_install_url),
-  );
+  const hasLiveInstallLink = Boolean(liveInstall || normalizeUrl(liveApp.custom_install_url));
   if (!tier.publicBot) {
     if (hasLiveInstallLink) {
       diffs.push({
-        field: "install_params",
-        label: "Default Install Link (Must Be None for Private Bot)",
-        expected: "(none — private bot)",
+        field: 'install_params',
+        label: 'Default Install Link (Must Be None for Private Bot)',
+        expected: '(none — private bot)',
         actual: liveInstall
           ? formatInstallParams(liveInstall.scopes, liveInstall.permissions)
           : String(liveApp.custom_install_url),
         autoReconcilable: true,
         manualInstruction:
-          "Auto-reconcilable via PATCH /applications/@me (clears install_params/custom_install_url so Discord allows Public Bot: OFF).",
+          'Auto-reconcilable via PATCH /applications/@me (clears install_params/custom_install_url so Discord allows Public Bot: OFF).',
       });
     }
   } else {
-    const expectedInstallStr = formatInstallParams(
-      tier.oauthScopes,
-      tier.permissionsBitfield,
-    );
+    const expectedInstallStr = formatInstallParams(tier.oauthScopes, tier.permissionsBitfield);
     const actualInstallStr = liveInstall
       ? formatInstallParams(liveInstall.scopes, liveInstall.permissions)
-      : "(not configured)";
+      : '(not configured)';
     if (expectedInstallStr !== actualInstallStr) {
       diffs.push({
-        field: "install_params",
-        label: "Default Install Params (Scopes & Permissions Bitfield)",
+        field: 'install_params',
+        label: 'Default Install Params (Scopes & Permissions Bitfield)',
         expected: expectedInstallStr,
         actual: actualInstallStr,
         autoReconcilable: true,
         manualInstruction:
-          "Auto-reconcilable via PATCH /applications/@me (install_params + integration_types_config). Note: increasing permissions on an already-installed guild still requires admin OAuth2 re-authorization.",
+          'Auto-reconcilable via PATCH /applications/@me (install_params + integration_types_config). Note: increasing permissions on an already-installed guild still requires admin OAuth2 re-authorization.',
       });
     }
   }
@@ -235,13 +223,12 @@ export function computeDiscordAppDriftDiffs(
     const actualTags = formatSortedList(liveApp.tags);
     if (expectedTags !== actualTags) {
       diffs.push({
-        field: "tags",
-        label: "Application Tags",
+        field: 'tags',
+        label: 'Application Tags',
         expected: expectedTags,
         actual: actualTags,
         autoReconcilable: true,
-        manualInstruction:
-          "Auto-reconcilable via PATCH /applications/@me (tags).",
+        manualInstruction: 'Auto-reconcilable via PATCH /applications/@me (tags).',
       });
     }
   }
@@ -252,28 +239,28 @@ export function computeDiscordAppDriftDiffs(
     const actualInteractions = normalizeUrl(liveApp.interactions_endpoint_url);
     if (expectedInteractions !== actualInteractions) {
       diffs.push({
-        field: "interactions_endpoint_url",
-        label: "Interactions Endpoint URL",
+        field: 'interactions_endpoint_url',
+        label: 'Interactions Endpoint URL',
         expected: expectedInteractions,
-        actual: actualInteractions || "(empty)",
+        actual: actualInteractions || '(empty)',
         autoReconcilable: true,
         manualInstruction:
-          "Auto-reconcilable via PATCH /applications/@me once the target HTTPS endpoint validates Ed25519 PING handshakes.",
+          'Auto-reconcilable via PATCH /applications/@me once the target HTTPS endpoint validates Ed25519 PING handshakes.',
       });
     }
   }
 
   // UI-only: Discord Developer Team ownership
   if (tier.teamId) {
-    const liveTeamId = liveApp.team?.id || "";
+    const liveTeamId = liveApp.team?.id || '';
     if (liveTeamId !== tier.teamId) {
       diffs.push({
-        field: "team_owner",
-        label: "Discord Developer Team Ownership",
+        field: 'team_owner',
+        label: 'Discord Developer Team Ownership',
         expected: `team_id=${tier.teamId}`,
         actual: liveTeamId
-          ? `team_id=${liveTeamId}${liveApp.team?.name ? ` (${liveApp.team.name})` : ""}`
-          : "(personal account)",
+          ? `team_id=${liveTeamId}${liveApp.team?.name ? ` (${liveApp.team.name})` : ''}`
+          : '(personal account)',
         autoReconcilable: false,
         manualInstruction:
           'Open Discord Developer Portal -> General Information and transfer ownership to the canonical "tupynambalucas.dev" Developer Team.',
@@ -282,18 +269,18 @@ export function computeDiscordAppDriftDiffs(
   }
 
   // UI-only: Server Members Intent (GUILD_MEMBERS) for gateway-mode bots (e.g. org-community)
-  if (tier.hostingMode === "gateway") {
+  if (tier.hostingMode === 'gateway') {
     const flags = liveApp.flags ?? 0;
     const hasGuildMembersIntent = Boolean(
       flags & DISCORD_FLAG_GATEWAY_GUILD_MEMBERS_LIMITED ||
-      flags & DISCORD_FLAG_GATEWAY_GUILD_MEMBERS,
+      flags & DISCORD_FLAG_GATEWAY_GUILD_MEMBERS
     );
     if (!hasGuildMembersIntent) {
       diffs.push({
-        field: "guild_members_intent",
-        label: "Server Members Intent (GUILD_MEMBERS)",
-        expected: "enabled (ON)",
-        actual: "disabled (OFF)",
+        field: 'guild_members_intent',
+        label: 'Server Members Intent (GUILD_MEMBERS)',
+        expected: 'enabled (ON)',
+        actual: 'disabled (OFF)',
         autoReconcilable: false,
         manualInstruction:
           'Open Discord Developer Portal -> Bot -> Privileged Gateway Intents, enable ONLY "Server Members Intent" (GUILD_MEMBERS), and save changes.',
@@ -309,23 +296,21 @@ export function computeDiscordAppDriftDiffs(
  */
 export function buildDiscordPatchPayload(
   tier: IDiscordAppTierSpec,
-  diffs: readonly IAppDriftDiffItem[],
+  diffs: readonly IAppDriftDiffItem[]
 ): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
-  const autoFields = new Set(
-    diffs.filter((d) => d.autoReconcilable).map((d) => d.field),
-  );
+  const autoFields = new Set(diffs.filter((d) => d.autoReconcilable).map((d) => d.field));
 
-  if (autoFields.has("description")) {
+  if (autoFields.has('description')) {
     payload.description = normalizeText(tier.description).slice(0, 400);
   }
 
-  if (autoFields.has("install_params")) {
+  if (autoFields.has('install_params')) {
     if (!tier.publicBot) {
       payload.install_params = null;
       payload.custom_install_url = null;
       payload.integration_types_config = {
-        "0": {},
+        '0': {},
       };
     } else {
       const installParams = {
@@ -334,21 +319,18 @@ export function buildDiscordPatchPayload(
       };
       payload.install_params = installParams;
       payload.integration_types_config = {
-        "0": {
+        '0': {
           oauth2_install_params: installParams,
         },
       };
     }
   }
 
-  if (autoFields.has("tags") && tier.tags && tier.tags.length > 0) {
+  if (autoFields.has('tags') && tier.tags && tier.tags.length > 0) {
     payload.tags = [...tier.tags];
   }
 
-  if (
-    autoFields.has("interactions_endpoint_url") &&
-    tier.interactionsEndpointUrl
-  ) {
+  if (autoFields.has('interactions_endpoint_url') && tier.interactionsEndpointUrl) {
     payload.interactions_endpoint_url = tier.interactionsEndpointUrl;
   }
 
@@ -362,7 +344,7 @@ export async function reconcileDiscordApplication(
   tier: IDiscordAppTierSpec,
   diffs: readonly IAppDriftDiffItem[],
   botToken: string,
-  fetcher: typeof fetch = fetch,
+  fetcher: typeof fetch = fetch
 ): Promise<DiscordReconcileResult> {
   const payload = buildDiscordPatchPayload(tier, diffs);
   const reconciledFields = Object.keys(payload);
@@ -372,11 +354,11 @@ export async function reconcileDiscordApplication(
 
   try {
     const res = await fetcher(`${DISCORD_API_BASE}/applications/@me`, {
-      method: "PATCH",
+      method: 'PATCH',
       headers: {
         Authorization: `Bot ${botToken}`,
-        "Content-Type": "application/json",
-        "User-Agent": DISCORD_USER_AGENT,
+        'Content-Type': 'application/json',
+        'User-Agent': DISCORD_USER_AGENT,
       },
       body: JSON.stringify(payload),
     });
@@ -387,9 +369,7 @@ export async function reconcileDiscordApplication(
 
     return {
       ok: true,
-      reconciledFields: diffs
-        .filter((d) => d.autoReconcilable)
-        .map((d) => d.field),
+      reconciledFields: diffs.filter((d) => d.autoReconcilable).map((d) => d.field),
       status: res.status,
     };
   } catch {
@@ -400,10 +380,9 @@ export async function reconcileDiscordApplication(
 export async function resolveDiscordBotToken(
   tier: IDiscordAppTierSpec,
   env: PortalEnv | undefined,
-  fetcher: typeof fetch = fetch,
+  fetcher: typeof fetch = fetch
 ): Promise<string | null> {
-  const projectId =
-    env?.INFISICAL_PLATFORM_PROJECT_ID || env?.INFISICAL_PROJECT_ID;
+  const projectId = env?.INFISICAL_PLATFORM_PROJECT_ID || env?.INFISICAL_PROJECT_ID;
 
   if (env?.INFISICAL_CLIENT_ID && env?.INFISICAL_CLIENT_SECRET && projectId) {
     try {
@@ -413,14 +392,14 @@ export async function resolveDiscordBotToken(
           clientId: env.INFISICAL_CLIENT_ID,
           clientSecret: env.INFISICAL_CLIENT_SECRET,
           projectId,
-          environment: "prod",
+          environment: 'prod',
           secretPath: tier.infisicalPath,
         },
-        fetcher,
+        fetcher
       );
       const token =
         secrets[`${tier.secretPrefix}_DISCORD_BOT_TOKEN`] ||
-        (tier.slug === "org-comms" ? secrets.DISCORD_BOT_TOKEN : null) ||
+        (tier.slug === 'org-comms' ? secrets.DISCORD_BOT_TOKEN : null) ||
         null;
       if (token) return token;
     } catch {
@@ -428,13 +407,13 @@ export async function resolveDiscordBotToken(
     }
   }
 
-  if (tier.slug === "org-comms" && env?.DISCORD_BOT_TOKEN) {
+  if (tier.slug === 'org-comms' && env?.DISCORD_BOT_TOKEN) {
     return env.DISCORD_BOT_TOKEN;
   }
-  if (tier.slug === "org-community" && env?.ORG_COMMUNITY_DISCORD_BOT_TOKEN) {
+  if (tier.slug === 'org-community' && env?.ORG_COMMUNITY_DISCORD_BOT_TOKEN) {
     return env.ORG_COMMUNITY_DISCORD_BOT_TOKEN;
   }
-  if (tier.slug === "org-ops" && env?.ORG_OPS_DISCORD_BOT_TOKEN) {
+  if (tier.slug === 'org-ops' && env?.ORG_OPS_DISCORD_BOT_TOKEN) {
     return env.ORG_OPS_DISCORD_BOT_TOKEN;
   }
 
@@ -443,9 +422,9 @@ export async function resolveDiscordBotToken(
 
 function buildUnprovisionedDiscordResult(
   tier: IDiscordAppTierSpec,
-  checkedAt: string,
+  checkedAt: string
 ): DiscordTierEvaluationResult {
-  const state: AppLiveState = "unprovisioned";
+  const state: AppLiveState = 'unprovisioned';
   return {
     liveStatus: {
       slug: tier.slug,
@@ -480,7 +459,7 @@ export async function evaluateDiscordTierDrift(
   tier: IDiscordAppTierSpec,
   env: PortalEnv | undefined,
   checkedAt: string,
-  options: EvaluateDiscordDriftOptions = {},
+  options: EvaluateDiscordDriftOptions = {}
 ): Promise<DiscordTierEvaluationResult> {
   const fetcher = options.fetcher || fetch;
   const botToken = await resolveDiscordBotToken(tier, env, fetcher);
@@ -490,11 +469,11 @@ export async function evaluateDiscordTierDrift(
 
   try {
     const res = await fetcher(`${DISCORD_API_BASE}/applications/@me`, {
-      method: "GET",
+      method: 'GET',
       headers: {
         Authorization: `Bot ${botToken}`,
-        Accept: "application/json",
-        "User-Agent": DISCORD_USER_AGENT,
+        Accept: 'application/json',
+        'User-Agent': DISCORD_USER_AGENT,
       },
     });
 
@@ -505,7 +484,7 @@ export async function evaluateDiscordTierDrift(
     if (res.ok) {
       const liveApp = (await res.json()) as LiveDiscordApplicationPayload;
       const diffs = computeDiscordAppDriftDiffs(tier, liveApp);
-      const state: AppLiveState = diffs.length > 0 ? "drifted" : "synced";
+      const state: AppLiveState = diffs.length > 0 ? 'drifted' : 'synced';
       const resolvedAppId = liveApp.id || tier.applicationId || null;
       const liveName = liveApp.name || null;
       const settingsUrl = buildDiscordSettingsUrl(resolvedAppId);
@@ -546,11 +525,9 @@ export async function evaluateDiscordTierDrift(
 export async function evaluateAllDiscordTiers(
   env: PortalEnv | undefined,
   checkedAt: string,
-  options: EvaluateDiscordDriftOptions = {},
+  options: EvaluateDiscordDriftOptions = {}
 ): Promise<DiscordTierEvaluationResult[]> {
   return Promise.all(
-    DISCORD_APP_TIERS.map((tier) =>
-      evaluateDiscordTierDrift(tier, env, checkedAt, options),
-    ),
+    DISCORD_APP_TIERS.map((tier) => evaluateDiscordTierDrift(tier, env, checkedAt, options))
   );
 }

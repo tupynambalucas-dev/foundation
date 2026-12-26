@@ -13,7 +13,7 @@ pnpm typecheck
 pnpm test
 
 # Identity Portal, Directory Reconciler, GCP IaC & Go CLI scoped checks
-pnpm --filter @tupynambalucas-dev/identity-portal-core build
+pnpm --filter @tupynambalucas-dev/identity-core build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
 node --test identity/directory/sync-groups.test.mjs
@@ -45,7 +45,7 @@ cd extensions/gh-ssh && go vet ./... && go test -race ./...
 | **2** | **Machine Identities & Portal (`identity/`)**  | [`identity/AGENTS.md`](./identity/AGENTS.md)                             | [`identity/README.md`](./identity/README.md)                             | Multi-provider app manifests (`github`, `gcloud`, `discord`, `meta`) and `identity-portal.tupynambalucas.dev`.  |
 | **3** | `identity/apps/`                               | [`identity/apps/AGENTS.md`](./identity/apps/AGENTS.md)                   | [`identity/apps/README.md`](./identity/apps/README.md)                   | Schema-validated declarative SSOT catalog for GitHub, Google Cloud, Discord, and Meta apps.                     |
 | **3** | `identity/directory/`                          | [`identity/directory/AGENTS.md`](./identity/directory/AGENTS.md)         | [`identity/directory/README.md`](./identity/directory/README.md)         | Keyless OIDC GitOps reconciler syncing GitHub Teams to Cloud Identity Free Groups.                              |
-| **3** | `identity/portal/core/`                        | [`identity/portal/core/AGENTS.md`](./identity/portal/core/AGENTS.md)     | [`identity/portal/core/README.md`](./identity/portal/core/README.md)     | Zod v4 SSOT contracts, compliance pages, and generated multi-provider app registry.                             |
+| **3** | `identity/core/`                               | [`identity/core/AGENTS.md`](./identity/core/AGENTS.md)                   | [`identity/core/README.md`](./identity/core/README.md)                   | Zod v4 SSOT contracts, compliance pages, and generated multi-provider app registry.                             |
 | **3** | `identity/portal/web/`                         | [`identity/portal/web/AGENTS.md`](./identity/portal/web/AGENTS.md)       | [`identity/portal/web/README.md`](./identity/portal/web/README.md)       | React 19 + Vite + FSD SSG/SPA hydrated dynamically via `GET /api/apps/status`.                                  |
 | **3** | `identity/portal/api/`                         | [`identity/portal/api/AGENTS.md`](./identity/portal/api/AGENTS.md)       | [`identity/portal/api/README.md`](./identity/portal/api/README.md)       | Cloudflare Worker, 7-Gate `PrGateEvaluatorWorkflow`, Drift & Discord Auto-Reconcile.                            |
 | **2** | **Cloud Infrastructure IaC (`infra/`)**        | [`infra/AGENTS.md`](./infra/AGENTS.md)                                   | [`infra/README.md`](./infra/README.md)                                   | Zero-cost OpenTofu cloud landing zones with Cloudflare R2 state and keyless OIDC.                               |
