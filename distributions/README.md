@@ -4,7 +4,7 @@ Layer-2 Bounded Context defining declarative, reproducible WSL2 Linux distributi
 
 ---
 
-## Distribution Matrix
+## 1. Distribution Matrix
 
 | Distribution Name                | Layer-3 Package                                 | Base OS                      | Docker Engine Mode                                      | Primary Workload                                                                                        | Windows Terminal Visual Profile                                                                                                                           |
 | :------------------------------- | :---------------------------------------------- | :--------------------------- | :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@ Layer-2 Bounded Context defining declarative, reproducible WSL2 Linux distributi
 
 ---
 
-## Subsystem Directory Layout
+## 2. Subsystem Directory Layout
 
 ```text
 distributions/
@@ -38,7 +38,7 @@ distributions/
 
 ---
 
-## Building `.wsl` Archives in CI / Cloud
+## 3. Building `.wsl` Archives in CI / Cloud
 
 ```bash
 mkdir -p output
@@ -60,7 +60,7 @@ mv output/tupynambalucas-dev-cluster.tar.gz output/tupynambalucas-dev-cluster.ws
 
 ---
 
-## Navigation
+## 4. Navigation
 
 - [Foundation Monorepo Root (`../README.md`)](../README.md)
 - [Base Developer Distribution (`./base/README.md`)](./base/README.md)

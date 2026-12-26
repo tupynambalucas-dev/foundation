@@ -4,7 +4,7 @@ React 19 + Vite + Tailwind CSS v4 Feature-Sliced Design (FSD) Static Site Genera
 
 ---
 
-## Overview
+## 1. Overview
 
 `scripts/prerender.ts` statically pre-renders 15 HTML routes at build time (`/`, `/privacy`, `/terms`, `/data-deletion`, `/workspace`, `/rclone`, and all 9 `/apps/<slug>` detail pages) from `@tupynambalucas-dev/identity-core`, then hydrates live GitHub, Discord, and Meta app states dynamically in the browser via `GET /api/apps/status`.
 
@@ -30,7 +30,7 @@ web/
 
 ---
 
-## Development Scripts
+## 2. Development Scripts
 
 ```bash
 pnpm --filter @tupynambalucas-dev/identity-portal-web dev
@@ -40,7 +40,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web typecheck
 
 ---
 
-## Governance & Context
+## 3. Governance & Context
 
 - [Identity Subsystem README](../../README.md)
 - [Portal Web Context Router](./AGENTS.md)

@@ -4,7 +4,7 @@ Multi-platform Go CLI (`tl` standalone and `gh tl` GitHub CLI extension) governi
 
 ---
 
-## Command Domains
+## 1. Command Domains
 
 | Domain                                            | Subcommands                                                              | Responsibility                                                                                                                                                              |
 | :------------------------------------------------ | :----------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@ Multi-platform Go CLI (`tl` standalone and `gh tl` GitHub CLI extension) governi
 
 ---
 
-## Architecture (`github.com/tupynambalucas-dev/foundation/extensions/gh-tl`)
+## 2. Architecture (`github.com/tupynambalucas-dev/foundation/extensions/gh-tl`)
 
 ```text
 extensions/gh-tl/
@@ -27,7 +27,7 @@ extensions/gh-tl/
 
 ---
 
-## Development Scripts
+## 3. Development Scripts
 
 ```bash
 pnpm --filter @tupynambalucas-dev/foundation-gh-tl lint
@@ -37,7 +37,7 @@ pnpm --filter @tupynambalucas-dev/foundation-gh-tl build
 
 ---
 
-## Governance & Context
+## 4. Governance & Context
 
 - [Extensions Subsystem README](../README.md)
 - [CLI Context Router](./AGENTS.md)

@@ -4,7 +4,7 @@ Layer-2 bounded context governing Windows 11 WSL2 hypervisor configuration (`%Us
 
 ---
 
-## Architecture Overview
+## 1. Architecture Overview
 
 ```text
 virtualization/
@@ -21,7 +21,7 @@ _(Legacy PowerShell installers and local manifest override scripts were retired 
 
 ---
 
-## Verification
+## 2. Verification
 
 ```bash
 pnpm --filter @tupynambalucas-dev/foundation-virtualization lint
@@ -30,7 +30,7 @@ gh tl host verify
 
 ---
 
-## Governance & Context
+## 3. Governance & Context
 
 - [Root Monorepo README](../README.md)
 - [Virtualization Context Router](./AGENTS.md)

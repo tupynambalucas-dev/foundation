@@ -4,7 +4,7 @@ Layer-2 bounded context governing universal editor formatting specifications (`l
 
 ---
 
-## Architecture Overview
+## 1. Architecture Overview
 
 ```text
 environment/
@@ -21,7 +21,7 @@ environment/
 
 ---
 
-## Verification
+## 2. Verification
 
 ```bash
 pnpm --filter @tupynambalucas-dev/foundation-environment lint
@@ -29,7 +29,7 @@ pnpm --filter @tupynambalucas-dev/foundation-environment lint
 
 ---
 
-## Governance & Context
+## 3. Governance & Context
 
 - [Root Monorepo README](../README.md)
 - [Environment Context Router](./AGENTS.md)
