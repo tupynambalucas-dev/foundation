@@ -27,8 +27,9 @@ const DEPENDABOT_LOGIN = 'dependabot[bot]';
 function slugToSecretPrefix(slug: string): string {
   return slug
     .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+    .split(/[^A-Z0-9]+/)
+    .filter(Boolean)
+    .join('_');
 }
 
 function inferTierFromDescription(description: string): AppTier {
