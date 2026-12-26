@@ -1,3 +1,8 @@
+<context-hierarchy>
+  <parent src="../../AGENTS.md" type="global-rules" />
+  <parent src="../AGENTS.md" type="bounded-context-rules" />
+</context-hierarchy>
+
 # GitHub CLI SSH Extension (`gh-ssh`)
 
 Layer-3 context router for `foundation/extensions/gh-ssh`, a sovereign Go `gh` CLI extension managing the `user/ssh/` key vault, `ssh-agent` connect/disconnect lifecycle, interactive Ed25519 key creation, and GitHub Authentication vs. Signing key registration.

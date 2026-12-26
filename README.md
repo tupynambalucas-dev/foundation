@@ -14,14 +14,16 @@ flowchart TD
 
     Distros["Layer 2: distributions/<br/>base/ & cluster/ (.wsl)"]
     Virt["Layer 2: virtualization/<br/>registry/ & .wslconfig"]
-    Identity["Layer 2: identity/<br/>apps/ & portal/{core,web,api}"]
-    Ext["Layer 2: extensions/<br/>gh-tl/ (Go CLI)"]
+    Identity["Layer 2: identity/<br/>apps/, directory/ & portal/{core,web,api}"]
+    Infra["Layer 2: infra/<br/>gcp/ (OpenTofu IaC)"]
+    Ext["Layer 2: extensions/<br/>gh-tl/ & gh-ssh/ (Go CLIs)"]
     Env["Layer 2: environment/<br/>standards/ & ide/vscode/"]
     Refs["Layer 2: references/<br/>Diataxis Documentation Hub"]
 
     Root --> Distros
     Root --> Virt
     Root --> Identity
+    Root --> Infra
     Root --> Ext
     Root --> Env
     Root --> Refs
@@ -33,12 +35,15 @@ foundation/
 ├── distributions/              # Layer 2: WSL2 Distribution-as-Code (base/, cluster/, catalog/, shared/)
 ├── virtualization/             # Layer 2: Windows Host Registry federation & .wslconfig governance
 ├── identity/                   # Layer 2: Sovereign Machine Identities & Cloudflare Identity Portal
-│   ├── apps/                   # Declarative 3-file SSOT catalog (github, gcloud, discord, meta)
+│   ├── apps/                   # Layer 3: Declarative 3-file SSOT catalog (github, gcloud, discord, meta)
+│   ├── directory/              # Layer 3: Keyless OIDC GitHub Teams -> Cloud Identity Groups reconciler
 │   └── portal/                 # Grouping folder for modular Cloudflare Identity Portal
 │       ├── core/               # Layer 3: @tupynambalucas-dev/identity-portal-core (Zod v4 + Compliance + Codegen)
 │       ├── web/                # Layer 3: @tupynambalucas-dev/identity-portal-web (React 19 + Vite + FSD SSG)
 │       └── api/                # Layer 3: @tupynambalucas-dev/identity-portal-api (Cloudflare Worker + Workflows)
-├── extensions/                 # Layer 2: Developer CLI Extensions (gh-tl/ Go module)
+├── infra/                      # Layer 2: Declarative Cloud Infrastructure IaC (OpenTofu + R2 state)
+│   └── gcp/                    # Layer 3: GCP Org Landing Zone (7 DDD folders, projects, IAM, WIF OIDC)
+├── extensions/                 # Layer 2: Developer CLI Extensions (gh-tl/ & gh-ssh/ Go modules)
 ├── environment/                # Layer 2: Editor standards & VS Code profiles (ide/vscode/)
 ├── references/                 # Layer 2: Diataxis technical documentation hub
 ├── package.json                # Root Monorepo Orchestrator (@tupynambalucas-dev/foundation)
@@ -60,11 +65,15 @@ foundation/
 | **2** | **`virtualization/`**       | `@tupynambalucas-dev/foundation-virtualization` | [`virtualization/README.md`](./virtualization/README.md)                 | [`virtualization/AGENTS.md`](./virtualization/AGENTS.md)                 | Windows Registry catalog injection (`tupynambalucas-dev.reg`) and `.wslconfig.example` hypervisor bounds.                          |
 | **2** | **`identity/`**             | Bounded Context                                 | [`identity/README.md`](./identity/README.md)                             | [`identity/AGENTS.md`](./identity/AGENTS.md)                             | Multi-provider app manifests (`github`, `gcloud`, `discord`, `meta`) and `identity-portal.tupynambalucas.dev`.                     |
 | **3** | `identity/apps/`            | Declarative SSOT Catalog                        | [`identity/apps/README.md`](./identity/apps/README.md)                   | [`identity/apps/AGENTS.md`](./identity/apps/AGENTS.md)                   | 3-file declarative app specifications validated by Zod v4 (`manifest.json`, `description.md`, `README.md`).                        |
+| **3** | `identity/directory/`       | Declarative Reconciler                          | [`identity/directory/README.md`](./identity/directory/README.md)         | [`identity/directory/AGENTS.md`](./identity/directory/AGENTS.md)         | Keyless OIDC GitOps reconciler syncing GitHub Teams to Cloud Identity Free Groups.                                                 |
 | **3** | `identity/portal/core/`     | `@tupynambalucas-dev/identity-portal-core`      | [`identity/portal/core/README.md`](./identity/portal/core/README.md)     | [`identity/portal/core/AGENTS.md`](./identity/portal/core/AGENTS.md)     | Zod v4 SSOT contracts, compliance documents (`/privacy`, `/terms`, `/data-deletion`), and generated app registry.                  |
 | **3** | `identity/portal/web/`      | `@tupynambalucas-dev/identity-portal-web`       | [`identity/portal/web/README.md`](./identity/portal/web/README.md)       | [`identity/portal/web/AGENTS.md`](./identity/portal/web/AGENTS.md)       | React 19 + Vite + Tailwind FSD SSG/SPA with live `/api/apps/status` hydration across GitHub, Discord, and Meta.                    |
 | **3** | `identity/portal/api/`      | `@tupynambalucas-dev/identity-portal-api`       | [`identity/portal/api/README.md`](./identity/portal/api/README.md)       | [`identity/portal/api/AGENTS.md`](./identity/portal/api/AGENTS.md)       | Cloudflare Worker (`tupynambalucas-identity-portal`), `PrGateEvaluatorWorkflow`, fail-closed Access Manifest Flow, and drift cron. |
+| **2** | **`infra/`**                | Bounded Context                                 | [`infra/README.md`](./infra/README.md)                                   | [`infra/AGENTS.md`](./infra/AGENTS.md)                                   | Zero-cost OpenTofu cloud landing zones with Cloudflare R2 remote state and keyless OIDC.                                           |
+| **3** | `infra/gcp/`                | OpenTofu IaC Root                               | [`infra/gcp/README.md`](./infra/gcp/README.md)                           | [`infra/gcp/AGENTS.md`](./infra/gcp/AGENTS.md)                           | GCP Org Landing Zone (`530268058180`): 7 DDD folders, core projects, group IAM bindings, and WIF OIDC.                             |
 | **2** | **`extensions/`**           | Bounded Context                                 | [`extensions/README.md`](./extensions/README.md)                         | [`extensions/AGENTS.md`](./extensions/AGENTS.md)                         | Sovereign developer CLI extensions and workflow accelerators.                                                                      |
 | **3** | `extensions/gh-tl/`         | `@tupynambalucas-dev/foundation-gh-tl`          | [`extensions/gh-tl/README.md`](./extensions/gh-tl/README.md)             | [`extensions/gh-tl/AGENTS.md`](./extensions/gh-tl/AGENTS.md)             | Multi-platform Go CLI (`gh tl` / `tl`): cryptographic onboarding, host readiness, WSL lifecycle, and Agent Mesh sync.              |
+| **3** | `extensions/gh-ssh/`        | `@tupynambalucas-dev/foundation-gh-ssh`         | [`extensions/gh-ssh/README.md`](./extensions/gh-ssh/README.md)           | [`extensions/gh-ssh/AGENTS.md`](./extensions/gh-ssh/AGENTS.md)           | Interactive SSH key vault & GitHub authentication/signing key Go CLI extension (`gh ssh`).                                         |
 | **2** | **`environment/`**          | `@tupynambalucas-dev/foundation-environment`    | [`environment/README.md`](./environment/README.md)                       | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | Universal editor standards (`lf`, 2 spaces) and VS Code workspace profiles.                                                        |
 | **3** | `environment/ide/vscode/`   | Sub-package                                     | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | Enterprise VS Code profiles and extension compatibility matrix.                                                                    |
 | **2** | **`references/`**           | Documentation Hub                               | [`references/README.md`](./references/README.md)                         | [`references/AGENTS.md`](./references/AGENTS.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`).                    |
