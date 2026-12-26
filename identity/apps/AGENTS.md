@@ -10,8 +10,9 @@ Layer-3 context router for the schema-validated declarative Single Source of Tru
 ## Verification Commands (Commands-First)
 
 ```bash
-# 1. Validate all manifest.json + description.md against Zod v4 and regenerate registry.generated.ts
+# 1. Validate all app.config.ts + description.md against Zod v4 and compile @tupynambalucas-dev/identity-apps
 pnpm --filter @tupynambalucas-dev/identity-core build
+pnpm --filter @tupynambalucas-dev/identity-apps build
 
 # 2. Verify portal API drift/reconcile unit tests and SSG web build
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
@@ -20,7 +21,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 
 ## Architectural Boundaries & Ubiquitous Language
 
-- **Strict 3-File App Anatomy**: Every `<provider>/<slug>/` directory MUST contain strictly `app.config.ts` (Zod v4 `UnifiedAppManifestSchema`), `description.md` (starting with `<!-- portal-summary: ... -->`), and Archetype D `README.md` (`en-US`, zero emojis). NEVER create Layer-4+ per-app `AGENTS.md`, `portal.json`, `scopes.json`, or `app-config.json`.
+- **Strict 3-File App Anatomy**: Every `<provider>/<slug>/` directory MUST contain strictly `app.config.ts` (typed via `defineApp()` / Zod v4 `UnifiedAppDefinitionSchema`, including `summary`), `description.md` (100% pure GFM Markdown, `en-US`, zero emojis, no HTML summary comments), and Archetype D `README.md` (`en-US`, zero emojis). NEVER create Layer-4+ per-app `AGENTS.md`, `manifest.json`, `portal.json`, `scopes.json`, or `app-config.json`.
 - **Schema & Compiler Consumer**: [`../core/src/compilers.ts`](../core/src/compilers.ts) validates every `app.config.ts` via `defineApp()` and projects clean provider-native JSON manifests via `@tupynambalucas-dev/identity-apps`.
 - **Scope Prefix Taxonomy**: `org-` (organizational), `saas-` (commercial product), `client-` (B2B client), `oss-` (open source), `dev` (`developer-tools` workstation exception).
 
@@ -31,7 +32,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 |    **GitHub**    | `org-manager`       | App `5648756` / Bot `353527435`    | [`app.config.ts`](./github/org-manager/app.config.ts)             | [`README.md`](./github/org-manager/README.md)             |
 |    **GitHub**    | `org-automation`    | App `5650100` / Bot `353557933`    | [`app.config.ts`](./github/org-automation/app.config.ts)          | [`README.md`](./github/org-automation/README.md)          |
 |    **GitHub**    | `org-guardian`      | App `5959745` / Bot `362146655`    | [`app.config.ts`](./github/org-guardian/app.config.ts)            | [`README.md`](./github/org-guardian/README.md)            |
-|    **GitHub**    | `org-directory`     | Keyless OIDC (`members:read`)      | [`app.config.ts`](./github/org-directory/app.config.ts)           | [`README.md`](./github/org-directory/README.md)           |
+|    **GitHub**    | `org-directory`     | App `6405702` / Keyless OIDC       | [`app.config.ts`](./github/org-directory/app.config.ts)           | [`README.md`](./github/org-directory/README.md)           |
 |    **GitHub**    | `developer-tools`   | App `5650238` / Bot `353560338`    | [`app.config.ts`](./github/developer-tools/app.config.ts)         | [`README.md`](./github/developer-tools/README.md)         |
 | **GitHub OAuth** | `cloudflare-access` | Client `Ov23liyVlU5e8jsIupNG`      | [`app.config.ts`](./github-oauth/cloudflare-access/app.config.ts) | [`README.md`](./github-oauth/cloudflare-access/README.md) |
 |    **GCloud**    | `org-sso`           | Project `tupynambalucas-sso`       | [`app.config.ts`](./gcloud/org-sso/app.config.ts)                 | [`README.md`](./gcloud/org-sso/README.md)                 |

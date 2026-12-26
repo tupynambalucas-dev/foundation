@@ -13,8 +13,9 @@ Layer-3 context router for `@tupynambalucas-dev/identity-portal-web`, the React 
 ## Verification Commands (Commands-First)
 
 ```bash
-# Ensure core registry is built first, then compile + prerender SSG HTML routes
+# Ensure identity core and app catalog are built first, then compile + prerender SSG HTML routes
 pnpm --filter @tupynambalucas-dev/identity-core build
+pnpm --filter @tupynambalucas-dev/identity-apps build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build
 
 # Typecheck runtime src/ and SSG prerender script
@@ -27,7 +28,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web dev
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Pure FSD Frontend (`src/`)**: Strictly partitioned into `domains/` (catalog state & live status hooks), `features/` (interactive pages & app detail views), and `shared/` (domain-agnostic UI & router).
-- **Unidirectional FSD Imports**: `features/` -> `domains/` -> `shared/` (plus `@tupynambalucas-dev/identity-core`). NEVER import from `../api/`.
+- **Unidirectional FSD Imports**: `features/` -> `domains/` -> `shared/` (plus `@tupynambalucas-dev/identity-core` and `@tupynambalucas-dev/identity-apps`). NEVER import from `../api/`.
 - **Build-Time SSG Prerendering (`scripts/prerender.ts`)**: `pnpm build` runs `tsc -b && vite build && tsx ./scripts/prerender.ts`, emitting static HTML routes (`/`, `/privacy`, `/terms`, `/data-deletion`, `/apps/<slug>`) so crawlers and OAuth/Meta/Discord/Google compliance reviewers receive full HTML without JavaScript execution.
 - **Live Status Hydration (`useLiveAppStatus`)**: Hydrates `PORTAL_APPS_CATALOG` from `GET /api/apps/status`, automatically flagging unprovisioned GitHub Apps with a Zero Trust `/api/github/provision?tier=<slug>` action link.
 - **Static Assets Output**: Emits `dist/`, bound by `../api/wrangler.jsonc` (`assets.directory: "../web/dist"`), with edge security headers in `public/_headers`.
@@ -44,7 +45,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web dev
 
 - MUST NOT add Cloudflare Worker handlers, `@cloudflare/workers-types`, `wrangler`, or secret credentials to `portal/web/`.
 - MUST keep `/`, `/privacy`, `/terms`, `/data-deletion`, and `/apps/<slug>` publicly renderable (zero Cloudflare Access gate) for Google Auth Platform, GitHub App, Discord, and Meta App Review compliance crawlers.
-- Any new provider (`github`, `gcloud`, `discord`, `meta`) added in `portal/core` MUST have its badge/card presentation verified in `portal/web` and prerendered via `scripts/prerender.ts`.
+- Any new provider (`github`, `github-oauth`, `gcloud`, `discord`, `meta`) added in `identity/core` MUST have its badge/card presentation verified in `portal/web` and prerendered via `scripts/prerender.ts`.
 
 ## Required Skills
 

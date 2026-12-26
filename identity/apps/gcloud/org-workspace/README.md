@@ -65,7 +65,7 @@ All 3 scopes declared in [`app.config.ts`](./app.config.ts) follow least privile
 
 ```text
 org-workspace/
-├── manifest.json       # Unified Zod-validated Google Cloud + portal manifest
+├── app.config.ts       # Unified Zod-validated Google Cloud + portal manifest
 ├── description.md      # Canonical GFM App description + portal-summary marker
 └── README.md           # Technical identity specification
 ```

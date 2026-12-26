@@ -69,6 +69,12 @@ resource "google_organization_iam_member" "iac_apply" {
   member   = "serviceAccount:${google_service_account.iac_foundation_apply.email}"
 }
 
+resource "google_project_iam_member" "iac_plan_wif_viewer" {
+  project = google_project.sso.project_id
+  role    = "roles/iam.workloadIdentityPoolViewer"
+  member  = "serviceAccount:${google_service_account.iac_foundation_plan.email}"
+}
+
 resource "google_folder_iam_member" "sandbox_developers" {
   folder = google_folder.sandbox.name
   role   = "roles/resourcemanager.projectCreator"

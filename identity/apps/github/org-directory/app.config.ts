@@ -27,6 +27,7 @@ export default defineApp({
     tier: 'Tier 2',
     secretPrefix: 'DIRECTORY',
     infisicalPath: '/directory',
+    fallbackAppId: '6405702',
     page: {
       subtitle: 'Keyless OIDC Directory Sync Identity (Read-Only Organization Teams)',
       identityType: 'GitHub App (Tier 2C — Directory Sync Plane, Zero Private Keys)',
