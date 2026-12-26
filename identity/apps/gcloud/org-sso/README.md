@@ -70,7 +70,7 @@ Primary consumers and operational use cases:
 
 ```text
 org-sso/
-├── manifest.json       # Unified Zod-validated Google Cloud SSO + portal manifest
+├── app.config.ts       # Unified Zod-validated Google Cloud SSO + portal manifest
 ├── description.md      # Canonical GFM App description + portal-summary marker
 └── README.md           # Technical identity specification
 ```

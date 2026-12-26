@@ -79,7 +79,7 @@ Permissions declared in [`app.config.ts`](./app.config.ts) enforce read-heavy in
 
 ```text
 org-guardian/
-├── manifest.json       # Unified Zod-validated GitHub App + portal manifest
+├── app.config.ts       # Unified Zod-validated GitHub App + portal manifest
 ├── description.md      # Canonical GFM App description + portal-summary marker
 └── README.md           # Technical identity specification
 ```

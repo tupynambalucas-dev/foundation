@@ -70,7 +70,7 @@ Permissions declared in [`app.config.ts`](./app.config.ts) (`bitfield: 190996179
 
 ```text
 org-comms/
-├── manifest.json       # Unified Zod-validated Discord App + portal manifest
+├── app.config.ts       # Unified Zod-validated Discord App + portal manifest
 ├── description.md      # Canonical GFM App description + portal-summary marker
 └── README.md           # Technical identity specification
 ```

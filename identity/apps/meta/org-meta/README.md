@@ -74,7 +74,7 @@ Permissions declared in [`app.config.ts`](./app.config.ts) enforce strict least 
 
 ```text
 org-meta/
-├── manifest.json       # Unified Zod-validated Meta Business App + portal manifest
+├── app.config.ts       # Unified Zod-validated Meta Business App + portal manifest
 ├── description.md      # Canonical GFM App description + portal-summary marker
 └── README.md           # Technical identity specification
 ```

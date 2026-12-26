@@ -6,10 +6,10 @@ Layer-3 declarative Single Source of Truth (SSOT) catalog storing Zod-validated 
 
 ## 1. Overview & 3-File App Anatomy
 
-Every application under `apps/{github,gcloud,discord,meta}/<slug>/` strictly follows the **3-File App Anatomy** validated at build time by [`@tupynambalucas-dev/identity-core`](../core/README.md) (`scripts/generate-registry.ts`):
+Every application under `apps/{github,github-oauth,gcloud,discord,meta}/<slug>/` strictly follows the **3-File App Anatomy** validated at compile time by [`@tupynambalucas-dev/identity-core`](../core/README.md) and exported by this workspace (`@tupynambalucas-dev/identity-apps`):
 
-1. **`app.config.ts`**: Unified Zod v4 contract (`UnifiedAppManifestSchema`) discriminated by `"provider": "github" | "gcloud" | "discord" | "meta"` and `"scope": "org" | "saas" | "client" | "oss" | "dev"`.
-2. **`description.md`**: Canonical GFM Markdown description (`en-US`, zero emojis) prefixed with `<!-- portal-summary: ... -->` for SSG cards and `<meta name="description">`.
+1. **`app.config.ts`**: Typed `defineApp()` contract (`UnifiedAppDefinitionSchema`) discriminated by `"provider": "github" | "github-oauth" | "gcloud" | "discord" | "meta"` and `"scope": "org" | "saas" | "client" | "oss" | "dev"`, including `summary` and provider-specific `config`.
+2. **`description.md`**: Canonical 100% pure GFM Markdown description (`en-US`, zero emojis), embedded at build time by `scripts/embed-descriptions.mjs`.
 3. **`README.md`**: Archetype D technical specification detailing operational role, runtime flow, vault custody, permission/scope rationale, and security boundaries.
 
 Legacy `portal.json`, `scopes.json`, `app-config.json`, and Layer-4+ per-app `AGENTS.md` files are prohibited; all declarative manifests are governed collectively by [`AGENTS.md`](./AGENTS.md).
@@ -50,8 +50,9 @@ Legacy `portal.json`, `scopes.json`, `app-config.json`, and Layer-4+ per-app `AG
 ## 4. Verification Commands
 
 ```bash
-# Validate all manifests against Zod v4 and regenerate registry.generated.ts
+# Validate all app.config.ts definitions against Zod v4 and compile the workspace catalog
 pnpm --filter @tupynambalucas-dev/identity-core build
+pnpm --filter @tupynambalucas-dev/identity-apps build
 
 # Run portal API drift/reconcile tests and rebuild SSG pages
 pnpm --filter @tupynambalucas-dev/identity-portal-api test

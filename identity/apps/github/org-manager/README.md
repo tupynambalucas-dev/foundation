@@ -87,7 +87,7 @@ All 21 permissions declared in [`app.config.ts`](./app.config.ts) map strictly t
 
 ```text
 org-manager/
-├── manifest.json       # Unified Zod-validated GitHub App + portal manifest
+├── app.config.ts       # Unified Zod-validated GitHub App + portal manifest
 ├── description.md      # Canonical GFM App description + portal-summary marker
 └── README.md           # Technical identity specification
 ```
