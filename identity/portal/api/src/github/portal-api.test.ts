@@ -429,10 +429,19 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
   });
 
   it('auto-discovers all GitHub and Google apps with accurate manifest scopes, immutable IDs, and pure GitHub projection', () => {
-    assert.equal(GITHUB_APP_TIERS.length, 4);
+    assert.equal(GITHUB_APP_TIERS.length, 5);
     assert.equal(Object.keys(GITHUB_MANIFESTS_BY_SLUG).length, GITHUB_APP_TIERS.length);
     assert.ok(AUTHORIZED_BOT_USER_IDS.includes(353557933));
     assert.ok(GUARDIAN_BOT_USER_IDS.includes(362146655));
+
+    const directoryTier = GITHUB_APP_TIERS.find((t) => t.slug === 'org-directory');
+    assert.equal(directoryTier?.name, 'tupynambalucas-org-directory');
+    assert.equal(directoryTier?.secretPrefix, 'DIRECTORY');
+    assert.equal(directoryTier?.infisicalPath, '/directory');
+
+    const directoryCatalog = PORTAL_APPS_CATALOG.find((a) => a.slug === 'org-directory');
+    assert.equal(directoryCatalog?.landingUrl, '/apps/org-directory');
+    assert.deepEqual(directoryCatalog?.scopes, ['members:read', 'metadata:read']);
 
     const guardianTier = GITHUB_APP_TIERS.find((t) => t.slug === 'org-guardian');
     assert.equal(guardianTier?.name, 'tupynambalucas-org-guardian');
@@ -794,7 +803,8 @@ describe('Immutable App-ID Drift Detection & Zero Trust Admin Endpoints', () => 
     );
     assert.equal(okAll.status, 200);
     const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
-    assert.equal(allReport.apps.length, 8);
+    assert.equal(allReport.apps.length, 9);
+    assert.ok(allReport.apps.some((a) => a.slug === 'org-directory'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-comms'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-community'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-ops'));

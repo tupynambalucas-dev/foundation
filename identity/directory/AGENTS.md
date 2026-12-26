@@ -32,7 +32,7 @@ node --test identity/directory/sync-groups.test.mjs
 
 - NEVER add Tier-0 IAM groups (`gcp-org-admins@`, `gcp-billing-admins@`) to `syncedTeams`; they MUST stay in `protectedTier0Groups`.
 - NEVER remove `admin@tupynambalucas.dev` or `tupynamba@tupynambalucas.dev` from `protectedAccounts` (anti-lockout invariant).
-- NEVER trigger live `--apply` or mint `org-manager` OIDC tokens on `pull_request` events.
+- NEVER trigger live `--apply` or mint `org-directory` OIDC tokens on `pull_request` events.
 
 ## Required Skills
 

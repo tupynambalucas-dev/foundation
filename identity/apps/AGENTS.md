@@ -1,9 +1,6 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in the Declarative Multi-Provider App Catalog (foundation/identity/apps). If you have not read "../../AGENTS.md" and "../AGENTS.md" in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
 # Declarative Multi-Provider App Catalog Agent Context Router (`foundation/identity/apps`)
@@ -29,17 +26,20 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 
 ## App Catalog Navigation (Manifests & Technical Specs)
 
-|  Provider   | App Slug          | Immutable ID / Identifier          | Manifest                                                  | Technical Spec                                    |
-| :---------: | :---------------- | :--------------------------------- | :-------------------------------------------------------- | :------------------------------------------------ |
-| **GitHub**  | `org-manager`     | App `5648756` / Bot `353527435`    | [`manifest.json`](./github/org-manager/manifest.json)     | [`README.md`](./github/org-manager/README.md)     |
-| **GitHub**  | `org-automation`  | App `5650100` / Bot `353557933`    | [`manifest.json`](./github/org-automation/manifest.json)  | [`README.md`](./github/org-automation/README.md)  |
-| **GitHub**  | `org-guardian`    | App `5959745` / Bot `362146655`    | [`manifest.json`](./github/org-guardian/manifest.json)    | [`README.md`](./github/org-guardian/README.md)    |
-| **GitHub**  | `developer-tools` | App `5650238` / Bot `353560338`    | [`manifest.json`](./github/developer-tools/manifest.json) | [`README.md`](./github/developer-tools/README.md) |
-| **GCloud**  | `org-workspace`   | Project `tupynambalucas-dev-core`  | [`manifest.json`](./gcloud/org-workspace/manifest.json)   | [`README.md`](./gcloud/org-workspace/README.md)   |
-| **Discord** | `org-comms`       | App `1580966648729309277` (Tier 1) | [`manifest.json`](./discord/org-comms/manifest.json)      | [`README.md`](./discord/org-comms/README.md)      |
-| **Discord** | `org-community`   | App `1581000101382459445` (Tier 2) | [`manifest.json`](./discord/org-community/manifest.json)  | [`README.md`](./discord/org-community/README.md)  |
-| **Discord** | `org-ops`         | App `1581000517096570933` (Tier 3) | [`manifest.json`](./discord/org-ops/manifest.json)        | [`README.md`](./discord/org-ops/README.md)        |
-|  **Meta**   | `org-meta`        | Graph API `v21.0` (Tenant Zero)    | [`manifest.json`](./meta/org-meta/manifest.json)          | [`README.md`](./meta/org-meta/README.md)          |
+|     Provider     | App Slug            | Immutable ID / Identifier          | Manifest                                                          | Technical Spec                                            |
+| :--------------: | :------------------ | :--------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------- |
+|    **GitHub**    | `org-manager`       | App `5648756` / Bot `353527435`    | [`manifest.json`](./github/org-manager/manifest.json)             | [`README.md`](./github/org-manager/README.md)             |
+|    **GitHub**    | `org-automation`    | App `5650100` / Bot `353557933`    | [`manifest.json`](./github/org-automation/manifest.json)          | [`README.md`](./github/org-automation/README.md)          |
+|    **GitHub**    | `org-guardian`      | App `5959745` / Bot `362146655`    | [`manifest.json`](./github/org-guardian/manifest.json)            | [`README.md`](./github/org-guardian/README.md)            |
+|    **GitHub**    | `org-directory`     | Keyless OIDC (`members:read`)      | [`manifest.json`](./github/org-directory/manifest.json)           | [`README.md`](./github/org-directory/README.md)           |
+|    **GitHub**    | `developer-tools`   | App `5650238` / Bot `353560338`    | [`manifest.json`](./github/developer-tools/manifest.json)         | [`README.md`](./github/developer-tools/README.md)         |
+| **GitHub OAuth** | `cloudflare-access` | Client `Ov23liyVlU5e8jsIupNG`      | [`manifest.json`](./github-oauth/cloudflare-access/manifest.json) | [`README.md`](./github-oauth/cloudflare-access/README.md) |
+|    **GCloud**    | `org-sso`           | Project `tupynambalucas-sso`       | [`manifest.json`](./gcloud/org-sso/manifest.json)                 | [`README.md`](./gcloud/org-sso/README.md)                 |
+|    **GCloud**    | `org-workspace`     | Project `tupynambalucas-workspace` | [`manifest.json`](./gcloud/org-workspace/manifest.json)           | [`README.md`](./gcloud/org-workspace/README.md)           |
+|   **Discord**    | `org-comms`         | App `1580966648729309277` (Tier 1) | [`manifest.json`](./discord/org-comms/manifest.json)              | [`README.md`](./discord/org-comms/README.md)              |
+|   **Discord**    | `org-community`     | App `1581000101382459445` (Tier 2) | [`manifest.json`](./discord/org-community/manifest.json)          | [`README.md`](./discord/org-community/README.md)          |
+|   **Discord**    | `org-ops`           | App `1581000517096570933` (Tier 3) | [`manifest.json`](./discord/org-ops/manifest.json)                | [`README.md`](./discord/org-ops/README.md)                |
+|     **Meta**     | `org-meta`          | Graph API `v21.0` (Tenant Zero)    | [`manifest.json`](./meta/org-meta/manifest.json)                  | [`README.md`](./meta/org-meta/README.md)                  |
 
 ## Provider-Specific Non-Inferable Guardrails
 

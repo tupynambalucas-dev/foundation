@@ -59,10 +59,10 @@ jobs:
 
       - name: Mint Keyless GitHub App Token via Native OIDC (Org Teams Read-Only)
         id: gh_app_token
-        if: ${{ github.event_name != 'pull_request' && vars.ORG_MANAGER_APP_CLIENT_ID != '' }}
+        if: ${{ github.event_name != 'pull_request' && vars.DIRECTORY_APP_CLIENT_ID != '' }}
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          client-id: ${{ vars.ORG_MANAGER_APP_CLIENT_ID }}
+          client-id: ${{ vars.DIRECTORY_APP_CLIENT_ID }}
           owner: tupynambalucas-dev
           repositories: foundation
           permission-members: read
@@ -75,7 +75,7 @@ jobs:
         run: |
           if [ -z "$ORG_TEAMS_READ_TOKEN" ]; then
             echo "### Live Cloud Identity Reconcile Skipped (Pending OIDC Workload Federation Policy)" >> "$GITHUB_STEP_SUMMARY"
-            echo "Reconciler unit tests and keyless GCP OIDC authentication passed. Configure ORG_MANAGER_APP_CLIENT_ID repo variable and GitHub App Workload Federation policy to enable keyless GitHub Teams sync." >> "$GITHUB_STEP_SUMMARY"
+            echo "Reconciler unit tests and keyless GCP OIDC authentication passed. Configure DIRECTORY_APP_CLIENT_ID repo variable and GitHub App Workload Federation policy on tupynambalucas-org-directory to enable keyless GitHub Teams sync." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then

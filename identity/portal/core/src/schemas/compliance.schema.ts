@@ -45,7 +45,7 @@ export const PRIVACY_CONTENT: IComplianceDocument = ComplianceDocumentSchema.par
       paragraphs: [
         'All organization applications operate strictly under the Principle of Least Privilege (PoLP) and Data Minimization:',
         'tupynambalucas-org-workspace (Google Workspace, AppSheet & MCP Automation): Spreadsheets and documents flow strictly between authorized Google Drive, Sheets, and Docs endpoints via a dedicated Service Account with zero parallel business-data retention.',
-        'Organizational GitHub Apps (org-manager, org-automation, org-guardian, developer-tools): Machine identities operate with ephemeral, repository-scoped Installation Access Tokens minted via GitHub Actions OIDC (actions/create-github-app-token) or Cloudflare Workers Web Crypto (identity-portal.tupynambalucas.dev).',
+        'Organizational GitHub Apps (org-manager, org-automation, org-guardian, org-directory, developer-tools): Machine identities operate with ephemeral, repository-scoped Installation Access Tokens minted via GitHub Actions OIDC (actions/create-github-app-token) or Cloudflare Workers Web Crypto (identity-portal.tupynambalucas.dev).',
         'Discord Bot Applications (org-comms, org-community, org-ops) and Meta Business Application (tupynambalucas-org-meta): Process only operational events, webhook payloads verified via cryptographic signatures (Ed25519 / X-Hub-Signature-256), and editorial/messaging payloads explicitly authorized by organization administrators.',
       ],
     },

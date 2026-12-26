@@ -27,7 +27,7 @@
     "default_events": []
   },
   "portal": {
-    "order": 4,
+    "order": 5,
     "tier": "Tier 3",
     "secretPrefix": "DEVELOPER_TOOLS",
     "infisicalPath": "/workstation",

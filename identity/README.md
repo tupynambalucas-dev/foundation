@@ -8,8 +8,8 @@ Sovereign Layer-2 bounded context governing multi-provider machine identities (`
 
 ```text
 identity/
-├── apps/                       # Layer 3: Declarative 3-file SSOT catalog (11 apps across 4 providers)
-│   ├── github/                 # org-manager, org-automation, org-guardian, developer-tools
+├── apps/                       # Layer 3: Declarative 3-file SSOT catalog (12 apps across 4 providers)
+│   ├── github/                 # org-manager, org-automation, org-guardian, org-directory, developer-tools
 │   ├── github-oauth/           # cloudflare-access
 │   ├── gcloud/                 # org-sso, org-workspace
 │   ├── discord/                # org-comms, org-community, org-ops
