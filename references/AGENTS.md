@@ -1,13 +1,10 @@
 <context-hierarchy>
-  <parent-context path="../AGENTS.md" description="Layer 1: Foundation Monorepo Root Agent Context Router" />
-  <system-instruction>
-    AGENT: You are operating in the references bounded context of foundation. If you have not read "../AGENTS.md" in this session, read it first before proceeding.
-  </system-instruction>
+  <parent src="../AGENTS.md" type="global-rules" />
 </context-hierarchy>
 
-# Documentation Subsystem Agent Context (`references/`)
+# References Documentation Bounded Context Agent Context Router (`foundation/references`)
 
-Layer-2 bounded context router for technical documentation in `foundation/references/`, structured according to the **Diataxis Framework**.
+Layer-2 context router for `foundation/references/`, the Diataxis-structured technical documentation hub for `tupynambalucas-dev/foundation`.
 
 ## Verification Commands (Commands-First)
 
@@ -15,16 +12,30 @@ Layer-2 bounded context router for technical documentation in `foundation/refere
 pnpm format:check
 ```
 
-## Navigation by Quadrant
+## Architectural Boundaries & Ubiquitous Language
 
-- [README.md](./README.md): Master documentation hub and quadrant index.
-- **Tutorials (`tutorials/`)**: [Getting Started with Foundation](./tutorials/getting-started-with-foundation.md), [Building Custom Distros](./tutorials/building-and-testing-custom-distros.md).
-- **How-To Guides (`how-to-guides/`)**: [Enrolling WSL Catalog](./how-to-guides/enrolling-wsl-distribution-catalog.md), [Provisioning Kubernetes Cluster](./how-to-guides/provisioning-kubernetes-cluster-in-wsl.md), [Authoring gh-tl CLI Domains](./how-to-guides/authoring-and-extending-gh-tl-cli.md), [Managing Hypervisor Resources](./how-to-guides/managing-hypervisor-with-wslconfig.md).
-- **Technical Reference (`reference/`)**: [CLI Command Specification](./reference/cli-command-specification.md), [Distribution Catalog Schema](./reference/distribution-catalog-schema.md), [Repository Anatomy & Package Matrix](./reference/repository-anatomy-and-package-matrix.md), [Systemd Units & OOBE Spec](./reference/systemd-units-and-oobe-spec.md).
-- **Architecture Explanation (`explanation/`)**: [Foundation DDD Topology](./explanation/foundation-architecture-and-ddd-topology.md), [Identity Architecture & STS Decision](./explanation/identity-architecture-and-sts-decision.md), [Modern WSL Catalog Mechanics](./explanation/modern-wsl-catalog-vs-legacy-distros.md), [Host Readiness & PowerShell Deprecation](./explanation/host-readiness-and-powershell-deprecation.md), [Distribution-as-Code & OCI](./explanation/distribution-as-code-and-oci-mechanics.md).
+- **Strict Diataxis Quadrants**: Organize all documents into `tutorials/`, `how-to-guides/`, `reference/`, and `explanation/` without mixing learning-oriented and reference-oriented concerns.
+- **Layer-4+ Prohibition**: Quadrant subdirectories MUST NOT declare child `AGENTS.md` or boilerplate `README.md` files.
 
-## Scoped Guardrails
+## Navigation Table
 
-1. **Strict Diataxis Separation**: Respect `tutorials/`, `how-to-guides/`, `reference/`, and `explanation/` boundaries.
-2. **Layer 4+ Prohibition**: Documentation quadrant subdirectories MUST NOT declare child `AGENTS.md` files.
-3. **Zero-Emoji & `en-US` Policy**: Strictly `en-US` with zero emojis and relative links (`./`, `../`, never gitignored `.agents/plans/` links or `file:///`).
+| Quadrant          | Documentation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Responsibility                                          |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| **Index**         | [`README.md`](./README.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Master documentation hub and quadrant index.            |
+| **Tutorials**     | [`tutorials/getting-started-with-foundation.md`](./tutorials/getting-started-with-foundation.md), [`tutorials/building-and-testing-custom-distros.md`](./tutorials/building-and-testing-custom-distros.md)                                                                                                                                                                                                                                                                                                                                                                                               | Step-by-step onboarding and distribution build labs.    |
+| **How-To Guides** | [`how-to-guides/enrolling-wsl-distribution-catalog.md`](./how-to-guides/enrolling-wsl-distribution-catalog.md), [`how-to-guides/provisioning-kubernetes-cluster-in-wsl.md`](./how-to-guides/provisioning-kubernetes-cluster-in-wsl.md), [`how-to-guides/authoring-and-extending-gh-tl-cli.md`](./how-to-guides/authoring-and-extending-gh-tl-cli.md), [`how-to-guides/managing-hypervisor-with-wslconfig.md`](./how-to-guides/managing-hypervisor-with-wslconfig.md)                                                                                                                                     | Task-oriented operational runbooks.                     |
+| **Reference**     | [`reference/cli-command-specification.md`](./reference/cli-command-specification.md), [`reference/distribution-catalog-schema.md`](./reference/distribution-catalog-schema.md), [`reference/repository-anatomy-and-package-matrix.md`](./reference/repository-anatomy-and-package-matrix.md), [`reference/systemd-units-and-oobe-spec.md`](./reference/systemd-units-and-oobe-spec.md)                                                                                                                                                                                                                   | Authoritative schemas, CLI flags, and package matrices. |
+| **Explanation**   | [`explanation/foundation-architecture-and-ddd-topology.md`](./explanation/foundation-architecture-and-ddd-topology.md), [`explanation/identity-architecture-and-sts-decision.md`](./explanation/identity-architecture-and-sts-decision.md), [`explanation/modern-wsl-catalog-vs-legacy-distros.md`](./explanation/modern-wsl-catalog-vs-legacy-distros.md), [`explanation/host-readiness-and-powershell-deprecation.md`](./explanation/host-readiness-and-powershell-deprecation.md), [`explanation/distribution-as-code-and-oci-mechanics.md`](./explanation/distribution-as-code-and-oci-mechanics.md) | Architectural decisions and deep-dive design rationale. |
+
+## Operational & Security Guardrails
+
+- **Zero-Emoji & `en-US` Policy**: Strictly `en-US` with zero Unicode emojis and verified relative links (`./`, `../`).
+- **No Gitignored Links**: Never link to `.agents/plans/` or `file:///` paths from committed reference docs.
+
+## Architectural Plans & Dual-Storage Matrix
+
+- Active plans reside under `../.agents/plans/{pending,backlog,completed,superseded}/` in `pt-BR` and stay mirrored in Dual-Storage.
+
+## Required Skills
+
+- **Documentation & Governance**: `readme-architect`, `readme-auditor`, `router-architect`.

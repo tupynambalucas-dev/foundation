@@ -1,10 +1,10 @@
 <context-hierarchy>
-  <parent-context path="../AGENTS.md" description="Layer 1: Foundation Monorepo Root Agent Context Router" />
+  <parent src="../AGENTS.md" type="global-rules" />
 </context-hierarchy>
 
-# WSL2 Distribution-as-Code Subsystem Agent Context (`distributions/`)
+# WSL2 Distribution-as-Code Bounded Context Agent Context Router (`@tupynambalucas-dev/foundation-distributions`)
 
-Layer-2 bounded context router for `foundation/distributions/`, governing declarative Docker Buildx rootfs images, the authoritative Microsoft WSL `ModernDistributions` catalog (`DistributionInfo.json`), OOBE provisioning scripts, Windows Terminal JSON fragment templates, and workspace validation (`@tupynambalucas-dev/foundation-distributions`).
+Layer-2 context router for `foundation/distributions/`, governing declarative Docker Buildx rootfs images, the Microsoft WSL `ModernDistributions` catalog (`DistributionInfo.json`), OOBE provisioning scripts, Windows Terminal JSON fragments, and workspace validation.
 
 ## Verification Commands (Commands-First)
 
@@ -13,24 +13,30 @@ pnpm --filter @tupynambalucas-dev/foundation-distributions lint
 shellcheck distributions/shared/oobe-common.sh distributions/shared/systemd-mask.sh distributions/base/etc/oobe.sh distributions/cluster/etc/oobe.sh
 ```
 
-## Subsystem Architecture & Layer-3 Packages
+## Architectural Boundaries & Ubiquitous Language
 
-| Layer | Package                                         | Context Router                             | Documentation                              | Artifact Produced                                                           |
-| :---: | :---------------------------------------------- | :----------------------------------------- | :----------------------------------------- | :-------------------------------------------------------------------------- |
-| **3** | [`distributions/base/`](./base/AGENTS.md)       | [`base/AGENTS.md`](./base/AGENTS.md)       | [`base/README.md`](./base/README.md)       | `tupynambalucas-dev.wsl` (Ubuntu 26.04 LTS Daily Developer Workstation)     |
-| **3** | [`distributions/cluster/`](./cluster/AGENTS.md) | [`cluster/AGENTS.md`](./cluster/AGENTS.md) | [`cluster/README.md`](./cluster/README.md) | `tupynambalucas-dev-cluster.wsl` (Ubuntu 26.04 LTS Kubernetes `k3d` Engine) |
+- **Distribution Catalog SSOT**: [`catalog/DistributionInfo.json`](./catalog/DistributionInfo.json) points to `tupynambalucas-dev/foundation` releases.
+- **Shared Provisioning Scripts**: [`shared/oobe-common.sh`](./shared/oobe-common.sh) handles first-boot user creation (`tupy`, `uid=1000`), `wslpath -u` translation, SSH/gitconfig bridging, and `monygang.png` staging; [`shared/systemd-mask.sh`](./shared/systemd-mask.sh) masks conflicting systemd units for WSL 2.4.4+ / 3.0+.
+- **3-Layer Ceiling**: `catalog/` and `shared/` are governed directly by this Layer-2 router; never create child `AGENTS.md` or boilerplate `README.md` inside them.
 
-Shared assets governed directly by this Layer-2 router (no child `AGENTS.md` or `README.md` permitted):
+## Navigation Table
 
-- [`distributions/package.json`](./package.json): Workspace manifest (`@tupynambalucas-dev/foundation-distributions`) running JSON schema lint across catalog and Terminal profiles.
-- [`distributions/catalog/DistributionInfo.json`](./catalog/DistributionInfo.json): SSOT manifest pointing to `tupynambalucas-dev/foundation` releases.
-- [`distributions/shared/oobe-common.sh`](./shared/oobe-common.sh): First-boot user creation (`tupy`, `uid=1000`), dynamic Windows drive translation (`wslpath -u`), SSH/gitconfig bridging, and `monygang.png` staging.
-- [`distributions/shared/systemd-mask.sh`](./shared/systemd-mask.sh): Masks conflicting systemd units required by Microsoft WSL 2.4.4+ / 3.0+.
+|  Layer  | Structural Unit                 | Context Router                             | Documentation                              | Responsibility                                                    |
+| :-----: | :------------------------------ | :----------------------------------------- | :----------------------------------------- | :---------------------------------------------------------------- |
+|  **3**  | **Base Workstation (`base/`)**  | [`base/AGENTS.md`](./base/AGENTS.md)       | [`base/README.md`](./base/README.md)       | `tupynambalucas-dev.wsl` (Ubuntu 26.04 LTS daily workstation).    |
+|  **3**  | **Cluster Engine (`cluster/`)** | [`cluster/AGENTS.md`](./cluster/AGENTS.md) | [`cluster/README.md`](./cluster/README.md) | `tupynambalucas-dev-cluster.wsl` (Ubuntu 26.04 LTS `k3d` engine). |
+| **Cfg** | **Package Manifest**            | -                                          | [`package.json`](./package.json)           | Workspace JSON schema lint across catalog and Terminal profiles.  |
 
-## Mandatory WSL 2.4.4+ / 3.0+ Rootfs & Terminal Invariants
+## Operational & Security Guardrails
 
-1. **Configuration Permissions**: `/etc/wsl.conf` and `/etc/wsl-distribution.conf` MUST be owned by `root:root` (`0644`); `/etc/oobe.sh` and `/usr/lib/wsl/oobe-common.sh` MUST be `0755`.
-2. **Rootfs Hygiene**: Never include `/etc/resolv.conf`, `/boot/*` kernels, or `/etc/shadow` password hashes inside exported `.wsl` archives.
-3. **Systemd Conflict Masking**: Always execute `/tmp/systemd-mask.sh` during image build.
-4. **Strict RFC 8259 JSON in `terminal-profile.json`**: Comments (`//`) are strictly forbidden in `assets/terminal-profile.json`.
-5. **WSL Issue `#13323` Guardrail**: Never set `"startingDirectory"` inside `terminal-profile.json`; WSL automatically injects `--cd ~`.
+- **Configuration Permissions**: `/etc/wsl.conf` and `/etc/wsl-distribution.conf` MUST be `root:root` (`0644`); `/etc/oobe.sh` and `/usr/lib/wsl/oobe-common.sh` MUST be `0755`.
+- **Rootfs Hygiene**: Never include `/etc/resolv.conf`, `/boot/*` kernels, or `/etc/shadow` password hashes inside exported `.wsl` archives; always run `/tmp/systemd-mask.sh` during build.
+- **RFC 8259 Terminal JSON & WSL Issue `#13323`**: Comments (`//`) and `"startingDirectory"` are strictly forbidden in `assets/terminal-profile.json` (WSL injects `--cd ~` automatically).
+
+## Architectural Plans & Dual-Storage Matrix
+
+- Active plans reside under `../.agents/plans/{pending,backlog,completed,superseded}/` in `pt-BR` and stay mirrored in Dual-Storage.
+
+## Required Skills
+
+- **Governance & CI**: `router-architect`, `readme-architect`, `ci-workflow-architect`.

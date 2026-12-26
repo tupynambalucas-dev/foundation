@@ -1,9 +1,6 @@
 <context-hierarchy>
   <parent src="../../../AGENTS.md" type="global-rules" />
   <parent src="../../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in @tupynambalucas-dev/identity-portal-web (foundation/identity/portal/web). If you have not read "../../../AGENTS.md" and "../../AGENTS.md" in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
 # Identity Portal Web SSG/SPA Agent Context Router (`@tupynambalucas-dev/identity-portal-web`)
