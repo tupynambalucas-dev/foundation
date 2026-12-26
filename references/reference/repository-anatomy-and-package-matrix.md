@@ -6,15 +6,15 @@ Deterministic inventory of all workspace packages, pipelines, and governance wor
 
 ## Workspace Package Matrix
 
-| Path                    | Workspace Name                                  | Runtime / Stack                  | Verification Scripts                                     |
-| :---------------------- | :---------------------------------------------- | :------------------------------- | :------------------------------------------------------- |
-| `distributions/`        | `@tupynambalucas-dev/foundation-distributions`  | Docker Buildx + Bash + JSON      | `lint` (JSON validation), `shellcheck` in CI             |
-| `virtualization/`       | `@tupynambalucas-dev/foundation-virtualization` | Windows Registry + `.wslconfig`  | `lint` (`.reg` URL + `.wslconfig` validation)            |
-| `identity/portal/core/` | `@tupynambalucas-dev/identity-portal-core`      | TypeScript + Zod v4              | `generate`, `build`, `typecheck`                         |
-| `identity/portal/web/`  | `@tupynambalucas-dev/identity-portal-web`       | React 19 + Vite + Tailwind SSG   | `build` (15 SSG routes), `typecheck`                     |
-| `identity/portal/api/`  | `@tupynambalucas-dev/identity-portal-api`       | Cloudflare Workers + Workflows   | `build`, `typecheck`, `test` (`node:test`), `cf-typegen` |
-| `extensions/gh-tl/`     | `@tupynambalucas-dev/foundation-gh-tl`          | Go 1.27+ (`cmd/tl`)              | `lint` (`go vet`), `test` (`go test`), `build`           |
-| `environment/`          | `@tupynambalucas-dev/foundation-environment`    | EditorConfig + VS Code JSON/YAML | `lint` (JSON validation)                                 |
+| Path                   | Workspace Name                                  | Runtime / Stack                  | Verification Scripts                                     |
+| :--------------------- | :---------------------------------------------- | :------------------------------- | :------------------------------------------------------- |
+| `distributions/`       | `@tupynambalucas-dev/foundation-distributions`  | Docker Buildx + Bash + JSON      | `lint` (JSON validation), `shellcheck` in CI             |
+| `virtualization/`      | `@tupynambalucas-dev/foundation-virtualization` | Windows Registry + `.wslconfig`  | `lint` (`.reg` URL + `.wslconfig` validation)            |
+| `identity/core/`       | `@tupynambalucas-dev/identity-core`             | TypeScript + Zod v4              | `generate`, `build`, `typecheck`                         |
+| `identity/portal/web/` | `@tupynambalucas-dev/identity-portal-web`       | React 19 + Vite + Tailwind SSG   | `build` (15 SSG routes), `typecheck`                     |
+| `identity/portal/api/` | `@tupynambalucas-dev/identity-portal-api`       | Cloudflare Workers + Workflows   | `build`, `typecheck`, `test` (`node:test`), `cf-typegen` |
+| `extensions/gh-tl/`    | `@tupynambalucas-dev/foundation-gh-tl`          | Go 1.27+ (`cmd/tl`)              | `lint` (`go vet`), `test` (`go test`), `build`           |
+| `environment/`         | `@tupynambalucas-dev/foundation-environment`    | EditorConfig + VS Code JSON/YAML | `lint` (JSON validation)                                 |
 
 ## GitHub Actions Workflows
 

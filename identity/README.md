@@ -16,7 +16,7 @@ identity/
 │   └── meta/                   # org-meta (WhatsApp Business Cloud API & Instagram Graph API)
 ├── directory/                  # Layer 3: Keyless OIDC GitHub Teams -> Cloud Identity Groups reconciler
 └── portal/                     # Grouping folder for modular Cloudflare Identity Portal
-    ├── core/                   # Layer 3: @tupynambalucas-dev/identity-portal-core
+    ├── core/                   # Layer 3: @tupynambalucas-dev/identity-core
     ├── web/                    # Layer 3: @tupynambalucas-dev/identity-portal-web (React 19 SSG)
     └── api/                    # Layer 3: @tupynambalucas-dev/identity-portal-api (Worker + Workflows)
 ```
@@ -27,20 +27,20 @@ _(The legacy Go Token Broker in `identity/broker/` was decommissioned; CI mints 
 
 ## Layer-3 Sovereign Units
 
-| Unit               | Package                                    | Documentation                                      | Agent Context                                      |
-| :----------------- | :----------------------------------------- | :------------------------------------------------- | :------------------------------------------------- |
-| **App Catalog**    | Declarative SSOT                           | [`apps/README.md`](./apps/README.md)               | [`apps/AGENTS.md`](./apps/AGENTS.md)               |
-| **Directory Sync** | Declarative Reconciler                     | [`directory/README.md`](./directory/README.md)     | [`directory/AGENTS.md`](./directory/AGENTS.md)     |
-| **Portal Core**    | `@tupynambalucas-dev/identity-portal-core` | [`portal/core/README.md`](./portal/core/README.md) | [`portal/core/AGENTS.md`](./portal/core/AGENTS.md) |
-| **Portal Web**     | `@tupynambalucas-dev/identity-portal-web`  | [`portal/web/README.md`](./portal/web/README.md)   | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md)   |
-| **Portal API**     | `@tupynambalucas-dev/identity-portal-api`  | [`portal/api/README.md`](./portal/api/README.md)   | [`portal/api/AGENTS.md`](./portal/api/AGENTS.md)   |
+| Unit               | Package                                   | Documentation                                    | Agent Context                                    |
+| :----------------- | :---------------------------------------- | :----------------------------------------------- | :----------------------------------------------- |
+| **App Catalog**    | Declarative SSOT                          | [`apps/README.md`](./apps/README.md)             | [`apps/AGENTS.md`](./apps/AGENTS.md)             |
+| **Directory Sync** | Declarative Reconciler                    | [`directory/README.md`](./directory/README.md)   | [`directory/AGENTS.md`](./directory/AGENTS.md)   |
+| **Portal Core**    | `@tupynambalucas-dev/identity-core`       | [`core/README.md`](./core/README.md)             | [`core/AGENTS.md`](./core/AGENTS.md)             |
+| **Portal Web**     | `@tupynambalucas-dev/identity-portal-web` | [`portal/web/README.md`](./portal/web/README.md) | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md) |
+| **Portal API**     | `@tupynambalucas-dev/identity-portal-api` | [`portal/api/README.md`](./portal/api/README.md) | [`portal/api/AGENTS.md`](./portal/api/AGENTS.md) |
 
 ---
 
 ## Verification Commands
 
 ```bash
-pnpm --filter @tupynambalucas-dev/identity-portal-core build
+pnpm --filter @tupynambalucas-dev/identity-core build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
 pnpm --filter @tupynambalucas-dev/identity-portal-api typecheck
