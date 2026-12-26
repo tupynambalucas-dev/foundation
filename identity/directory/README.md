@@ -28,7 +28,7 @@ Replaces manual group membership maintenance between GitHub Teams and Google Clo
 
 Executed automatically by [`.github/workflows/sync-identity-groups.yml`](../../.github/workflows/sync-identity-groups.yml) on `main` pushes, daily `schedule`, and `workflow_dispatch`:
 
-- **GitHub Auth**: Native GitHub App Workload Federation (`ORG_MANAGER_APP_CLIENT_ID` repo variable, down-scoped to `permission-members: read`).
+- **GitHub Auth**: Native GitHub App Workload Federation on `tupynambalucas-org-directory` (`DIRECTORY_APP_CLIENT_ID` repo variable, strictly `members: read`, zero private keys).
 - **Google Auth**: GCP WIF (`identity-group-sync@tupynambalucas-sso.iam.gserviceaccount.com` assigned `Groups Administrator` in Google Admin Console).
 
 ---
