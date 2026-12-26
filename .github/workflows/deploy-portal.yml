@@ -99,7 +99,7 @@ jobs:
             fi
             SEEN_APPS[$key]=1
 
-            app_name=$(node -e "import('./identity/apps/dist/src/index.js').then((m) => { const r = m.PORTAL_APPS_CATALOG.find((a) => a.slug === process.argv[1]); console.log(r?.name || process.argv[1]); })" "$slug")
+            app_name=$(pnpm exec tsx -e "import { PORTAL_APPS_CATALOG } from '@tupynambalucas-dev/identity-apps'; const r = PORTAL_APPS_CATALOG.find((a) => a.slug === process.argv[1]); console.log(r?.name || process.argv[1]);" "$slug")
 
             payload=$(node -e "console.log(JSON.stringify({ provider: process.argv[1], appSlug: process.argv[2], appName: process.argv[3], driftCount: 1, severity: 'warning', trigger: 'manifest-push', portalDriftUrl: 'https://identity-portal.tupynambalucas.dev/apps/' + encodeURIComponent(process.argv[2]) + '/drift' }))" "$provider" "$slug" "$app_name")
 
