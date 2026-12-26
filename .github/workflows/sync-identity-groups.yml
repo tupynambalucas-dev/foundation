@@ -57,15 +57,25 @@ jobs:
           token_format: 'access_token'
           access_token_scopes: 'https://www.googleapis.com/auth/cloud-identity.groups'
 
+      - name: Mint Keyless GitHub App Token via Native OIDC (Org Teams Read-Only)
+        id: gh_app_token
+        if: ${{ github.event_name != 'pull_request' && vars.ORG_MANAGER_APP_CLIENT_ID != '' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.ORG_MANAGER_APP_CLIENT_ID }}
+          owner: tupynambalucas-dev
+          repositories: foundation
+          permission-members: read
+
       - name: Reconcile Cloud Identity Groups
         env:
-          ORG_TEAMS_READ_TOKEN: ${{ secrets.ORG_TEAMS_READ_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.ORG_TEAMS_READ_TOKEN || github.token }}
+          ORG_TEAMS_READ_TOKEN: ${{ steps.gh_app_token.outputs.token || secrets.ORG_TEAMS_READ_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.gh_app_token.outputs.token || secrets.ORG_TEAMS_READ_TOKEN || github.token }}
           GOOGLE_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ] && [ -z "$ORG_TEAMS_READ_TOKEN" ]; then
-            echo "### Live Cloud Identity Dry-Run Skipped (Pending ORG_TEAMS_READ_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
-            echo "Reconciler unit tests and keyless GCP OIDC authentication passed. Configure ORG_TEAMS_READ_TOKEN and complete Groups Administrator role assignment to enable live PR dry-run." >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$ORG_TEAMS_READ_TOKEN" ]; then
+            echo "### Live Cloud Identity Reconcile Skipped (Pending OIDC Workload Federation Policy)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Reconciler unit tests and keyless GCP OIDC authentication passed. Configure ORG_MANAGER_APP_CLIENT_ID repo variable and GitHub App Workload Federation policy to enable keyless GitHub Teams sync." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then

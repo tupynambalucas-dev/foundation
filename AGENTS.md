@@ -1,6 +1,6 @@
 # Foundation Bounded-Context Monorepo Agent Context Router
 
-This document serves as the Layer-1 root context router for AI agents operating inside `tupynambalucas-dev/foundation`, the enterprise foundation monorepo hosting WSL2 custom distributions (`distributions/`), host virtualization governance (`virtualization/`), machine identities and Cloudflare Identity Portal (`identity/`), developer CLI extensions (`extensions/`), developer environment governance (`environment/`), and Diataxis documentation (`references/`).
+This document serves as the Layer-1 root context router for AI agents operating inside `tupynambalucas-dev/foundation`, the enterprise foundation monorepo hosting WSL2 custom distributions (`distributions/`), host virtualization governance (`virtualization/`), machine identities and Cloudflare Identity Portal (`identity/`), OpenTofu cloud landing zones (`infra/`), developer CLI extensions (`extensions/`), developer environment governance (`environment/`), and Diataxis documentation (`references/`).
 
 When operating within the `org` umbrella workspace, also inherit root organizational policies from [`../AGENTS.md`](../AGENTS.md).
 
@@ -12,18 +12,20 @@ pnpm build
 pnpm typecheck
 pnpm test
 
-# Identity Portal & Go CLI scoped checks
+# Identity Portal, Directory Reconciler, GCP IaC & Go CLI scoped checks
 pnpm --filter @tupynambalucas-dev/identity-portal-core build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
+node --test identity/directory/sync-groups.test.mjs
 cd extensions/gh-tl && go vet ./... && go test -race ./...
+cd extensions/gh-ssh && go vet ./... && go test -race ./...
 ```
 
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Repository Slug**: `tupynambalucas-dev/foundation`
 - **Monorepo Workspace Orchestrator**: Root [`package.json`](./package.json), [`pnpm-workspace.yaml`](./pnpm-workspace.yaml), and [`turbo.json`](./turbo.json) driving unified task pipelines (`build`, `lint`, `typecheck`, `test`).
-- **Clean Root Invariant**: The Go build manifest (`go.mod`, `go.sum`) resides strictly inside [`extensions/gh-tl/`](./extensions/gh-tl/go.mod).
+- **Clean Root Invariant**: Go build manifests (`go.mod`, `go.sum`) reside strictly inside [`extensions/gh-tl/`](./extensions/gh-tl/go.mod) and [`extensions/gh-ssh/`](./extensions/gh-ssh/go.mod).
 - **Root CLI Invocations**: `tl <command>` (standalone) or `gh tl <command>` (GitHub CLI precompiled extension).
 - **Engineering Principles**:
   1. **DDD & Feature-Sliced Design (FSD)**: Strict Layer-2 separation across `distributions/`, `virtualization/`, `identity/`, `extensions/`, `environment/`, and `references/`.
@@ -42,11 +44,15 @@ cd extensions/gh-tl && go vet ./... && go test -race ./...
 | **2** | **Windows Virtualization (`virtualization/`)** | [`virtualization/AGENTS.md`](./virtualization/AGENTS.md)                 | [`virtualization/README.md`](./virtualization/README.md)                 | Zero-script `.reg` catalog registration, `.wslconfig` template, and hypervisor memory bounds.                   |
 | **2** | **Machine Identities & Portal (`identity/`)**  | [`identity/AGENTS.md`](./identity/AGENTS.md)                             | [`identity/README.md`](./identity/README.md)                             | Multi-provider app manifests (`github`, `gcloud`, `discord`, `meta`) and `identity-portal.tupynambalucas.dev`.  |
 | **3** | `identity/apps/`                               | [`identity/apps/AGENTS.md`](./identity/apps/AGENTS.md)                   | [`identity/apps/README.md`](./identity/apps/README.md)                   | Schema-validated declarative SSOT catalog for GitHub, Google Cloud, Discord, and Meta apps.                     |
+| **3** | `identity/directory/`                          | [`identity/directory/AGENTS.md`](./identity/directory/AGENTS.md)         | [`identity/directory/README.md`](./identity/directory/README.md)         | Keyless OIDC GitOps reconciler syncing GitHub Teams to Cloud Identity Free Groups.                              |
 | **3** | `identity/portal/core/`                        | [`identity/portal/core/AGENTS.md`](./identity/portal/core/AGENTS.md)     | [`identity/portal/core/README.md`](./identity/portal/core/README.md)     | Zod v4 SSOT contracts, compliance pages, and generated multi-provider app registry.                             |
 | **3** | `identity/portal/web/`                         | [`identity/portal/web/AGENTS.md`](./identity/portal/web/AGENTS.md)       | [`identity/portal/web/README.md`](./identity/portal/web/README.md)       | React 19 + Vite + FSD SSG/SPA hydrated dynamically via `GET /api/apps/status`.                                  |
 | **3** | `identity/portal/api/`                         | [`identity/portal/api/AGENTS.md`](./identity/portal/api/AGENTS.md)       | [`identity/portal/api/README.md`](./identity/portal/api/README.md)       | Cloudflare Worker, 7-Gate `PrGateEvaluatorWorkflow`, Drift & Discord Auto-Reconcile.                            |
+| **2** | **Cloud Infrastructure IaC (`infra/`)**        | [`infra/AGENTS.md`](./infra/AGENTS.md)                                   | [`infra/README.md`](./infra/README.md)                                   | Zero-cost OpenTofu cloud landing zones with Cloudflare R2 state and keyless OIDC.                               |
+| **3** | `infra/gcp/`                                   | [`infra/gcp/AGENTS.md`](./infra/gcp/AGENTS.md)                           | [`infra/gcp/README.md`](./infra/gcp/README.md)                           | OpenTofu GCP Org landing zone: 7 DDD folders, core projects, group IAM, and WIF OIDC.                           |
 | **2** | **Developer CLI Extensions (`extensions/`)**   | [`extensions/AGENTS.md`](./extensions/AGENTS.md)                         | [`extensions/README.md`](./extensions/README.md)                         | Sovereign developer CLI extensions and workflow accelerators.                                                   |
 | **3** | `extensions/gh-tl/`                            | [`extensions/gh-tl/AGENTS.md`](./extensions/gh-tl/AGENTS.md)             | [`extensions/gh-tl/README.md`](./extensions/gh-tl/README.md)             | Multi-platform Go CLI (`gh tl` / `tl`): cryptographic onboarding, host readiness, and WSL lifecycle.            |
+| **3** | `extensions/gh-ssh/`                           | [`extensions/gh-ssh/AGENTS.md`](./extensions/gh-ssh/AGENTS.md)           | [`extensions/gh-ssh/README.md`](./extensions/gh-ssh/README.md)           | Interactive SSH key vault & GitHub authentication/signing key Go CLI extension (`gh ssh`).                      |
 | **2** | **Developer Environment (`environment/`)**     | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | [`environment/README.md`](./environment/README.md)                       | Universal editor standards, formatting specifications, and IDE configuration profiles.                          |
 | **3** | `environment/ide/vscode/`                      | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | Enterprise VS Code profiles, extension compatibility matrices, and keybindings.                                 |
 | **2** | **Documentation Hub (`references/`)**          | [`references/AGENTS.md`](./references/AGENTS.md)                         | [`references/README.md`](./references/README.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`). |
@@ -60,7 +66,7 @@ cd extensions/gh-tl && go vet ./... && go test -race ./...
 
 ## Architectural Plans & Dual-Storage Matrix
 
-- **3-Folder Lifecycle Taxonomy**: Plans reside strictly inside `.agents/plans/{pending,completed,superseded}/<plan-slug>/` in `pt-BR`, mirrored identically in `<appDataDir>/brain/<conversation-id>/<plan-slug>/`.
+- **4-Folder Lifecycle Taxonomy**: Plans reside strictly inside `.agents/plans/{pending,backlog,completed,superseded}/<plan-slug>/` in `pt-BR`, mirrored identically in `<appDataDir>/brain/<conversation-id>/<plan-slug>/`.
 - **Ignore & Index Triad**: `.agents/plans/` is ignored in [`.gitignore`](./.gitignore) and un-ignored in [`.ignore`](./.ignore) and [`.rgignore`](./.rgignore).
 
 ## Required Skills

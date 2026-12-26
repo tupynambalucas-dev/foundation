@@ -8,11 +8,13 @@ Sovereign Layer-2 bounded context governing multi-provider machine identities (`
 
 ```text
 identity/
-├── apps/                       # Layer 3: Declarative 3-file SSOT catalog (9 apps across 4 providers)
+├── apps/                       # Layer 3: Declarative 3-file SSOT catalog (11 apps across 4 providers)
 │   ├── github/                 # org-manager, org-automation, org-guardian, developer-tools
-│   ├── gcloud/                 # org-workspace (OAuth Desktop + Service Account)
+│   ├── github-oauth/           # cloudflare-access
+│   ├── gcloud/                 # org-sso, org-workspace
 │   ├── discord/                # org-comms, org-community, org-ops
 │   └── meta/                   # org-meta (WhatsApp Business Cloud API & Instagram Graph API)
+├── directory/                  # Layer 3: Keyless OIDC GitHub Teams -> Cloud Identity Groups reconciler
 └── portal/                     # Grouping folder for modular Cloudflare Identity Portal
     ├── core/                   # Layer 3: @tupynambalucas-dev/identity-portal-core
     ├── web/                    # Layer 3: @tupynambalucas-dev/identity-portal-web (React 19 SSG)
@@ -25,12 +27,13 @@ _(The legacy Go Token Broker in `identity/broker/` was decommissioned; CI mints 
 
 ## Layer-3 Sovereign Units
 
-| Unit            | Package                                    | Documentation                                      | Agent Context                                      |
-| :-------------- | :----------------------------------------- | :------------------------------------------------- | :------------------------------------------------- |
-| **App Catalog** | Declarative SSOT                           | [`apps/README.md`](./apps/README.md)               | [`apps/AGENTS.md`](./apps/AGENTS.md)               |
-| **Portal Core** | `@tupynambalucas-dev/identity-portal-core` | [`portal/core/README.md`](./portal/core/README.md) | [`portal/core/AGENTS.md`](./portal/core/AGENTS.md) |
-| **Portal Web**  | `@tupynambalucas-dev/identity-portal-web`  | [`portal/web/README.md`](./portal/web/README.md)   | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md)   |
-| **Portal API**  | `@tupynambalucas-dev/identity-portal-api`  | [`portal/api/README.md`](./portal/api/README.md)   | [`portal/api/AGENTS.md`](./portal/api/AGENTS.md)   |
+| Unit               | Package                                    | Documentation                                      | Agent Context                                      |
+| :----------------- | :----------------------------------------- | :------------------------------------------------- | :------------------------------------------------- |
+| **App Catalog**    | Declarative SSOT                           | [`apps/README.md`](./apps/README.md)               | [`apps/AGENTS.md`](./apps/AGENTS.md)               |
+| **Directory Sync** | Declarative Reconciler                     | [`directory/README.md`](./directory/README.md)     | [`directory/AGENTS.md`](./directory/AGENTS.md)     |
+| **Portal Core**    | `@tupynambalucas-dev/identity-portal-core` | [`portal/core/README.md`](./portal/core/README.md) | [`portal/core/AGENTS.md`](./portal/core/AGENTS.md) |
+| **Portal Web**     | `@tupynambalucas-dev/identity-portal-web`  | [`portal/web/README.md`](./portal/web/README.md)   | [`portal/web/AGENTS.md`](./portal/web/AGENTS.md)   |
+| **Portal API**     | `@tupynambalucas-dev/identity-portal-api`  | [`portal/api/README.md`](./portal/api/README.md)   | [`portal/api/AGENTS.md`](./portal/api/AGENTS.md)   |
 
 ---
 
