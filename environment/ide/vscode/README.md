@@ -4,7 +4,7 @@ Official Visual Studio Code settings, extension recommendations, cross-platform 
 
 ---
 
-## Directory Layout
+## 1. Directory Layout
 
 ```text
 vscode/
@@ -22,7 +22,7 @@ vscode/
 
 ---
 
-## Verification
+## 2. Verification
 
 ```bash
 pnpm --filter @tupynambalucas-dev/foundation-environment lint
@@ -30,7 +30,7 @@ pnpm --filter @tupynambalucas-dev/foundation-environment lint
 
 ---
 
-## Governance & Context
+## 3. Governance & Context
 
 - [IDE Grouping README](../README.md)
 - [Environment Subsystem README](../../README.md)

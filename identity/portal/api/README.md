@@ -4,7 +4,7 @@ Cloudflare Workers + Durable Workflows edge API (`tupynambalucas-identity-portal
 
 ---
 
-## Endpoints & Handlers
+## 1. Endpoints & Handlers
 
 | Endpoint / Trigger            | Method / Type | Protection                    | Purpose                                                                                                                             |
 | :---------------------------- | :------------ | :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Cloudflare Workers + Durable Workflows edge API (`tupynambalucas-identity-portal
 
 ---
 
-## Architecture & Bindings
+## 2. Architecture & Bindings
 
 - **Worker Entrypoint**: [`src/worker.ts`](./src/worker.ts)
 - **Durable Workflow**: [`src/workflows/pr-gate-evaluator.ts`](./src/workflows/pr-gate-evaluator.ts) (`PrGateEvaluatorWorkflow`, hydrates PR metadata automatically on `check_suite`/`check_run` re-triggers)
@@ -29,7 +29,7 @@ Cloudflare Workers + Durable Workflows edge API (`tupynambalucas-identity-portal
 
 ---
 
-## Development Scripts
+## 3. Development Scripts
 
 ```bash
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
@@ -40,7 +40,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-api reconcile:discord
 
 ---
 
-## Governance & Context
+## 4. Governance & Context
 
 - [Identity Subsystem README](../../README.md)
 - [Portal API Context Router](./AGENTS.md)

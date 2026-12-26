@@ -4,7 +4,7 @@ Sovereign Layer-2 bounded context governing multi-provider machine identities (`
 
 ---
 
-## Architecture Overview
+## 1. Architecture Overview
 
 ```text
 identity/
@@ -25,7 +25,7 @@ _(The legacy Go Token Broker in `identity/broker/` was decommissioned; CI mints 
 
 ---
 
-## Layer-3 Sovereign Units
+## 2. Layer-3 Sovereign Units
 
 | Unit               | Package                                   | Documentation                                    | Agent Context                                    |
 | :----------------- | :---------------------------------------- | :----------------------------------------------- | :----------------------------------------------- |
@@ -37,7 +37,7 @@ _(The legacy Go Token Broker in `identity/broker/` was decommissioned; CI mints 
 
 ---
 
-## Verification Commands
+## 3. Verification Commands
 
 ```bash
 pnpm --filter @tupynambalucas-dev/identity-core build
@@ -48,7 +48,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-api typecheck
 
 ---
 
-## Governance & Context
+## 4. Governance & Context
 
 - [Root Monorepo Router](../AGENTS.md)
 - [Identity Context Router](./AGENTS.md)

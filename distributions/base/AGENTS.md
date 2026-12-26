@@ -1,28 +1,39 @@
 <context-hierarchy>
-  <parent-context path="../../AGENTS.md" description="Layer 1: Foundation Monorepo Root Agent Context Router" />
-  <parent-context path="../AGENTS.md" description="Layer 2: WSL2 Distribution-as-Code Subsystem Agent Context" />
+  <parent src="../../AGENTS.md" type="global-rules" />
+  <parent src="../AGENTS.md" type="bounded-context-rules" />
 </context-hierarchy>
 
-# Base Developer Workstation Distribution Agent Context (`distributions/base/`)
+# Base Developer Workstation Distribution Agent Context Router (`foundation/distributions/base`)
 
-This document serves as the Layer-3 bounded context router for `foundation/distributions/base/`, governing the `tupynambalucas-dev` Ubuntu 26.04 LTS daily developer workstation distribution.
+Layer-3 context router for `foundation/distributions/base/`, governing the `tupynambalucas-dev` Ubuntu 26.04 LTS daily developer workstation distribution.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-shellcheck etc/oobe.sh
+pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+shellcheck distributions/base/etc/oobe.sh
 ```
 
-## Package Assets
+## Architectural Boundaries & Ubiquitous Language
 
-- [`Dockerfile`](./Dockerfile): Multi-stage Ubuntu 26.04 LTS rootfs builder (`FROM scratch AS rootfs`).
-- [`etc/wsl.conf`](./etc/wsl.conf): Enables `systemd=true`, `hostname=tupynambalucas-dev`, and Windows interop.
-- [`etc/wsl-distribution.conf`](./etc/wsl-distribution.conf): Configures OOBE (`/etc/oobe.sh`, `defaultUid = 1000`, `defaultName = tupynambalucas-dev`), Start Menu icon (`/usr/lib/wsl/tupynambalucas-dev.ico`), and Windows Terminal fragment (`/usr/lib/wsl/terminal-profile.json`).
-- [`etc/oobe.sh`](./etc/oobe.sh): Invokes `provision_developer_account "tupy" "1000" "1000"` from `/usr/lib/wsl/oobe-common.sh`.
-- [`assets/tupynambalucas-dev.ico`](./assets/tupynambalucas-dev.ico): Distribution icon sourced from the developer's `Dev` profile (`g_tupydev.ico`).
-- [`assets/terminal-profile.json`](./assets/terminal-profile.json): Strict RFC 8259 JSON Windows Terminal fragment combining `Vintage` scheme, `Ubuntu Mono` (`size: 12`, `weight: "medium"`), `"backgroundImage": "monygang.png"` (`opacity: 0.35`), cyan vintage cursor (`#00E5FF`), and `elevate: false`.
+- **Base Image Inheritance Contract**: `distributions/cluster/Dockerfile` extends `tupynambalucas-dev-base:latest`; any core OS package or shared asset removed from [`Dockerfile`](./Dockerfile) affects `distributions/cluster` downstream.
+- **OOBE & Systemd Wiring**: [`etc/wsl.conf`](./etc/wsl.conf) enables `systemd=true` and `hostname=tupynambalucas-dev`; [`etc/oobe.sh`](./etc/oobe.sh) invokes `provision_developer_account "tupy" "1000" "1000"`.
+- **Terminal Fragment**: [`assets/terminal-profile.json`](./assets/terminal-profile.json) uses strict RFC 8259 JSON (`Vintage` scheme, `Ubuntu Mono` `12pt medium`, `monygang.png` at `0.35` opacity, `#00E5FF` cursor, `elevate: false`).
 
-## Package Guardrails
+## Navigation Table
 
-1. **Socket-Activated Docker (`docker.socket`)**: In `distributions/base/Dockerfile`, `docker.service` MUST remain disabled at boot (`systemctl disable docker.service && systemctl enable docker.socket`) so daily coding sessions consume zero idle container daemon memory until a `docker` CLI command is invoked.
-2. **Base Image Inheritance Contract**: `distributions/cluster/Dockerfile` extends `tupynambalucas-dev-base:latest`. Any core OS package or shared asset removed from `distributions/base/Dockerfile` impacts `distributions/cluster` downstream.
+|   Layer   | Structural Unit    | Documentation / Source                                     | Responsibility                                                   |
+| :-------: | :----------------- | :--------------------------------------------------------- | :--------------------------------------------------------------- |
+|   **3**   | **Package Docs**   | [`README.md`](./README.md)                                 | Distribution build, installation, and workstation configuration. |
+| **Build** | **Rootfs Builder** | [`Dockerfile`](./Dockerfile)                               | Multi-stage Ubuntu 26.04 LTS rootfs (`FROM scratch AS rootfs`).  |
+|  **Cfg**  | **WSL Config**     | [`etc/wsl-distribution.conf`](./etc/wsl-distribution.conf) | OOBE, Start Menu icon, and Windows Terminal fragment mapping.    |
+|  **Ops**  | **OOBE Script**    | [`etc/oobe.sh`](./etc/oobe.sh)                             | First-boot developer account provisioning entrypoint.            |
+
+## Operational & Security Guardrails
+
+- **Socket-Activated Docker (`docker.socket`)**: `docker.service` MUST remain disabled at boot (`systemctl disable docker.service && systemctl enable docker.socket`) so daily coding sessions consume zero idle container daemon memory until `docker` is invoked.
+- **No Secrets or Host Artifacts**: Never bake SSH private keys, `.env` files, or `/etc/resolv.conf` into the rootfs archive.
+
+## Required Skills
+
+- **Governance & CI**: `router-architect`, `readme-architect`, `ci-workflow-architect`.

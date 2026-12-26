@@ -4,7 +4,7 @@ Layer-3 WSL2 Distribution-as-Code package producing `tupynambalucas-dev.wsl` on 
 
 ---
 
-## Pre-Installed Toolchain Matrix
+## 1. Pre-Installed Toolchain Matrix
 
 | Component             | Version / Configuration                              | Purpose                                                     |
 | :-------------------- | :--------------------------------------------------- | :---------------------------------------------------------- |
@@ -19,7 +19,7 @@ Layer-3 WSL2 Distribution-as-Code package producing `tupynambalucas-dev.wsl` on 
 
 ---
 
-## First-Boot OOBE & Windows Terminal Profile
+## 2. First-Boot OOBE & Windows Terminal Profile
 
 On first launch (`wsl --install tupynambalucas-dev`), `/etc/wsl-distribution.conf` executes `/etc/oobe.sh` and registers `/usr/lib/wsl/terminal-profile.json`:
 
@@ -29,7 +29,7 @@ On first launch (`wsl --install tupynambalucas-dev`), `/etc/wsl-distribution.con
 
 ---
 
-## Local Build & Verification
+## 3. Local Build & Verification
 
 ```bash
 mkdir -p output
@@ -41,7 +41,7 @@ mv output/tupynambalucas-dev.tar.gz output/tupynambalucas-dev.wsl
 
 ---
 
-## Navigation
+## 4. Navigation
 
 - [WSL2 Distributions Subsystem (`../README.md`)](../README.md)
 - [Cluster Kubernetes Distribution (`../cluster/README.md`)](../cluster/README.md)

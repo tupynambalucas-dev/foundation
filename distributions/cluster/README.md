@@ -4,7 +4,7 @@ Layer-3 WSL2 Distribution-as-Code package extending [`tupynambalucas-dev`](../ba
 
 ---
 
-## Kubernetes & Cloud-Native Toolchain Matrix
+## 1. Kubernetes & Cloud-Native Toolchain Matrix
 
 | Tool                    | Version                  | Purpose                                                                          |
 | :---------------------- | :----------------------- | :------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Layer-3 WSL2 Distribution-as-Code package extending [`tupynambalucas-dev`](../ba
 
 ---
 
-## Kernel Tuning (`etc/sysctl.d/99-kubernetes.conf`)
+## 2. Kernel Tuning (`etc/sysctl.d/99-kubernetes.conf`)
 
 | Parameter                       | Value     | Rationale                                                                    |
 | :------------------------------ | :-------- | :--------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ Layer-3 WSL2 Distribution-as-Code package extending [`tupynambalucas-dev`](../ba
 
 ---
 
-## Windows Terminal Profile (`Admin` Profile Inheritance)
+## 3. Windows Terminal Profile (`Admin` Profile Inheritance)
 
 `tupynambalucas-dev-cluster` inherits 100% of the visual identity from the developer's `Admin` Windows Terminal profile:
 
@@ -40,7 +40,7 @@ Layer-3 WSL2 Distribution-as-Code package extending [`tupynambalucas-dev`](../ba
 
 ---
 
-## Navigation
+## 4. Navigation
 
 - [WSL2 Distributions Subsystem (`../README.md`)](../README.md)
 - [Base Developer Distribution (`../base/README.md`)](../base/README.md)

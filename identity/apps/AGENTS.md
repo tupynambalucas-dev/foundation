@@ -25,7 +25,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 - **Schema & Compiler Consumer**: [`../core/src/compilers.ts`](../core/src/compilers.ts) validates every `app.config.ts` via `defineApp()` and projects clean provider-native JSON manifests via `@tupynambalucas-dev/identity-apps`.
 - **Scope Prefix Taxonomy**: `org-` (organizational), `saas-` (commercial product), `client-` (B2B client), `oss-` (open source), `dev` (`developer-tools` workstation exception).
 
-## App Catalog Navigation (Manifests & Technical Specs)
+## Navigation Table
 
 |     Provider     | App Slug            | Immutable ID / Identifier          | Manifest                                                          | Technical Spec                                            |
 | :--------------: | :------------------ | :--------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------- |
@@ -42,7 +42,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 |   **Discord**    | `org-ops`           | App `1581000517096570933` (Tier 3) | [`app.config.ts`](./discord/org-ops/app.config.ts)                | [`README.md`](./discord/org-ops/README.md)                |
 |     **Meta**     | `org-meta`          | Graph API `v21.0` (Tenant Zero)    | [`app.config.ts`](./meta/org-meta/app.config.ts)                  | [`README.md`](./meta/org-meta/README.md)                  |
 
-## Provider-Specific Non-Inferable Guardrails
+## Operational & Security Guardrails
 
 - **GitHub**: `github.name <= 34` chars, never ends with `-bot`; forbid `"installation"`/`"installation_repositories"` in `default_events` and `"team_discussions"` in `default_permissions`; preserve Separation of Duties (`org-automation` opens PRs, `org-guardian` approves PRs, `org-manager` governs org).
 - **Discord**: `discord.app_name` strictly **2–32 chars**; `team_id` pinned to `1582260665576587364`; `public_bot: false` requires clearing default install links (`integration_types_config: {"0": {}}`) before toggling OFF; restrict `ADMINISTRATOR` exclusively to Tier 1 `org-comms` (`19099617980159`) and forbid admin/guild/role perms on `org-community` (`19028852730944`, `GUILD_MEMBERS` only) and `org-ops` (`2147568640`, HTTP Interactions Ed25519).

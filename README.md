@@ -4,7 +4,7 @@ Sovereign enterprise monorepo hosting WSL2 Distribution-as-Code (`.wsl` Modern D
 
 ---
 
-## Architecture Overview
+## 1. Architecture Overview
 
 `foundation` consolidates developer workstation provisioning, WSL2 operating system images, cryptographic machine identities, and edge identity services into a single pnpm/Turborepo monorepo governed by **Domain-Driven Design (DDD)**, **Feature-Sliced Design (FSD)**, **SOLID**, and **Clean Root** principles:
 
@@ -55,7 +55,7 @@ foundation/
 
 ---
 
-## Subsystems & Navigation
+## 2. Subsystems & Navigation
 
 | Layer | Bounded Context / Workspace | Scope / Package                                 | Documentation                                                            | Agent Context                                                            | Responsibilities                                                                                                                   |
 | :---: | :-------------------------- | :---------------------------------------------- | :----------------------------------------------------------------------- | :----------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,7 +80,7 @@ foundation/
 
 ---
 
-## Environment & Secret Governance
+## 3. Environment & Secret Governance
 
 1. **Zero-Disk-PEM Machine Identity Vaulting**: GitHub App RSA private keys are minted via the fail-closed Cloudflare Access Manifest Flow (`https://identity-portal.tupynambalucas.dev/api/github/provision`) and stored directly in Infisical Cloud (`/governance`, `/delivery`, `/protection`, `/workstation`). Ephemeral tokens are minted natively via `actions/create-github-app-token` in CI and Web Crypto inside Cloudflare Workflows.
 2. **Zero-Key Duplication Across WSL2 & Windows Host**: WSL2 distributions bridge the Windows host's `~/.ssh` keys and `~/.gitconfig-tupynambalucas-dev` on first boot via OOBE provisioning with dynamic Windows drive resolution (`wslpath -u`).
@@ -88,7 +88,7 @@ foundation/
 
 ---
 
-## Getting Started
+## 4. Getting Started
 
 ### Prerequisites
 
@@ -106,7 +106,7 @@ pnpm test
 
 ---
 
-## Development & Pipeline Scripts
+## 5. Development & Pipeline Scripts
 
 | Command                          | Description                                                                       |
 | :------------------------------- | :-------------------------------------------------------------------------------- |
@@ -119,7 +119,7 @@ pnpm test
 
 ---
 
-## Governance & Contributing Standards
+## 6. Governance & Contributing Standards
 
 - **Branching Model**: Single-Branch GitHub Flow on `main` using Conventional Commit branch prefixes (`feat/`, `fix/`, `docs/`, `chore/`, `refactor/`).
 - **Cryptographic Signatures**: All Git commits and annotated tags MUST be signed with SSH: `git commit -S -m "..."`.
@@ -129,7 +129,7 @@ pnpm test
 
 ---
 
-## License
+## 7. License
 
 Licensed under the Apache License, Version 2.0. See [Apache License 2.0](./LICENSE).
 

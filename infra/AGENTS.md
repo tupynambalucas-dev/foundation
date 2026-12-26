@@ -28,6 +28,10 @@ cd infra/gcp && tofu fmt -check -diff -recursive && tofu init -backend=false -in
 - NEVER commit `.tfstate`, `.tfvars` with secrets, or Service Account JSON keys.
 - NEVER weaken `attribute_condition` in `gcp/wif.tf` to mutable repository names; keep immutable numeric `repository_owner_id` and `repository_id`.
 
+## Architectural Plans & Dual-Storage Matrix
+
+- Active plans reside under `../.agents/plans/{pending,backlog,completed,superseded}/` in `pt-BR` and stay mirrored in Dual-Storage.
+
 ## Required Skills
 
 - **Atelier & GitHub**: `router-architect`, `ci-workflow-architect`, `readme-architect`.

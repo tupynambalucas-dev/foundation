@@ -4,7 +4,7 @@ Layer-2 bounded context hosting sovereign developer CLI extensions and workflow 
 
 ---
 
-## Packages
+## 1. Packages
 
 | Package      | Scope                                  | Documentation                          | Agent Context                          | Responsibility                                                                                                            |
 | :----------- | :------------------------------------- | :------------------------------------- | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
@@ -12,7 +12,7 @@ Layer-2 bounded context hosting sovereign developer CLI extensions and workflow 
 
 ---
 
-## Governance & Context
+## 2. Governance & Context
 
 - [Root Monorepo README](../README.md)
 - [Extensions Context Router](./AGENTS.md)

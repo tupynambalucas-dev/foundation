@@ -43,6 +43,10 @@ node --test identity/directory/sync-groups.test.mjs
 - NEVER edit `apps/src/descriptions.generated.ts` manually; modify `apps/<provider>/<slug>/{app.config.ts,description.md}` and run `pnpm --filter @tupynambalucas-dev/identity-apps build`.
 - NEVER invoke `.bind()` on Cloudflare Workers `RpcStub` bindings (`this.env.NOTIFICATIONS.dispatchAlert`).
 
+## Architectural Plans & Dual-Storage Matrix
+
+- Active plans reside under `../.agents/plans/{pending,backlog,completed,superseded}/` in `pt-BR` and stay mirrored in Dual-Storage.
+
 ## Required Skills
 
 - **Identity Plugin (`@tupynambalucas-dev/plugin-identity`)**: `app-manifest-architect`, `github-app-operator`, `discord-app-operator`, `gcloud-app-operator`, `identity-portal-dev`, `identity-pr-gates`.
