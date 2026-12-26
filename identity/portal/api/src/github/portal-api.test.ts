@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
 import {
-  AllAppsDriftResponseSchema,
-  AppDriftReportSchema,
-  AppsStatusResponseSchema,
   AUTHORIZED_BOT_LOGINS,
   AUTHORIZED_BOT_USER_IDS,
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
   GUARDIAN_BOT_USER_IDS,
   PORTAL_APPS_CATALOG,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-apps';
+import { describe, it } from 'node:test';
+import {
+  AllAppsDriftResponseSchema,
+  AppDriftReportSchema,
+  AppsStatusResponseSchema,
+} from '@tupynambalucas-dev/identity-core';
 import type { PortalEnv, PrGateParams } from '../types';
 import { handleTurnstileVerify } from '../security/turnstile';
 import { handleAppsStatus } from './apps-status';

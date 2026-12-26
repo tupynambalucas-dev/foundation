@@ -1,4 +1,4 @@
-import type { IAppsStatusResponse } from '@tupynambalucas-dev/identity-portal-core';
+import type { IAppsStatusResponse } from '@tupynambalucas-dev/identity-core';
 import type { PortalEnv } from '../types';
 import { evaluateAllTiers, type EvaluateDriftOptions } from './drift';
 
@@ -30,9 +30,7 @@ export async function handleAppsStatus(
   }
 
   const options: EvaluateDriftOptions =
-    typeof fetcherOrOptions === 'function'
-      ? { fetcher: fetcherOrOptions }
-      : fetcherOrOptions || {};
+    typeof fetcherOrOptions === 'function' ? { fetcher: fetcherOrOptions } : fetcherOrOptions || {};
 
   const { checkedAt, results } = await evaluateAllTiers(env, options);
   const payload: IAppsStatusResponse = {

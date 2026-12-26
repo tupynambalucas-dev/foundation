@@ -2,8 +2,8 @@ import {
   DISCORD_APP_TIERS,
   GITHUB_APP_TIERS,
   GITHUB_MANIFESTS_BY_SLUG,
-  type IGitHubAppTierSpec,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-apps';
+import { type IGitHubAppTierSpec } from '@tupynambalucas-dev/identity-core';
 import { reconcileDiscordApplication, resolveDiscordBotToken } from '../discord/drift';
 import type { AppDriftPointerAlert, PortalEnv } from '../types';
 import { evaluateAllTiers, resolveTierCredentials, type EvaluateDriftOptions } from './drift';

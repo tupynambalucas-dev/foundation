@@ -6,6 +6,6 @@
     "ignoreDeprecations": "6.0",
     "types": ["node"]
   },
-  "references": [{ "path": "../core" }],
+  "references": [{ "path": "../../core" }, { "path": "../../apps" }],
   "include": ["src", "worker-configuration.d.ts"]
 }

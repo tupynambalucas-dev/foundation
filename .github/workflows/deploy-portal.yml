@@ -5,8 +5,9 @@ on:
     branches:
       - main
     paths:
-      - 'identity/portal/**'
+      - 'identity/core/**'
       - 'identity/apps/**'
+      - 'identity/portal/**'
       - '.github/workflows/deploy-portal.yml'
   workflow_dispatch:
 
@@ -35,11 +36,12 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Shared Core & Web Frontend (React + Vite)
+      - name: Build Shared Core, Apps Catalog & Web Frontend (React + Vite)
         env:
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: |
-          pnpm --filter @tupynambalucas-dev/identity-portal-core build
+          pnpm --filter @tupynambalucas-dev/identity-core build
+          pnpm --filter @tupynambalucas-dev/identity-apps build
           pnpm --filter @tupynambalucas-dev/identity-portal-web build
 
       - name: Test & Typecheck Edge Worker API
@@ -80,9 +82,9 @@ jobs:
             echo "NOTIFICATIONS_API_KEY secret is not configured; skipping edge notification."
             exit 0
           fi
-          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD -- 'identity/apps/*/*/manifest.json' 'identity/apps/*/*/description.md' || true)
+          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD -- 'identity/apps/*/*/app.config.ts' 'identity/apps/*/*/description.md' || true)
           if [ -z "$CHANGED_FILES" ]; then
-            echo "No app manifest or description changes detected."
+            echo "No app config or description changes detected."
             exit 0
           fi
 
@@ -97,11 +99,7 @@ jobs:
             fi
             SEEN_APPS[$key]=1
 
-            manifest_path="identity/apps/${provider}/${slug}/manifest.json"
-            app_name="$slug"
-            if [ -f "$manifest_path" ]; then
-              app_name=$(node -e "const m = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(m.github?.name || m.discord?.app_name || m.gcloud?.app_name || m.meta?.app_name || m.name || process.argv[2]);" "$manifest_path" "$slug")
-            fi
+            app_name=$(node -e "import('./identity/apps/dist/src/index.js').then((m) => { const r = m.PORTAL_APPS_CATALOG.find((a) => a.slug === process.argv[1]); console.log(r?.name || process.argv[1]); })" "$slug")
 
             payload=$(node -e "console.log(JSON.stringify({ provider: process.argv[1], appSlug: process.argv[2], appName: process.argv[3], driftCount: 1, severity: 'warning', trigger: 'manifest-push', portalDriftUrl: 'https://identity-portal.tupynambalucas.dev/apps/' + encodeURIComponent(process.argv[2]) + '/drift' }))" "$provider" "$slug" "$app_name")
 

@@ -1,11 +1,11 @@
+import { OAUTH_APP_SPECS } from '@tupynambalucas-dev/identity-apps';
 import {
-  OAUTH_APP_SPECS,
   type AppLiveState,
   type IAppDriftDiffItem,
   type IAppDriftReport,
   type IAppLiveStatus,
   type IGitHubOAuthAppSpec,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-core';
 import type { PortalEnv } from '../types';
 
 export interface LiveCloudflareIdpPayload {

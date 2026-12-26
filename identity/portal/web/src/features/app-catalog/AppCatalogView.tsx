@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { ProviderType } from '@tupynambalucas-dev/identity-portal-core';
+import type { ProviderType } from '@tupynambalucas-dev/identity-core';
 import { APPS_DATA } from '@/domains/apps/apps.data';
 import { useLiveAppStatus } from '@/domains/apps/hooks/useLiveAppStatus';
 import { AppCard } from './AppCard';

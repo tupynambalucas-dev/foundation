@@ -1,9 +1,6 @@
+import { GUARDIAN_BOT_LOGINS, GUARDIAN_BOT_USER_IDS } from '@tupynambalucas-dev/identity-apps';
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
-import {
-  GUARDIAN_BOT_LOGINS,
-  GUARDIAN_BOT_USER_IDS,
-} from '@tupynambalucas-dev/identity-portal-core';
 import type { GateOutcome, PortalEnv, PrGateEvaluationResult, PrGateParams } from '../types';
 import {
   evaluateBotFileConfinement,

@@ -3,7 +3,7 @@ import {
   AppsStatusResponseSchema,
   type IAppRecord,
   PORTAL_API_ROUTES,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-core';
 
 const LIVE_STATUS_PROVIDERS = new Set(['github', 'discord', 'meta']);
 

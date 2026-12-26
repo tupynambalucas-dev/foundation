@@ -137,10 +137,17 @@ export async function mintInstallationToken(params: {
   appId: string;
   installationId: string;
   privateKeyBase64: string;
-  repositories: string[];
+  repositories?: string[];
+  permissions?: Record<string, string>;
 }): Promise<string> {
-  const sortedRepos = [...params.repositories].sort().join(',');
-  const cacheKey = `${params.appId}:${params.installationId}:${sortedRepos}`;
+  const sortedRepos = params.repositories ? [...params.repositories].sort().join(',') : '*';
+  const sortedPerms = params.permissions
+    ? Object.entries(params.permissions)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => `${k}:${v}`)
+        .join(',')
+    : '*';
+  const cacheKey = `${params.appId}:${params.installationId}:${sortedRepos}:${sortedPerms}`;
   const nowMs = Date.now();
   const cached = installationTokenCache.get(cacheKey);
   if (cached && cached.expiresAtMs > nowMs) {
@@ -148,6 +155,13 @@ export async function mintInstallationToken(params: {
   }
 
   const jwt = await signGitHubAppJwt(params.appId, params.privateKeyBase64);
+  const bodyPayload: Record<string, unknown> = {};
+  if (params.repositories && params.repositories.length > 0) {
+    bodyPayload.repositories = params.repositories;
+  }
+  if (params.permissions && Object.keys(params.permissions).length > 0) {
+    bodyPayload.permissions = params.permissions;
+  }
   const response = await fetch(
     `https://api.github.com/app/installations/${params.installationId}/access_tokens`,
     {
@@ -159,9 +173,7 @@ export async function mintInstallationToken(params: {
         'User-Agent': 'tupynambalucas-identity-portal/1.0',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        repositories: params.repositories,
-      }),
+      body: JSON.stringify(bodyPayload),
     }
   );
 

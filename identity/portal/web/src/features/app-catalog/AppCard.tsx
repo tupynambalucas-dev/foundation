@@ -1,5 +1,5 @@
 import React from 'react';
-import type { IAppRecord } from '@tupynambalucas-dev/identity-portal-core';
+import type { IAppRecord } from '@tupynambalucas-dev/identity-core';
 import { Badge } from '@/shared/ui/Badge';
 import { Link } from '@/shared/router/useRouter';
 import { KeyIcon, ServerIcon, CloudIcon, ArrowRightIcon } from '@/shared/ui/Icons';

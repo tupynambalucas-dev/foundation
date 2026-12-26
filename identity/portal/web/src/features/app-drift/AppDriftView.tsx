@@ -4,7 +4,7 @@ import {
   AppDriftReportSchema,
   PORTAL_API_ROUTES,
   type IAppDriftReport,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-core';
 import { APPS_DATA } from '@/domains/apps/apps.data';
 import { Link } from '@/shared/router/useRouter';
 import { Badge } from '@/shared/ui/Badge';

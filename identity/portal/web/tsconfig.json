@@ -10,6 +10,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "references": [{ "path": "../core" }],
+  "references": [{ "path": "../../core" }, { "path": "../../apps" }],
   "include": ["src"]
 }

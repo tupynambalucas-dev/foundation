@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
+import { PORTAL_APPS_CATALOG } from '@tupynambalucas-dev/identity-apps';
 import { renderToString } from 'react-dom/server';
 import {
   DATA_DELETION_CONTENT,
-  PORTAL_APPS_CATALOG,
   PRIVACY_CONTENT,
   TERMS_CONTENT,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-core';
 import App from '../src/App';
 
 interface PrerenderTarget {

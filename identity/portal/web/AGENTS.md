@@ -14,7 +14,7 @@ Layer-3 context router for `@tupynambalucas-dev/identity-portal-web`, the React 
 
 ```bash
 # Ensure core registry is built first, then compile + prerender SSG HTML routes
-pnpm --filter @tupynambalucas-dev/identity-portal-core build
+pnpm --filter @tupynambalucas-dev/identity-core build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build
 
 # Typecheck runtime src/ and SSG prerender script
@@ -27,7 +27,7 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web dev
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Pure FSD Frontend (`src/`)**: Strictly partitioned into `domains/` (catalog state & live status hooks), `features/` (interactive pages & app detail views), and `shared/` (domain-agnostic UI & router).
-- **Unidirectional FSD Imports**: `features/` -> `domains/` -> `shared/` (plus `@tupynambalucas-dev/identity-portal-core`). NEVER import from `../api/`.
+- **Unidirectional FSD Imports**: `features/` -> `domains/` -> `shared/` (plus `@tupynambalucas-dev/identity-core`). NEVER import from `../api/`.
 - **Build-Time SSG Prerendering (`scripts/prerender.ts`)**: `pnpm build` runs `tsc -b && vite build && tsx ./scripts/prerender.ts`, emitting static HTML routes (`/`, `/privacy`, `/terms`, `/data-deletion`, `/apps/<slug>`) so crawlers and OAuth/Meta/Discord/Google compliance reviewers receive full HTML without JavaScript execution.
 - **Live Status Hydration (`useLiveAppStatus`)**: Hydrates `PORTAL_APPS_CATALOG` from `GET /api/apps/status`, automatically flagging unprovisioned GitHub Apps with a Zero Trust `/api/github/provision?tier=<slug>` action link.
 - **Static Assets Output**: Emits `dist/`, bound by `../api/wrangler.jsonc` (`assets.directory: "../web/dist"`), with edge security headers in `public/_headers`.

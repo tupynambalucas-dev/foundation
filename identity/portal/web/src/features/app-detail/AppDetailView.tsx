@@ -1,5 +1,5 @@
 import React from 'react';
-import { DISCORD_APP_TIERS } from '@tupynambalucas-dev/identity-portal-core';
+import { DISCORD_APP_TIERS } from '@tupynambalucas-dev/identity-apps';
 import { APPS_DATA } from '@/domains/apps/apps.data';
 import { useLiveAppStatus } from '@/domains/apps/hooks/useLiveAppStatus';
 import { Badge } from '@/shared/ui/Badge';

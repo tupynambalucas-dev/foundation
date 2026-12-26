@@ -3,7 +3,7 @@ import {
   GITHUB_ORG_SLUG,
   InstallationWebhookPayloadSchema,
   PullRequestWebhookPayloadSchema,
-} from '@tupynambalucas-dev/identity-portal-core';
+} from '@tupynambalucas-dev/identity-core';
 import type { PortalEnv, PrGateParams } from '../types';
 import { buildWorkflowInstanceId, verifyGitHubWebhookSignature } from './signature';
 
