@@ -22,8 +22,20 @@ variable "github_org" {
   default     = "tupynambalucas-dev"
 }
 
+variable "github_org_id" {
+  description = "Immutable numeric GitHub organization ID for tupynambalucas-dev."
+  type        = string
+  default     = "332373852"
+}
+
 variable "foundation_repo" {
   description = "GitHub repository authorized for Workload Identity Federation."
   type        = string
   default     = "tupynambalucas-dev/foundation"
+}
+
+variable "foundation_repo_id" {
+  description = "Immutable numeric GitHub repository ID for tupynambalucas-dev/foundation."
+  type        = string
+  default     = "1441056568"
 }
