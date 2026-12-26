@@ -20,7 +20,7 @@
     "prebuild": "pnpm run embed:descriptions",
     "build": "tsc -b",
     "pretypecheck": "pnpm run embed:descriptions",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@tupynambalucas-dev/identity-core": "workspace:*"
