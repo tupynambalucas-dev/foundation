@@ -56,3 +56,6 @@ Thumbs.db
 
 # Local CLI Caches
 .cloudflare/
+
+# Generated App Descriptions Bundle
+identity/apps/src/descriptions.generated.ts

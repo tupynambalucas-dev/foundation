@@ -49,7 +49,7 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Scope Matrix
 
-All 5 permissions declared in [`manifest.json`](./manifest.json) (`bitfield: 2147568640`) enforce the smallest viable read/reply footprint:
+All 5 permissions declared in [`app.config.ts`](./app.config.ts) (`bitfield: 2147568640`) enforce the smallest viable read/reply footprint:
 
 | Permission                 | Operational Rationale                                                |
 | :------------------------- | :------------------------------------------------------------------- |
@@ -87,6 +87,6 @@ org-ops/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

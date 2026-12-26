@@ -6,9 +6,9 @@ Layer-3 declarative Single Source of Truth (SSOT) catalog storing Zod-validated 
 
 ## 1. Overview & 3-File App Anatomy
 
-Every application under `apps/{github,gcloud,discord,meta}/<slug>/` strictly follows the **3-File App Anatomy** validated at build time by [`@tupynambalucas-dev/identity-portal-core`](../portal/core/README.md) (`scripts/generate-registry.ts`):
+Every application under `apps/{github,gcloud,discord,meta}/<slug>/` strictly follows the **3-File App Anatomy** validated at build time by [`@tupynambalucas-dev/identity-core`](../core/README.md) (`scripts/generate-registry.ts`):
 
-1. **`manifest.json`**: Unified Zod v4 contract (`UnifiedAppManifestSchema`) discriminated by `"provider": "github" | "gcloud" | "discord" | "meta"` and `"scope": "org" | "saas" | "client" | "oss" | "dev"`.
+1. **`app.config.ts`**: Unified Zod v4 contract (`UnifiedAppManifestSchema`) discriminated by `"provider": "github" | "gcloud" | "discord" | "meta"` and `"scope": "org" | "saas" | "client" | "oss" | "dev"`.
 2. **`description.md`**: Canonical GFM Markdown description (`en-US`, zero emojis) prefixed with `<!-- portal-summary: ... -->` for SSG cards and `<meta name="description">`.
 3. **`README.md`**: Archetype D technical specification detailing operational role, runtime flow, vault custody, permission/scope rationale, and security boundaries.
 
@@ -20,18 +20,18 @@ Legacy `portal.json`, `scopes.json`, `app-config.json`, and Layer-4+ per-app `AG
 
 |     Provider     | App Name                         | Tier / Plane                  | Technical Spec                                            | Manifest                                                          | Primary Consumers                                   |
 | :--------------: | :------------------------------- | :---------------------------- | :-------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------- |
-|    **GitHub**    | `tupynambalucas-org-manager`     | Tier 1 — Executive Governance | [`README.md`](./github/org-manager/README.md)             | [`manifest.json`](./github/org-manager/manifest.json)             | `mcp-github-governance`                             |
-|    **GitHub**    | `tupynambalucas-org-automation`  | Tier 2A — CI/CD Delivery      | [`README.md`](./github/org-automation/README.md)          | [`manifest.json`](./github/org-automation/manifest.json)          | GitHub Actions, `mcp-github-delivery`               |
-|    **GitHub**    | `tupynambalucas-org-guardian`    | Tier 2B — 7-Gate Protection   | [`README.md`](./github/org-guardian/README.md)            | [`manifest.json`](./github/org-guardian/manifest.json)            | `identity/portal/api`, `mcp-github-governance`      |
-|    **GitHub**    | `tupynambalucas-org-directory`   | Tier 2C — Directory Sync OIDC | [`README.md`](./github/org-directory/README.md)           | [`manifest.json`](./github/org-directory/manifest.json)           | `sync-identity-groups.yml` (`identity/directory`)   |
-|    **GitHub**    | `tupynambalucas-developer-tools` | Tier 3 — Workstation OAuth    | [`README.md`](./github/developer-tools/README.md)         | [`manifest.json`](./github/developer-tools/manifest.json)         | `extensions/gh-tl`, developer workstations          |
-| **GitHub OAuth** | `Cloudflare Access (GitHub SSO)` | OAuth App — Zero Trust IdP    | [`README.md`](./github-oauth/cloudflare-access/README.md) | [`manifest.json`](./github-oauth/cloudflare-access/manifest.json) | Cloudflare Zero Trust Access                        |
-| **Google Cloud** | `tupynambalucas-org-sso`         | Tier-0 SSO & WIF Federation   | [`README.md`](./gcloud/org-sso/README.md)                 | [`manifest.json`](./gcloud/org-sso/manifest.json)                 | Cloudflare Access, `sync-identity-groups`, OpenTofu |
-| **Google Cloud** | `tupynambalucas-org-workspace`   | Service Account (Workspace)   | [`README.md`](./gcloud/org-workspace/README.md)           | [`manifest.json`](./gcloud/org-workspace/manifest.json)           | `agent-mesh/gwork`, `appsheet`, `gcp`               |
-|   **Discord**    | `tupynambalucas-org-comms`       | Tier 1 — REST Control Plane   | [`README.md`](./discord/org-comms/README.md)              | [`manifest.json`](./discord/org-comms/manifest.json)              | `@tupynambalucas-dev/mcp-discord`                   |
-|   **Discord**    | `tupynambalucas-org-community`   | Tier 2 — Member Lifecycle     | [`README.md`](./discord/org-community/README.md)          | [`manifest.json`](./discord/org-community/manifest.json)          | `platform/communications/discord`                   |
-|   **Discord**    | `tupynambalucas-org-ops`         | Tier 3 — HTTP Interactions    | [`README.md`](./discord/org-ops/README.md)                | [`manifest.json`](./discord/org-ops/manifest.json)                | `platform/communications/discord`                   |
-|     **Meta**     | `tupynambalucas-org-meta`        | Meta Business (Graph v21.0)   | [`README.md`](./meta/org-meta/README.md)                  | [`manifest.json`](./meta/org-meta/manifest.json)                  | `platform/communications/meta`, `mcp-meta`          |
+|    **GitHub**    | `tupynambalucas-org-manager`     | Tier 1 — Executive Governance | [`README.md`](./github/org-manager/README.md)             | [`app.config.ts`](./github/org-manager/app.config.ts)             | `mcp-github-governance`                             |
+|    **GitHub**    | `tupynambalucas-org-automation`  | Tier 2A — CI/CD Delivery      | [`README.md`](./github/org-automation/README.md)          | [`app.config.ts`](./github/org-automation/app.config.ts)          | GitHub Actions, `mcp-github-delivery`               |
+|    **GitHub**    | `tupynambalucas-org-guardian`    | Tier 2B — 7-Gate Protection   | [`README.md`](./github/org-guardian/README.md)            | [`app.config.ts`](./github/org-guardian/app.config.ts)            | `identity/portal/api`, `mcp-github-governance`      |
+|    **GitHub**    | `tupynambalucas-org-directory`   | Tier 2C — Directory Sync OIDC | [`README.md`](./github/org-directory/README.md)           | [`app.config.ts`](./github/org-directory/app.config.ts)           | `sync-identity-groups.yml` (`identity/directory`)   |
+|    **GitHub**    | `tupynambalucas-developer-tools` | Tier 3 — Workstation OAuth    | [`README.md`](./github/developer-tools/README.md)         | [`app.config.ts`](./github/developer-tools/app.config.ts)         | `extensions/gh-tl`, developer workstations          |
+| **GitHub OAuth** | `Cloudflare Access (GitHub SSO)` | OAuth App — Zero Trust IdP    | [`README.md`](./github-oauth/cloudflare-access/README.md) | [`app.config.ts`](./github-oauth/cloudflare-access/app.config.ts) | Cloudflare Zero Trust Access                        |
+| **Google Cloud** | `tupynambalucas-org-sso`         | Tier-0 SSO & WIF Federation   | [`README.md`](./gcloud/org-sso/README.md)                 | [`app.config.ts`](./gcloud/org-sso/app.config.ts)                 | Cloudflare Access, `sync-identity-groups`, OpenTofu |
+| **Google Cloud** | `tupynambalucas-org-workspace`   | Service Account (Workspace)   | [`README.md`](./gcloud/org-workspace/README.md)           | [`app.config.ts`](./gcloud/org-workspace/app.config.ts)           | `agent-mesh/gwork`, `appsheet`, `gcp`               |
+|   **Discord**    | `tupynambalucas-org-comms`       | Tier 1 — REST Control Plane   | [`README.md`](./discord/org-comms/README.md)              | [`app.config.ts`](./discord/org-comms/app.config.ts)              | `@tupynambalucas-dev/mcp-discord`                   |
+|   **Discord**    | `tupynambalucas-org-community`   | Tier 2 — Member Lifecycle     | [`README.md`](./discord/org-community/README.md)          | [`app.config.ts`](./discord/org-community/app.config.ts)          | `platform/communications/discord`                   |
+|   **Discord**    | `tupynambalucas-org-ops`         | Tier 3 — HTTP Interactions    | [`README.md`](./discord/org-ops/README.md)                | [`app.config.ts`](./discord/org-ops/app.config.ts)                | `platform/communications/discord`                   |
+|     **Meta**     | `tupynambalucas-org-meta`        | Meta Business (Graph v21.0)   | [`README.md`](./meta/org-meta/README.md)                  | [`app.config.ts`](./meta/org-meta/app.config.ts)                  | `platform/communications/meta`, `mcp-meta`          |
 
 ---
 
@@ -51,7 +51,7 @@ Legacy `portal.json`, `scopes.json`, `app-config.json`, and Layer-4+ per-app `AG
 
 ```bash
 # Validate all manifests against Zod v4 and regenerate registry.generated.ts
-pnpm --filter @tupynambalucas-dev/identity-portal-core build
+pnpm --filter @tupynambalucas-dev/identity-core build
 
 # Run portal API drift/reconcile tests and rebuild SSG pages
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
@@ -65,5 +65,5 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 - [Declarative App Catalog Context Router](./AGENTS.md)
 - [Identity Subsystem Documentation](../README.md)
 - [Identity Subsystem Context Router](../AGENTS.md)
-- [Portal Core Registry Codegen](../portal/core/README.md)
+- [Portal Core Registry Codegen](../core/README.md)
 - [License](../../LICENSE): Apache License 2.0

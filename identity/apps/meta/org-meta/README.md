@@ -46,7 +46,7 @@ Primary consumers and operational use cases:
 
 ## 4. Allowed vs. Forbidden Permissions Matrix
 
-Permissions declared in [`manifest.json`](./manifest.json) enforce strict least privilege for outbound HSM and editorial publishing:
+Permissions declared in [`app.config.ts`](./app.config.ts) enforce strict least privilege for outbound HSM and editorial publishing:
 
 | Permission                           |    Status     | Operational Rationale                                                                    |
 | :----------------------------------- | :-----------: | :--------------------------------------------------------------------------------------- |
@@ -87,6 +87,6 @@ org-meta/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

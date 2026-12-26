@@ -1,5 +1,3 @@
-<!-- portal-summary: Sovereign organizational governance, corporate security auditing, RBAC, branch protection rulesets, and team synchronization. -->
-
 ### Sovereign Organizational Governance & Machine Identity Operator
 
 `tupynambalucas-org-manager` is the Tier-1 executive machine identity for `tupynambalucas-dev`, providing automated organizational governance, team RBAC orchestration, custom properties, ruleset administration, and security posture auditing.

@@ -1,5 +1,3 @@
-<!-- portal-summary: CI/CD execution and delivery plane for hermetic testing, container packaging, package publishing, and automated release PRs. -->
-
 ### Autonomous CI/CD Delivery & Release Automation Identity
 
 `tupynambalucas-org-automation` is the Tier-2A headless execution and delivery identity for `tupynambalucas-dev`, driving continuous integration, automated releases, package publishing, and build attestations across all sovereign repositories.

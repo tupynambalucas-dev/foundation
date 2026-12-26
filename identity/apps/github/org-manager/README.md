@@ -45,7 +45,7 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Event Matrix
 
-All 21 permissions declared in [`manifest.json`](./manifest.json) map strictly to the executive Governance Plane (zero code/CI/PR overlap with `org-automation` or `org-guardian`):
+All 21 permissions declared in [`app.config.ts`](./app.config.ts) map strictly to the executive Governance Plane (zero code/CI/PR overlap with `org-automation` or `org-guardian`):
 
 | Permission                       | Access  | Operational Rationale                                                                    |
 | :------------------------------- | :-----: | :--------------------------------------------------------------------------------------- |
@@ -100,6 +100,6 @@ org-manager/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { AppPageSpecSchema, AppTierSchema, ProviderTypeSchema } from './app.schema';
+import {
+  AppPageSpecSchema,
+  AppTierSchema,
+  GitHubAuthenticationStrategySchema,
+  ProviderTypeSchema,
+} from './app.schema';
 
 export const FORBIDDEN_GITHUB_PERMISSIONS = new Set(['team_discussions']);
 export const FORBIDDEN_GITHUB_EVENTS = new Set(['installation', 'installation_repositories']);
@@ -42,6 +47,7 @@ export const GitHubManifestPayloadSchema = z
     redirect_url: z.url().optional(),
     callback_urls: z.array(z.url()).optional(),
     public: z.boolean().optional(),
+    authentication: GitHubAuthenticationStrategySchema.default('private-key'),
     default_permissions: z
       .record(z.string(), z.string())
       .refine(
@@ -215,3 +221,58 @@ export const UnifiedAppManifestSchema = z.discriminatedUnion('provider', [
   MetaAppManifestFileSchema,
 ]);
 export type UnifiedAppManifest = z.infer<typeof UnifiedAppManifestSchema>;
+
+const BaseAppDefinitionFields = {
+  slug: z
+    .string()
+    .min(1)
+    .regex(/^[a-z0-9-]+$/, 'App slug must be lowercase kebab-case.'),
+  scope: AppScopeNamespaceSchema,
+  summary: z.string().min(1).max(400),
+  portal: PortalMetadataSchema.default({}),
+};
+
+export const GitHubAppDefinitionSchema = z.object({
+  ...BaseAppDefinitionFields,
+  provider: z.literal('github'),
+  config: GitHubManifestPayloadSchema,
+});
+export type GitHubAppDefinition = z.infer<typeof GitHubAppDefinitionSchema>;
+
+export const GitHubOAuthAppDefinitionSchema = z.object({
+  ...BaseAppDefinitionFields,
+  provider: z.literal('github-oauth'),
+  config: GitHubOAuthManifestPayloadSchema,
+});
+export type GitHubOAuthAppDefinition = z.infer<typeof GitHubOAuthAppDefinitionSchema>;
+
+export const GCloudAppDefinitionSchema = z.object({
+  ...BaseAppDefinitionFields,
+  provider: z.literal('gcloud'),
+  config: GCloudManifestPayloadSchema,
+});
+export type GCloudAppDefinition = z.infer<typeof GCloudAppDefinitionSchema>;
+
+export const DiscordAppDefinitionSchema = z.object({
+  ...BaseAppDefinitionFields,
+  provider: z.literal('discord'),
+  config: DiscordManifestPayloadSchema,
+});
+export type DiscordAppDefinition = z.infer<typeof DiscordAppDefinitionSchema>;
+
+export const MetaAppDefinitionSchema = z.object({
+  ...BaseAppDefinitionFields,
+  provider: z.literal('meta'),
+  config: MetaManifestPayloadSchema,
+});
+export type MetaAppDefinition = z.infer<typeof MetaAppDefinitionSchema>;
+
+export const UnifiedAppDefinitionSchema = z.discriminatedUnion('provider', [
+  GitHubAppDefinitionSchema,
+  GitHubOAuthAppDefinitionSchema,
+  GCloudAppDefinitionSchema,
+  DiscordAppDefinitionSchema,
+  MetaAppDefinitionSchema,
+]);
+export type UnifiedAppDefinition = z.infer<typeof UnifiedAppDefinitionSchema>;
+export type UnifiedAppDefinitionInput = z.input<typeof UnifiedAppDefinitionSchema>;

@@ -83,6 +83,6 @@ org-sso/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

@@ -1,7 +1,8 @@
 {
   "files": [],
   "references": [
-    { "path": "./identity/portal/core" },
+    { "path": "./identity/core" },
+    { "path": "./identity/apps" },
     { "path": "./identity/portal/web" },
     { "path": "./identity/portal/api" }
   ]

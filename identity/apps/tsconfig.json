@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "noEmit": false,
+    "ignoreDeprecations": "6.0"
+  },
+  "references": [{ "path": "../core" }],
+  "include": ["src", "github", "github-oauth", "gcloud", "discord", "meta"]
+}

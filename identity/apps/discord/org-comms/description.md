@@ -1,5 +1,3 @@
-<!-- portal-summary: Corporate Discord Communications Application managing hybrid server channel topology, RBAC, and scoped webhooks for tupynambalucas.dev via stateless REST API v10. -->
-
 # `tupynambalucas-org-comms`
 
 Corporate machine identity for managing the hybrid `tupynambalucas.dev` Discord server (public `Community` + private `Operations` RBAC) through the `@tupynambalucas-dev/mcp-discord` control plane.

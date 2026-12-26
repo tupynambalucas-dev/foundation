@@ -1,5 +1,3 @@
-<!-- portal-summary: Tier-0 Google Cloud Identity & SSO project hosting the Internal OAuth 2.0 Web Client for Cloudflare Access and keyless GitHub Actions Workload Identity Federation. -->
-
 ### Google Cloud Organizational SSO & Federation (`tupynambalucas-org-sso`)
 
 `tupynambalucas-org-sso` is the Tier-0 organizational identity project (`tupynambalucas-sso`) for `tupynambalucas-dev`, isolating internal `@tupynambalucas.dev` Single Sign-On, Cloud Identity group synchronization, and keyless GitHub Actions OIDC federation inside the `foundation` GCP folder.

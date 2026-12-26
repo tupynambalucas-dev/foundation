@@ -13,6 +13,8 @@ allowBuilds:
 packages:
   - 'distributions'
   - 'virtualization'
+  - 'identity/core'
+  - 'identity/apps'
   - 'identity/portal/*'
   - 'environment'
   - 'extensions/*'

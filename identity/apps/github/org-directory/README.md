@@ -41,7 +41,7 @@ Primary consumer:
 
 ## 4. Permission & Workload Federation Matrix
 
-Permissions declared in [`manifest.json`](./manifest.json) enforce strict read-only access:
+Permissions declared in [`app.config.ts`](./app.config.ts) enforce strict read-only access:
 
 | Permission | Access | Operational Rationale                                                             |
 | :--------- | :----: | :-------------------------------------------------------------------------------- |
@@ -84,6 +84,6 @@ org-directory/
 - [Directory Sync Reconciler](../../../directory/README.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

@@ -1,5 +1,3 @@
-<!-- portal-summary: Protection, audit, and Separation of Duties plane. Evaluates all 7 Quality Gates, SSH signatures, semantic commits, and file confinement for autonomous PR approval. -->
-
 ### Autonomous PR Quality Gate & Security Compliance Guardian
 
 `tupynambalucas-org-guardian` is the Tier-2B protection and verification identity for `tupynambalucas-dev`, independently evaluating all 7 Enterprise Quality Gates via Cloudflare Workflows (`identity-portal.tupynambalucas.dev`) and auditing repository security alerts.

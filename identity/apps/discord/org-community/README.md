@@ -48,7 +48,7 @@ Primary consumers and operational use cases:
 
 ## 4. Permission & Scope Matrix
 
-All 14 permissions declared in [`manifest.json`](./manifest.json) (`bitfield: 19028852730944`) are strictly bounded to community channels and first-line moderation:
+All 14 permissions declared in [`app.config.ts`](./app.config.ts) (`bitfield: 19028852730944`) are strictly bounded to community channels and first-line moderation:
 
 | Permission                                                            | Operational Rationale                                                 |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------- |
@@ -88,6 +88,6 @@ org-community/
 - [Declarative App Catalog Context Router](../../AGENTS.md)
 - [Identity Subsystem Documentation](../../../README.md)
 - [Identity Subsystem Context Router](../../../AGENTS.md)
-- [App Manifest](./manifest.json)
+- [App Manifest](./app.config.ts)
 - [Canonical App Description](./description.md)
 - [License](../../../../LICENSE): Apache License 2.0

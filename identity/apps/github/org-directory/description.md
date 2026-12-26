@@ -1,5 +1,3 @@
-<!-- portal-summary: Keyless OIDC directory sync plane (Tier 2C). Holds strictly read-only organization members access with zero private keys to reconcile GitHub Teams into Google Cloud Identity Groups. -->
-
 ### Keyless OIDC Directory Sync Identity (Read-Only Organization Teams)
 
 `tupynambalucas-org-directory` is the Tier-2C read-only directory synchronization identity for `tupynambalucas-dev`, dedicated exclusively to reading organizational GitHub Team memberships for reconciliation into Google Cloud Identity Free Security Groups (`identity/directory/sync-groups.mjs`).
