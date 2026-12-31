@@ -456,6 +456,7 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
       'administration:write',
       'contents:write',
       'metadata:read',
+      'organization_custom_properties:write',
       'repository_creation:write',
       'repository_custom_properties:write',
     ]);
