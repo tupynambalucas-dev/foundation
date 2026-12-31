@@ -12,7 +12,16 @@ Sovereign Go `gh` CLI extension replacing the legacy Bash menu (`platform/tools/
 
 ---
 
-## 2. Build & Install Locally
+## 2. Installation & Local Development
+
+### Install Precompiled Extension
+
+```bash
+gh extension install tupynambalucas-dev/gh-ssh
+gh extension upgrade ssh
+```
+
+### Build & Install Locally
 
 ```bash
 pnpm build

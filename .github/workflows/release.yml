@@ -194,8 +194,9 @@ jobs:
           ### Host Installation & Automated Onboarding Runbook
 
           \`\`\`powershell
-          # 1. Install or update the GitHub CLI extension
-          gh extension install tupynambalucas-dev/foundation
+          # 1. Install or update the GitHub CLI extensions
+          gh extension install tupynambalucas-dev/gh-tl
+          gh extension install tupynambalucas-dev/gh-ssh
 
           # 2. Automated Host Day-0 Governance (Registry, .wslconfig & Terminal Staging)
           gh tl host prepare
@@ -229,7 +230,7 @@ jobs:
           name: distribution-artifacts
           path: output/
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release (WSL2 Distribution Assets Only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -240,15 +241,68 @@ jobs:
             output/antigravity-home.wsl \
             output/DistributionInfo.json \
             output/tupynambalucas-dev.reg \
-            output/cli-checksums.txt \
-            output/gh-tl-windows-amd64.exe \
-            output/gh-tl-linux-amd64 \
-            output/gh-tl-linux-arm64 \
-            output/gh-tl-darwin-arm64 \
-            output/gh-ssh-windows-amd64.exe \
-            output/gh-ssh-linux-amd64 \
-            output/gh-ssh-linux-arm64 \
-            output/gh-ssh-darwin-arm64 \
             --title "${GITHUB_REF_NAME}" \
             --notes-file output/RELEASE_NOTES.md \
             --verify-tag
+
+  publish-gh-extensions:
+    name: Fan-Out Precompiled GitHub CLI Extension Releases
+    needs: [build-and-package, publish-release]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Discover GitHub CLI extensions
+        id: discover
+        run: |
+          mapfile -t EXTS < <(find extensions -mindepth 2 -maxdepth 2 -name go.mod | awk -F/ '{print $2}' | grep -E '^gh-[a-z0-9][a-z0-9-]*$' | sort)
+          if [ "${#EXTS[@]}" -eq 0 ]; then
+            echo "::error::No extensions/gh-*/go.mod modules discovered."
+            exit 1
+          fi
+          {
+            echo "repos<<EOF"
+            printf '%s\n' "${EXTS[@]}"
+            echo "EOF"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Mint downscoped org-automation token for gh-* repositories
+        id: app_token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID || secrets.CI_BOT_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY || secrets.CI_BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.discover.outputs.repos }}
+          permission-contents: write
+
+      - name: Download Distribution Artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution-artifacts
+          path: output/
+
+      - name: Publish gh-tl release
+        uses: ./.github/actions/publish-gh-extension-release
+        with:
+          extension: gh-tl
+          tag: ${{ github.ref_name }}
+          artifacts-dir: output
+          owner: ${{ github.repository_owner }}
+          token: ${{ steps.app_token.outputs.token }}
+          source-repo: ${{ github.repository }}
+
+      - name: Publish gh-ssh release
+        uses: ./.github/actions/publish-gh-extension-release
+        with:
+          extension: gh-ssh
+          tag: ${{ github.ref_name }}
+          artifacts-dir: output
+          owner: ${{ github.repository_owner }}
+          token: ${{ steps.app_token.outputs.token }}
+          source-repo: ${{ github.repository }}

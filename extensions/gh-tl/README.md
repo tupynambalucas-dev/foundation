@@ -27,7 +27,16 @@ extensions/gh-tl/
 
 ---
 
-## 3. Development Scripts
+## 3. Installation & Development Scripts
+
+### Install Precompiled Extension
+
+```bash
+gh extension install tupynambalucas-dev/gh-tl
+gh extension upgrade tl
+```
+
+### Development Scripts
 
 ```bash
 pnpm --filter @tupynambalucas-dev/foundation-gh-tl lint
