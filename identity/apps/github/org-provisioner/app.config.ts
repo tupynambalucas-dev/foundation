@@ -30,6 +30,7 @@ export default defineApp({
     tier: 'Tier 2',
     secretPrefix: 'PROVISIONER',
     infisicalPath: '/provisioning',
+    fallbackAppId: '6487861',
     page: {
       subtitle: 'Keyless OIDC Repository Provisioning Identity (Distribution Repos)',
       identityType: 'GitHub App (Tier 2D — Repository Provisioning Plane, Zero Private Keys)',
