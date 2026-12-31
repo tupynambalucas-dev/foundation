@@ -9,6 +9,7 @@ import githubOrgManager from '../github/org-manager/app.config';
 import githubOrgAutomation from '../github/org-automation/app.config';
 import githubOrgGuardian from '../github/org-guardian/app.config';
 import githubOrgDirectory from '../github/org-directory/app.config';
+import githubOrgProvisioner from '../github/org-provisioner/app.config';
 import githubDeveloperTools from '../github/developer-tools/app.config';
 import githubOAuthCloudflareAccess from '../github-oauth/cloudflare-access/app.config';
 import gcloudOrgSso from '../gcloud/org-sso/app.config';
@@ -23,6 +24,7 @@ const RAW_APP_DEFINITIONS: readonly UnifiedAppDefinition[] = [
   githubOrgAutomation,
   githubOrgGuardian,
   githubOrgDirectory,
+  githubOrgProvisioner,
   githubDeveloperTools,
   githubOAuthCloudflareAccess,
   gcloudOrgSso,

@@ -33,7 +33,7 @@ export default defineApp({
     authentication: 'oauth-user',
   },
   portal: {
-    order: 5,
+    order: 6,
     tier: 'Tier 3',
     secretPrefix: 'DEVELOPER_TOOLS',
     infisicalPath: '/workstation',

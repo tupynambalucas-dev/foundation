@@ -431,7 +431,7 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
   });
 
   it('auto-discovers all GitHub and Google apps with accurate manifest scopes, immutable IDs, and pure GitHub projection', () => {
-    assert.equal(GITHUB_APP_TIERS.length, 5);
+    assert.equal(GITHUB_APP_TIERS.length, 6);
     assert.equal(Object.keys(GITHUB_MANIFESTS_BY_SLUG).length, GITHUB_APP_TIERS.length);
     assert.ok(AUTHORIZED_BOT_USER_IDS.includes(353557933));
     assert.ok(GUARDIAN_BOT_USER_IDS.includes(362146655));
@@ -444,6 +444,21 @@ describe('HTTP Handlers (Webhooks & Manifest Callback)', () => {
     const directoryCatalog = PORTAL_APPS_CATALOG.find((a) => a.slug === 'org-directory');
     assert.equal(directoryCatalog?.landingUrl, '/apps/org-directory');
     assert.deepEqual(directoryCatalog?.scopes, ['members:read', 'metadata:read']);
+
+    const provisionerTier = GITHUB_APP_TIERS.find((t) => t.slug === 'org-provisioner');
+    assert.equal(provisionerTier?.name, 'tupynambalucas-org-provisioner');
+    assert.equal(provisionerTier?.secretPrefix, 'PROVISIONER');
+    assert.equal(provisionerTier?.infisicalPath, '/provisioning');
+
+    const provisionerCatalog = PORTAL_APPS_CATALOG.find((a) => a.slug === 'org-provisioner');
+    assert.equal(provisionerCatalog?.landingUrl, '/apps/org-provisioner');
+    assert.deepEqual(provisionerCatalog?.scopes, [
+      'administration:write',
+      'contents:write',
+      'metadata:read',
+      'repository_creation:write',
+      'repository_custom_properties:write',
+    ]);
 
     const guardianTier = GITHUB_APP_TIERS.find((t) => t.slug === 'org-guardian');
     assert.equal(guardianTier?.name, 'tupynambalucas-org-guardian');
@@ -805,8 +820,9 @@ describe('Immutable App-ID Drift Detection & Zero Trust Admin Endpoints', () => 
     );
     assert.equal(okAll.status, 200);
     const allReport = AllAppsDriftResponseSchema.parse(await okAll.json());
-    assert.equal(allReport.apps.length, 9);
+    assert.equal(allReport.apps.length, 10);
     assert.ok(allReport.apps.some((a) => a.slug === 'org-directory'));
+    assert.ok(allReport.apps.some((a) => a.slug === 'org-provisioner'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-comms'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-community'));
     assert.ok(allReport.apps.some((a) => a.slug === 'org-ops'));
