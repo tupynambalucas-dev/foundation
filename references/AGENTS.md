@@ -15,6 +15,7 @@ pnpm format:check
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Strict Diataxis Quadrants**: Organize all documents into `tutorials/`, `how-to-guides/`, `reference/`, and `explanation/` without mixing learning-oriented and reference-oriented concerns.
+- **External Reference Mirrors (`tupynambalucas-dev/external`)**: Never clone third-party repositories inside `foundation/references/`. Official Microsoft WSL and Windows Terminal read-only mirrors (`WSL`, `MicrosoftDocs/WSL`, `wslg`, `WSL2-Linux-Kernel`, `terminal`, `MicrosoftDocs/terminal`) live centrally in `tupynambalucas-dev/external` (`../../external/microsoft/` in the `org` workspace) and are hydrated on demand via `mani run external-sync tags=foundation && mani run external-setup`.
 - **Layer-4+ Prohibition**: Quadrant subdirectories MUST NOT declare child `AGENTS.md` or boilerplate `README.md` files.
 
 ## Navigation Table

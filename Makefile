@@ -12,7 +12,7 @@ DISTRO_SCRIPTS := \
 	distributions/home/etc/oobe.sh \
 	distributions/home/etc/home-add-user.sh
 
-.PHONY: help go-lint go-test go-build distro-lint distro-build release-snapshot upstream-sync upstream-setup upstream-update upstream-overview
+.PHONY: help go-lint go-test go-build distro-lint distro-build release-snapshot
 
 help: ## Show available foundation polyglot targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -57,15 +57,3 @@ distro-build: ## Build all 3 WSL2 .wsl archives locally via Docker Buildx
 
 release-snapshot: ## Test GoReleaser v2 cross-compilation and cli-checksums.txt locally
 	goreleaser release --snapshot --clean
-
-upstream-sync: ## Clone read-only Microsoft WSL and Terminal upstream mirrors
-	mani -c upstream/mani.yaml sync --parallel
-
-upstream-setup: ## Enforce pushurl=DISABLED and sparse-checkout on upstream mirrors
-	mani -c upstream/mani.yaml run setup
-
-upstream-update: ## Update cloned upstream mirrors to latest upstream HEAD
-	mani -c upstream/mani.yaml run update
-
-upstream-overview: ## Display overview table of cloned upstream mirrors
-	mani -c upstream/mani.yaml run overview

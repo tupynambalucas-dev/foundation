@@ -57,7 +57,6 @@ cd extensions/gh-ssh && go vet ./... && go test -race ./...
 | **2** | **Developer Environment (`environment/`)**     | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | [`environment/README.md`](./environment/README.md)                       | Universal editor standards, formatting specifications, and IDE configuration profiles.                          |
 | **3** | `environment/ide/vscode/`                      | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | Enterprise VS Code profiles, extension compatibility matrices, and keybindings.                                 |
 | **2** | **Documentation Hub (`references/`)**          | [`references/AGENTS.md`](./references/AGENTS.md)                         | [`references/README.md`](./references/README.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`). |
-| **2** | **Upstream Mirrors (`upstream/`)**             | [`upstream/AGENTS.md`](./upstream/AGENTS.md)                             | [`upstream/README.md`](./upstream/README.md)                             | Read-only official Microsoft WSL & Windows Terminal upstream mirrors (`upstream/mani.yaml`).                    |
 
 ## Operational & Security Guardrails
 
