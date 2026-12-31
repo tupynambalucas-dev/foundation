@@ -42,6 +42,32 @@ jobs:
       - name: Run workspace unit tests
         run: pnpm test
 
+  cli-lint:
+    name: Go Lint (${{ matrix.ext.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ext:
+          - name: gh-tl
+            dir: extensions/gh-tl
+          - name: gh-ssh
+            dir: extensions/gh-ssh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go Environment
+        uses: ./.github/actions/setup-go-env
+
+      - name: Run golangci-lint v2
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version-file: .golangci-lint-version
+          working-directory: ${{ matrix.ext.dir }}
+          args: --config=${{ github.workspace }}/.golangci.yml
+
   cli-test:
     name: CLI Multi-Platform Tests (${{ matrix.ext.name }} / ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -95,12 +121,16 @@ jobs:
           jq empty distributions/catalog/DistributionInfo.json
           jq empty distributions/base/assets/terminal-profile.json
           jq empty distributions/cluster/assets/terminal-profile.json
+          jq empty distributions/home/assets/terminal-profile.json
           jq empty environment/ide/vscode/shared/settings.template.json
           jq empty environment/ide/vscode/shared/extensions.template.json
 
-      - name: Run ShellCheck on WSL OOBE and Systemd Masking Scripts
+      - name: Run ShellCheck on WSL OOBE, Bind-Mount, Home Provisioner, and Systemd Masking Scripts
         run: |
           shellcheck distributions/shared/oobe-common.sh \
                      distributions/shared/systemd-mask.sh \
+                     distributions/shared/wsl-share-projects.sh \
                      distributions/base/etc/oobe.sh \
-                     distributions/cluster/etc/oobe.sh
+                     distributions/cluster/etc/oobe.sh \
+                     distributions/home/etc/oobe.sh \
+                     distributions/home/etc/home-add-user.sh
