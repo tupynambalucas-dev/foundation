@@ -121,7 +121,17 @@ async function ghRequest(token, method, apiPath, body) {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    redirect: 'manual',
   });
+
+  if (res.status >= 300 && res.status < 400) {
+    return {
+      status: res.status,
+      ok: false,
+      json: null,
+      text: `Redirected to ${res.headers.get('location') ?? 'unknown'}`,
+    };
+  }
 
   const text = await res.text();
   let json = null;
@@ -185,10 +195,16 @@ async function reconcileExtension({ token, owner, extName, licenseText, dryRun }
   const description = `Precompiled GitHub CLI extension (${extName}) distributed from ${SOURCE_REPO}`;
   const repoRes = await ghRequest(token, 'GET', `/repos/${owner}/${extName}`);
 
-  let repoExists = repoRes.ok;
+  const isRedirect = repoRes.status >= 300 && repoRes.status < 400;
+  const isNameMismatch =
+    repoRes.ok &&
+    typeof repoRes.json?.name === 'string' &&
+    repoRes.json.name.toLowerCase() !== extName.toLowerCase();
+
+  let repoExists = repoRes.ok && !isNameMismatch;
   let status = 'exists';
 
-  if (!repoExists && repoRes.status !== 404) {
+  if (!repoExists && repoRes.status !== 404 && !isRedirect && !isNameMismatch) {
     throw new Error(
       `Failed checking ${owner}/${extName} (HTTP ${repoRes.status}): ${repoRes.text}`
     );
