@@ -9,11 +9,14 @@ When operating within the `org` umbrella workspace, also inherit root organizati
 ```bash
 # Workspace-wide TypeScript build, lint, typecheck, and test
 pnpm build
+pnpm lint
 pnpm typecheck
 pnpm test
 
-# Identity Portal, Directory Reconciler, GCP IaC & Go CLI scoped checks
+# Distributions, Identity Portal, Directory Reconciler, GCP IaC & Go CLI scoped checks
+pnpm --filter @tupynambalucas-dev/foundation-distributions lint
 pnpm --filter @tupynambalucas-dev/identity-core build
+pnpm --filter @tupynambalucas-dev/identity-apps build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build
 pnpm --filter @tupynambalucas-dev/identity-portal-api test
 node --test identity/directory/sync-groups.test.mjs
@@ -60,9 +63,8 @@ cd extensions/gh-ssh && go vet ./... && go test -race ./...
 ## Operational & Security Guardrails
 
 - **3-Layer Bounded Context Ceiling**: `AGENTS.md` routers are strictly capped at Layer 3. Intermediate grouping directories (`identity/portal/`, `environment/ide/`, `distributions/catalog/`, `distributions/host/`, `distributions/shared/`, `references/*`), Layer-4+ leaf app folders (`identity/apps/<provider>/<slug>/`), and `.agents/plans/` MUST NOT declare `AGENTS.md` files.
-- **Cryptographic Signatures**: All Git commits and annotated tags MUST be signed with SSH (`git commit -S -m "..."`).
-- **Conventional Commits**: All commit messages MUST follow `<type>[optional (<scope>)][!]: <description>` (`<= 72` chars target).
-- **Zero-Emoji & Language Policy**: Zero emojis everywhere; code, configs, commits, and repository docs strictly in `en-US`; `.agents/plans/` suites strictly in `pt-BR`.
+- **Generated Files**: Never edit `identity/apps/src/descriptions.generated.ts` or `identity/portal/api/worker-configuration.d.ts` manually; regenerate via `pnpm --filter @tupynambalucas-dev/identity-apps build` and `pnpm --filter @tupynambalucas-dev/identity-portal-api cf-typegen`.
+- **Global Governance Inheritance**: Universal invariants (SSH commit/tag signing, Conventional Commits, Zero-Emoji, `en-US` repo docs / `pt-BR` plans, and zero-`.env`/secret hygiene) are inherited from `agent-mesh/plugins/packages/atelier/rules/AGENTS.md` and [`../AGENTS.md`](../AGENTS.md).
 
 ## Architectural Plans & Dual-Storage Matrix
 

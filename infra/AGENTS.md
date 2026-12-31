@@ -34,4 +34,4 @@ cd infra/gcp && tofu fmt -check -diff -recursive && tofu init -backend=false -in
 
 ## Required Skills
 
-- **Atelier & GitHub**: `router-architect`, `ci-workflow-architect`, `readme-architect`.
+- **GCP & Governance**: `gcp-hierarchy-architect`, `gcp-iam-auditor`, `gcp-ops-operator`, `router-architect`, `ci-workflow-architect`, `readme-architect`.

@@ -36,4 +36,4 @@ node --test identity/directory/sync-groups.test.mjs
 
 ## Required Skills
 
-- **Identity & CI**: `ci-workflow-architect`, `router-architect`, `readme-architect`.
+- **Google Workspace & Identity**: `google-admin-directory-auditor`, `google-admin-groups-operator`, `ci-workflow-architect`, `router-architect`, `readme-architect`.

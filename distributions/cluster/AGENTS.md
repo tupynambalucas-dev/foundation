@@ -18,7 +18,7 @@ shellcheck distributions/cluster/etc/oobe.sh
 
 - **Inherited Base Image**: [`Dockerfile`](./Dockerfile) extends `tupynambalucas-dev-base:latest` with `kubectl`, `k3d`, `helm`, `skaffold`, `kubeseal`, and always-on container daemons.
 - **Kernel Limits**: [`etc/sysctl.d/99-kubernetes.conf`](./etc/sysctl.d/99-kubernetes.conf) configures `fs.inotify.max_user_watches=1048576`, `vm.max_map_count=262144`, and `net.ipv4.ip_forward=1`.
-- **Terminal Fragment**: [`assets/terminal-profile.json`](./assets/terminal-profile.json) uses the `Admin` Windows Terminal profile (`Vintage` scheme, `monygang.png` at `0.45` opacity, `Ubuntu Mono` `12pt medium`, `#FE00FF` cursor, `elevate: true`).
+- **Terminal Fragment**: [`assets/terminal-profile.json`](./assets/terminal-profile.json) uses the elevated `tupynambalucas.dev [cluster]` Windows Terminal profile (`Vintage` scheme, `monygang.png` at `0.45` opacity, `Ubuntu Mono` `12pt medium`, `#FE00FF` cursor, `elevate: true`).
 
 ## Navigation Table
 
