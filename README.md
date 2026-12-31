@@ -19,7 +19,6 @@ flowchart TD
     Ext["Layer 2: extensions/<br/>gh-tl/ & gh-ssh/ (Go CLIs)"]
     Env["Layer 2: environment/<br/>standards/ & ide/vscode/"]
     Refs["Layer 2: references/<br/>Diataxis Documentation Hub"]
-    Upstreams["Layer 2: upstream/<br/>Read-Only Microsoft Mirrors"]
 
     Root --> Distros
     Root --> Virt
@@ -28,7 +27,6 @@ flowchart TD
     Root --> Ext
     Root --> Env
     Root --> Refs
-    Root --> Upstreams
 ```
 
 ```text
@@ -80,7 +78,6 @@ foundation/
 | **2** | **`environment/`**          | `@tupynambalucas-dev/foundation-environment`    | [`environment/README.md`](./environment/README.md)                       | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | Universal editor standards (`lf`, 2 spaces) and VS Code workspace profiles.                                                        |
 | **3** | `environment/ide/vscode/`   | Sub-package                                     | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | Enterprise VS Code profiles and extension compatibility matrix.                                                                    |
 | **2** | **`references/`**           | Documentation Hub                               | [`references/README.md`](./references/README.md)                         | [`references/AGENTS.md`](./references/AGENTS.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`).                    |
-| **2** | **`upstream/`**             | Upstream Mirrors                                | [`upstream/README.md`](./upstream/README.md)                             | [`upstream/AGENTS.md`](./upstream/AGENTS.md)                             | Read-only official Microsoft WSL and Windows Terminal mirrors (`upstream/mani.yaml`).                                              |
 
 ---
 
@@ -123,7 +120,6 @@ pnpm test
 | `make go-lint` / `make go-test`          | Runs `golangci-lint` v2, `go vet`, and `go test -race` across `gh-tl` & `gh-ssh`. |
 | `make distro-lint` / `make distro-build` | Validates JSON/ShellCheck and builds all 3 `.wsl` archives via Docker Buildx.     |
 | `make release-snapshot`                  | Runs `goreleaser release --snapshot --clean` to verify cross-compiled binaries.   |
-| `make upstream-overview`                 | Inspects cloned read-only Microsoft WSL/Terminal mirrors without `cd`.            |
 
 ---
 

@@ -39,7 +39,20 @@ Authoritative Diataxis-structured technical documentation hub for `tupynambaluca
 
 ---
 
-## 5. Governance & Context
+## 5. External Reference Mirrors (`tupynambalucas-dev/external`)
+
+Third-party reference source trees and upstream documentation consulted by `foundation` are never cloned inside `foundation/references/` so the four Diataxis quadrants remain pure. Official Microsoft WSL and Windows Terminal read-only mirrors (`MicrosoftDocs/WSL`, `microsoft/WSL`, `microsoft/wslg`, `microsoft/WSL2-Linux-Kernel`, `MicrosoftDocs/terminal`, `microsoft/terminal`) are maintained centrally in `tupynambalucas-dev/external` (mounted at `../../external/microsoft/` inside the `org` meta-repository):
+
+```bash
+# From org/ root (hydrates only foundation mirrors and enforces pushurl=DISABLED + sparse-checkout)
+mani run external-sync tags=foundation
+mani run external-setup
+mani run external-overview
+```
+
+---
+
+## 6. Governance & Context
 
 - [Root Monorepo README](../README.md)
 - [References Context Router](./AGENTS.md)
