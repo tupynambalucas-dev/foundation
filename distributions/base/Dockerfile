@@ -11,6 +11,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     CF_SEND_TELEMETRY=false \
     GO_VERSION=1.27.3 \
     MANI_VERSION=0.36.0 \
+    TASK_VERSION=3.55.0 \
     LEFTHOOK_VERSION=2.3.3 \
     GFOLD_VERSION=2026.12.1 \
     DELTA_VERSION=0.26.3 \
@@ -100,6 +101,13 @@ RUN set -euo pipefail \
     && awk -v f="${MANI_TAR}" '$2 == f || $2 == ("*" f) {print}' mani_checksums.txt | sha256sum -c - \
     && tar -C /usr/local/bin -xzf "${MANI_TAR}" mani \
     && chmod 0755 /usr/local/bin/mani \
+    # Task CLI (go-task/task with SHA-256 verification)
+    && TASK_TAR="task_linux_${ARCH}.tar.gz" \
+    && curl -fsSL "https://github.com/go-task/task/releases/download/v${TASK_VERSION}/${TASK_TAR}" -o "${TASK_TAR}" \
+    && curl -fsSL "https://github.com/go-task/task/releases/download/v${TASK_VERSION}/task_checksums.txt" -o task_checksums.txt \
+    && awk -v f="${TASK_TAR}" '$2 == f || $2 == ("*" f) {print}' task_checksums.txt | sha256sum -c - \
+    && tar -C /usr/local/bin -xzf "${TASK_TAR}" task \
+    && chmod 0755 /usr/local/bin/task \
     # Lefthook (Git hooks manager with SHA-256 verification)
     && LEFTHOOK_GZ="lefthook_${LEFTHOOK_VERSION}_Linux_${ARCH_X64}.gz" \
     && curl -fsSL "https://github.com/evilmartians/lefthook/releases/download/v${LEFTHOOK_VERSION}/${LEFTHOOK_GZ}" -o "${LEFTHOOK_GZ}" \

@@ -1,0 +1,132 @@
+# https://taskfile.dev
+# tupynambalucas-dev/foundation cross-platform polyglot task runner (Windows, WSL2, macOS, CI)
+
+version: '3'
+
+set: [pipefail]
+
+vars:
+  DISTRO_SCRIPTS: >-
+    distributions/shared/oobe-common.sh
+    distributions/shared/systemd-mask.sh
+    distributions/shared/wsl-share-projects.sh
+    distributions/base/etc/oobe.sh
+    distributions/cluster/etc/oobe.sh
+    distributions/home/etc/oobe.sh
+    distributions/home/etc/home-add-user.sh
+
+tasks:
+  default:
+    desc: List available foundation tasks
+    silent: true
+    cmds:
+      - task --list
+
+  build:
+    desc: Build TypeScript workspaces (Turborepo) and Go CLI binaries
+    cmds:
+      - pnpm build
+      - task: go:build
+
+  lint:
+    desc: Run workspace lint, distribution validation, and Go lint
+    cmds:
+      - pnpm lint
+      - task: distro:lint
+      - task: go:lint
+
+  typecheck:
+    desc: Run TypeScript typecheck across all workspaces
+    cmds:
+      - pnpm typecheck
+
+  test:
+    desc: Run workspace tests, directory reconciler tests, and Go unit tests
+    cmds:
+      - pnpm test
+      - task: identity:directory:test
+      - task: go:test
+
+  go:lint:
+    desc: Run go vet and golangci-lint v2 across gh-tl and gh-ssh
+    cmds:
+      - task: _go-lint-module
+        vars: { MODULE: extensions/gh-tl }
+      - task: _go-lint-module
+        vars: { MODULE: extensions/gh-ssh }
+
+  _go-lint-module:
+    internal: true
+    dir: '{{.MODULE}}'
+    cmds:
+      - go vet ./...
+      - golangci-lint run --config ../../.golangci.yml ./...
+
+  go:test:
+    desc: Run Go unit tests with race detector across gh-tl and gh-ssh
+    cmds:
+      - task: _go-test-module
+        vars: { MODULE: extensions/gh-tl }
+      - task: _go-test-module
+        vars: { MODULE: extensions/gh-ssh }
+
+  _go-test-module:
+    internal: true
+    dir: '{{.MODULE}}'
+    cmds:
+      - go test -race -v ./...
+
+  go:build:
+    desc: Build gh-tl and gh-ssh binaries locally into output/
+    cmds:
+      - mkdir -p output
+      - task: _go-build-module
+        vars: { MODULE: extensions/gh-tl, BIN: gh-tl, PKG: ./cmd/tl }
+      - task: _go-build-module
+        vars: { MODULE: extensions/gh-ssh, BIN: gh-ssh, PKG: ./cmd/gh-ssh }
+
+  _go-build-module:
+    internal: true
+    dir: '{{.MODULE}}'
+    cmds:
+      - go build -trimpath -o ../../output/{{.BIN}}{{exeExt}} {{.PKG}}
+
+  distro:lint:
+    desc: Validate WSL2 catalog, Terminal JSON fragments, host configs, and ShellCheck scripts
+    cmds:
+      - pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+      - shellcheck {{.DISTRO_SCRIPTS}}
+
+  distro:build:
+    desc: Build all 3 WSL2 .wsl archives locally via Docker Buildx (Linux / WSL2)
+    platforms: [linux]
+    cmds:
+      - mkdir -p output
+      - docker buildx build -f distributions/base/Dockerfile --target rootfs -t tupynambalucas-dev-base:latest --load .
+      - docker buildx build -f distributions/base/Dockerfile --target rootfs --output type=tar,dest=output/tupynambalucas-dev.tar .
+      - gzip -9 -f output/tupynambalucas-dev.tar
+      - mv output/tupynambalucas-dev.tar.gz output/tupynambalucas-dev.wsl
+      - docker buildx build -f distributions/cluster/Dockerfile --build-arg BASE_IMAGE=tupynambalucas-dev-base:latest --target rootfs --output type=tar,dest=output/tupynambalucas-dev-cluster.tar .
+      - gzip -9 -f output/tupynambalucas-dev-cluster.tar
+      - mv output/tupynambalucas-dev-cluster.tar.gz output/tupynambalucas-dev-cluster.wsl
+      - docker buildx build -f distributions/home/Dockerfile --target rootfs --output type=tar,dest=output/antigravity-home.tar .
+      - gzip -9 -f output/antigravity-home.tar
+      - mv output/antigravity-home.tar.gz output/antigravity-home.wsl
+
+  identity:directory:test:
+    desc: Run keyless Cloud Identity directory reconciler unit tests
+    cmds:
+      - node --test identity/directory/sync-groups.test.mjs
+
+  infra:gcp:validate:
+    desc: Format-check and validate GCP OpenTofu landing zone (offline backend)
+    dir: infra/gcp
+    cmds:
+      - tofu fmt -check -diff -recursive
+      - tofu init -backend=false -input=false
+      - tofu validate
+
+  release:snapshot:
+    desc: Test GoReleaser v2 cross-compilation and cli-checksums.txt locally
+    cmds:
+      - goreleaser release --snapshot --clean

@@ -46,9 +46,9 @@ distributions/
 ## 3. Building `.wsl` Archives in CI / Cloud
 
 ```bash
-# Run via root Makefile (or individual docker buildx commands)
-make distro-lint
-make distro-build
+# Run via root Taskfile.yml (or individual docker buildx commands)
+task distro:lint
+task distro:build
 ```
 
 ---
