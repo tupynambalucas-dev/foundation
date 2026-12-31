@@ -310,15 +310,19 @@ async function reconcileExtension({ token, owner, extName, licenseText, dryRun }
   if (dryRun) {
     actions.push('custom-properties:checked');
   } else {
-    const propsRes = await ghRequest(token, 'PATCH', `/orgs/${owner}/properties/values`, {
-      repository_names: [extName],
-      properties: [
-        { property_name: 'tier', value: 'core' },
-        { property_name: 'release_engine', value: 'none' },
-        { property_name: 'visibility_policy', value: 'public-oss' },
-        { property_name: 'criticality', value: 'p2-tooling' },
-      ],
-    });
+    const propsRes = await ghRequest(
+      token,
+      'PATCH',
+      `/repos/${owner}/${extName}/properties/values`,
+      {
+        properties: [
+          { property_name: 'tier', value: 'core' },
+          { property_name: 'release_engine', value: 'none' },
+          { property_name: 'visibility_policy', value: 'public-oss' },
+          { property_name: 'criticality', value: 'p2-tooling' },
+        ],
+      }
+    );
     if (!propsRes.ok) {
       throw new Error(
         `Failed setting custom properties on ${owner}/${extName} (HTTP ${propsRes.status}): ${propsRes.text}`
