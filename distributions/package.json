@@ -5,6 +5,6 @@
   "description": "WSL2 developer distributions and Microsoft ModernDistributions catalog manifests.",
   "type": "module",
   "scripts": {
-    "lint": "node -e \"const fs=require('node:fs');for(const p of ['catalog/DistributionInfo.json','base/assets/terminal-profile.json','cluster/assets/terminal-profile.json']){JSON.parse(fs.readFileSync(p,'utf8'));}\""
+    "lint": "node -e \"const fs=require('node:fs');for(const p of ['catalog/DistributionInfo.json','base/assets/terminal-profile.json','cluster/assets/terminal-profile.json','home/assets/terminal-profile.json']){JSON.parse(fs.readFileSync(p,'utf8'));}\""
   }
 }

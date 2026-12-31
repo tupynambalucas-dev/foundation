@@ -10,22 +10,23 @@ Layer-2 context router for `foundation/distributions/`, governing declarative Do
 
 ```bash
 pnpm --filter @tupynambalucas-dev/foundation-distributions lint
-shellcheck distributions/shared/oobe-common.sh distributions/shared/systemd-mask.sh distributions/base/etc/oobe.sh distributions/cluster/etc/oobe.sh
+shellcheck distributions/shared/oobe-common.sh distributions/shared/systemd-mask.sh distributions/shared/wsl-share-projects.sh distributions/base/etc/oobe.sh distributions/cluster/etc/oobe.sh distributions/home/etc/oobe.sh distributions/home/etc/home-add-user.sh
 ```
 
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Distribution Catalog SSOT**: [`catalog/DistributionInfo.json`](./catalog/DistributionInfo.json) points to `tupynambalucas-dev/foundation` releases.
-- **Shared Provisioning Scripts**: [`shared/oobe-common.sh`](./shared/oobe-common.sh) handles first-boot user creation (`tupy`, `uid=1000`), `wslpath -u` translation, SSH/gitconfig bridging, and `monygang.png` staging; [`shared/systemd-mask.sh`](./shared/systemd-mask.sh) masks conflicting systemd units for WSL 2.4.4+ / 3.0+.
+- **Shared Provisioning Scripts**: [`shared/oobe-common.sh`](./shared/oobe-common.sh) handles first-boot user creation (`tupy`, `uid=1000`), `wslpath -u` translation, SSH/gitconfig bridging, and `monygang.png` staging; [`shared/wsl-share-projects.sh`](./shared/wsl-share-projects.sh) exposes `/home/tupy/projects` (`chmod 0700`, `1000:1000`) via `/mnt/wsl/projects`; [`shared/systemd-mask.sh`](./shared/systemd-mask.sh) masks conflicting systemd units for WSL 2.4.4+ / 3.0+.
 - **3-Layer Ceiling**: `catalog/` and `shared/` are governed directly by this Layer-2 router; never create child `AGENTS.md` or boilerplate `README.md` inside them.
 
 ## Navigation Table
 
-|  Layer  | Structural Unit                 | Context Router                             | Documentation                              | Responsibility                                                    |
-| :-----: | :------------------------------ | :----------------------------------------- | :----------------------------------------- | :---------------------------------------------------------------- |
-|  **3**  | **Base Workstation (`base/`)**  | [`base/AGENTS.md`](./base/AGENTS.md)       | [`base/README.md`](./base/README.md)       | `tupynambalucas-dev.wsl` (Ubuntu 26.04 LTS daily workstation).    |
-|  **3**  | **Cluster Engine (`cluster/`)** | [`cluster/AGENTS.md`](./cluster/AGENTS.md) | [`cluster/README.md`](./cluster/README.md) | `tupynambalucas-dev-cluster.wsl` (Ubuntu 26.04 LTS `k3d` engine). |
-| **Cfg** | **Package Manifest**            | -                                          | [`package.json`](./package.json)           | Workspace JSON schema lint across catalog and Terminal profiles.  |
+|  Layer  | Structural Unit                 | Context Router                             | Documentation                              | Responsibility                                                     |
+| :-----: | :------------------------------ | :----------------------------------------- | :----------------------------------------- | :----------------------------------------------------------------- |
+|  **3**  | **Base Workstation (`base/`)**  | [`base/AGENTS.md`](./base/AGENTS.md)       | [`base/README.md`](./base/README.md)       | `tupynambalucas-dev.wsl` (Ubuntu 26.04 LTS daily workstation).     |
+|  **3**  | **Cluster Engine (`cluster/`)** | [`cluster/AGENTS.md`](./cluster/AGENTS.md) | [`cluster/README.md`](./cluster/README.md) | `tupynambalucas-dev-cluster.wsl` (Ubuntu 26.04 LTS `k3d` engine).  |
+|  **3**  | **Household Sandbox (`home/`)** | [`home/AGENTS.md`](./home/AGENTS.md)       | [`home/README.md`](./home/README.md)       | `antigravity-home.wsl` (Ubuntu 26.04 LTS isolated Remote Control). |
+| **Cfg** | **Package Manifest**            | -                                          | [`package.json`](./package.json)           | Workspace JSON schema lint across catalog and Terminal profiles.   |
 
 ## Operational & Security Guardrails
 

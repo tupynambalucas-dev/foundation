@@ -1,0 +1,6 @@
+# Enforce LF line endings for Linux scripts, WSL configs, Makefiles, and Dockerfiles
+*.sh text eol=lf
+*.conf text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf

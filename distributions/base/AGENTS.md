@@ -17,7 +17,7 @@ shellcheck distributions/base/etc/oobe.sh
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Base Image Inheritance Contract**: `distributions/cluster/Dockerfile` extends `tupynambalucas-dev-base:latest`; any core OS package or shared asset removed from [`Dockerfile`](./Dockerfile) affects `distributions/cluster` downstream.
-- **OOBE & Systemd Wiring**: [`etc/wsl.conf`](./etc/wsl.conf) enables `systemd=true` and `hostname=tupynambalucas-dev`; [`etc/oobe.sh`](./etc/oobe.sh) invokes `provision_developer_account "tupy" "1000" "1000"`.
+- **OOBE & Systemd Wiring**: [`etc/wsl.conf`](./etc/wsl.conf) enables `systemd=true`, `command=/usr/local/bin/wsl-share-projects.sh`, and `hostname=tupynambalucas-dev`; [`etc/oobe.sh`](./etc/oobe.sh) invokes `provision_developer_account "tupy" "1000" "1000" "true"`, exposes `/mnt/wsl/projects` (`chmod 0700`), and enables `systemd` linger for persistent Antigravity Remote Control.
 - **Terminal Fragment**: [`assets/terminal-profile.json`](./assets/terminal-profile.json) uses strict RFC 8259 JSON (`Vintage` scheme, `Ubuntu Mono` `12pt medium`, `monygang.png` at `0.35` opacity, `#00E5FF` cursor, `elevate: false`).
 
 ## Navigation Table
