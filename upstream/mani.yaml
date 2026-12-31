@@ -1,0 +1,127 @@
+# Manifest specification: https://manicli.com
+# Foundation Read-Only Upstream Reference Mirrors (foundation/upstream/mani.yaml)
+
+sync_gitignore: false
+sync_remotes: false
+auto_discovery: false
+
+specs:
+  default:
+    output: stream
+    parallel: false
+    ignore_errors: false
+    ignore_non_existing: true
+
+  parallel-stream:
+    output: stream
+    parallel: true
+    forks: 4
+    ignore_errors: false
+    ignore_non_existing: true
+
+  parallel-table:
+    output: table
+    parallel: true
+    forks: 4
+    ignore_errors: false
+    ignore_non_existing: true
+    omit_empty_rows: false
+
+themes:
+  enterprise:
+    table:
+      border:
+        around: true
+        columns: true
+        header: true
+        rows: true
+
+targets:
+  all:
+    all: true
+  wsl:
+    tags: [wsl]
+  terminal:
+    tags: [terminal]
+  docs:
+    tags: [docs]
+  src:
+    tags: [src]
+
+projects:
+  wsl-docs:
+    path: wsl/docs/WSL
+    url: https://github.com/MicrosoftDocs/WSL.git
+    clone: git clone --depth 1 --single-branch $MANI_PROJECT_URL $MANI_PROJECT_PATH
+    desc: Official Microsoft Learn Markdown source for Windows Subsystem for Linux.
+    tags: [upstream, wsl, docs]
+
+  wsl-src:
+    path: wsl/src/WSL
+    url: https://github.com/microsoft/WSL.git
+    clone: git clone --depth 1 --single-branch $MANI_PROJECT_URL $MANI_PROJECT_PATH
+    desc: Official Microsoft WSL open-source runtime, init, and DistributionInfo catalog.
+    tags: [upstream, wsl, src]
+
+  wslg-src:
+    path: wsl/src/wslg
+    url: https://github.com/microsoft/wslg.git
+    clone: git clone --depth 1 --single-branch $MANI_PROJECT_URL $MANI_PROJECT_PATH
+    desc: Official Microsoft WSLg Wayland/X11 GUI integration source.
+    tags: [upstream, wsl, src]
+
+  wsl2-kernel:
+    path: wsl/src/WSL2-Linux-Kernel
+    url: https://github.com/microsoft/WSL2-Linux-Kernel.git
+    clone: git clone --depth 1 --single-branch --filter=blob:none --sparse $MANI_PROJECT_URL $MANI_PROJECT_PATH
+    desc: Official Microsoft WSL2 Linux Kernel (sparse checkout of Microsoft/ and Documentation/).
+    tags: [upstream, wsl, src, sparse]
+
+  terminal-docs:
+    path: terminal/docs/terminal
+    url: https://github.com/MicrosoftDocs/terminal.git
+    clone: git clone --depth 1 --single-branch $MANI_PROJECT_URL $MANI_PROJECT_PATH
+    desc: Official Microsoft Learn Markdown source for Windows Terminal.
+    tags: [upstream, terminal, docs]
+
+  terminal-src:
+    path: terminal/src/terminal
+    url: https://github.com/microsoft/terminal.git
+    clone: git clone --depth 1 --single-branch $MANI_PROJECT_URL $MANI_PROJECT_PATH
+    desc: Official Microsoft Windows Terminal source and JSON fragment extension specs.
+    tags: [upstream, terminal, src]
+
+tasks:
+  setup:
+    desc: Enforce pushurl=DISABLED and sparse-checkout rules on cloned upstream mirrors
+    target: all
+    spec: parallel-stream
+    shell: node
+    cmd: |
+      const { execFileSync } = require('child_process');
+      const path = require('path');
+      execFileSync('git', ['remote', 'set-url', '--push', 'origin', 'DISABLED'], { stdio: 'inherit' });
+      if (path.basename(process.cwd()) === 'WSL2-Linux-Kernel') {
+        execFileSync('git', ['sparse-checkout', 'set', 'Microsoft', 'Documentation'], { stdio: 'inherit' });
+      }
+
+  update:
+    desc: Shallow-fetch and hard-reset existing read-only upstream mirrors to latest origin HEAD
+    target: all
+    spec: parallel-stream
+    shell: node
+    cmd: |
+      const { execFileSync } = require('child_process');
+      execFileSync('git', ['fetch', '--depth', '1', 'origin'], { stdio: 'inherit' });
+      execFileSync('git', ['reset', '--hard', 'FETCH_HEAD'], { stdio: 'inherit' });
+
+  overview:
+    desc: Display read-only overview table (branch and latest commit) for cloned upstream mirrors
+    target: all
+    spec: parallel-table
+    theme: enterprise
+    commands:
+      - name: Branch
+        cmd: git rev-parse --abbrev-ref HEAD
+      - name: Last Commit
+        cmd: git log -1 --format="%h %cs %s"

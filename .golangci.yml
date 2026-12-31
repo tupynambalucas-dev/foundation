@@ -1,0 +1,41 @@
+version: '2'
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - bidichk
+    - errcheck
+    - gocritic
+    - gosec
+    - govet
+    - modernize
+    - nilerr
+    - revive
+    - staticcheck
+  settings:
+    errcheck:
+      check-type-assertions: false
+      check-blank: false
+    gosec:
+      excludes:
+        - G122
+        - G204
+        - G304
+        - G703
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - gosec
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

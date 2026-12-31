@@ -80,7 +80,7 @@ func SetupCorporateGitConfig(userName, userEmail, pubKeyPath, allowedSignersPath
 	allowedSignersFile = %s
 `, userName, userEmail, normPubKey, normAllowedSigners)
 
-	if err := os.WriteFile(targetPath, []byte(content), 0644); err != nil {
+	if err := os.WriteFile(targetPath, []byte(content), 0o600); err != nil {
 		return fmt.Errorf("failed to write corporate git config to %s: %w", targetPath, err)
 	}
 

@@ -22,7 +22,7 @@ func (o *Operator) GetCatalogURL() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("failed to open Lxss registry key: %w", err)
 	}
-	defer k.Close()
+	defer func() { _ = k.Close() }()
 
 	val, _, err := k.GetStringValue(CatalogValueName)
 	if err != nil {
@@ -37,7 +37,7 @@ func (o *Operator) SetCatalogURL(url string) error {
 	if err != nil {
 		return fmt.Errorf("failed to open Lxss registry key for writing (requires Administrator elevation): %w", err)
 	}
-	defer k.Close()
+	defer func() { _ = k.Close() }()
 
 	if err := k.SetStringValue(CatalogValueName, url); err != nil {
 		return fmt.Errorf("failed to set %s in registry: %w", CatalogValueName, err)
@@ -51,7 +51,7 @@ func (o *Operator) ClearCatalogURL() error {
 	if err != nil {
 		return fmt.Errorf("failed to open Lxss registry key for deletion (requires Administrator elevation): %w", err)
 	}
-	defer k.Close()
+	defer func() { _ = k.Close() }()
 
 	if err := k.DeleteValue(CatalogValueName); err != nil && err != registry.ErrNotExist {
 		return fmt.Errorf("failed to delete %s in registry: %w", CatalogValueName, err)
@@ -66,6 +66,6 @@ func (o *Operator) IsAdmin() bool {
 	if err != nil {
 		return false
 	}
-	defer token.Close()
+	defer func() { _ = token.Close() }()
 	return token.IsElevated()
 }

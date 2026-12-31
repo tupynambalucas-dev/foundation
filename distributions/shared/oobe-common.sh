@@ -28,6 +28,7 @@ provision_developer_account() {
   local dev_user="${1:-tupy}"
   local dev_uid="${2:-1000}"
   local dev_gid="${3:-1000}"
+  local create_projects="${4:-true}"
 
   if ! getent passwd "$dev_uid" >/dev/null 2>&1; then
     groupadd -g "$dev_gid" "$dev_user" 2>/dev/null || true
@@ -40,7 +41,11 @@ provision_developer_account() {
   win_profile=$(resolve_windows_profile_posix)
 
   local dev_home="/home/${dev_user}"
-  mkdir -p "${dev_home}/.ssh" "${dev_home}/projects/org" "${dev_home}/projects/personal"
+  mkdir -p "${dev_home}/.ssh"
+  if [ "$create_projects" = "true" ]; then
+    mkdir -p "${dev_home}/projects/org" "${dev_home}/projects/personal"
+    chmod 0700 "${dev_home}/projects"
+  fi
   chmod 0700 "${dev_home}/.ssh"
 
   # Stage shared Windows Terminal background image into $FRAGMENT_ROOT for portable relative lookup

@@ -1,0 +1,26 @@
+{
+  "profiles": [
+    {
+      "tabTitle": "antigravity-home",
+      "colorScheme": "Campbell",
+      "background": "#0F172A",
+      "foreground": "#E2E8F0",
+      "adjustIndistinguishableColors": "automatic",
+      "antialiasingMode": "cleartype",
+      "cursorColor": "#38BDF8",
+      "cursorHeight": 23,
+      "cursorShape": "bar",
+      "elevate": false,
+      "font": {
+        "face": "Cascadia Mono",
+        "size": 11,
+        "weight": "normal"
+      },
+      "opacity": 100,
+      "padding": "8",
+      "scrollbarState": "hidden",
+      "selectionBackground": "#1E3A5F",
+      "useAcrylic": false
+    }
+  ]
+}

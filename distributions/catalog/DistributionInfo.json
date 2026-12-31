@@ -21,6 +21,17 @@
           "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_CLUSTER"
         }
       }
+    ],
+    "antigravity-home": [
+      {
+        "Name": "antigravity-home-26.04",
+        "FriendlyName": "antigravity-home (Ubuntu 26.04 LTS Isolated Household Remote Control)",
+        "Default": true,
+        "Amd64Url": {
+          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/antigravity-home.wsl",
+          "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_HOME"
+        }
+      }
     ]
   }
 }

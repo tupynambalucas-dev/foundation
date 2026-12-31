@@ -51,7 +51,7 @@ func (o *Operator) FetchCatalogManifest(source string) (*contracts.DistributionM
 		if reqErr != nil {
 			return nil, fmt.Errorf("failed fetching remote catalog %s: %w", source, reqErr)
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("remote catalog %s returned HTTP %d", source, resp.StatusCode)
 		}
@@ -83,7 +83,7 @@ func (o *Operator) VerifyFileSHA256(filePath, expectedHexHash string) (bool, err
 	if err != nil {
 		return false, fmt.Errorf("failed to open %s for SHA-256 verification: %w", filePath, err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	hasher := sha256.New()
 	if _, err := io.Copy(hasher, f); err != nil {

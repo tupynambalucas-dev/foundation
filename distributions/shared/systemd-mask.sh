@@ -4,6 +4,7 @@ set -euo pipefail
 # Mask systemd units documented by Microsoft Learn as conflicting with WSL2 drivers:
 # Source: https://learn.microsoft.com/en-us/windows/wsl/build-custom-distro#systemd-recommendations
 CONFLICTING_UNITS=(
+  "console-getty.service"
   "systemd-resolved.service"
   "systemd-networkd.service"
   "NetworkManager.service"
@@ -24,5 +25,5 @@ done
 
 # Ensure rootfs hygiene invariants required by WSL 2.4.4+
 rm -f /etc/resolv.conf
-# shellcheck disable=SC2115
+# shellcheck disable=SC2114,SC2115
 rm -rf /boot/* /var/lib/apt/lists/* /tmp/* /var/tmp/*

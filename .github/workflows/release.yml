@@ -37,6 +37,20 @@ jobs:
       - name: Setup Go Environment
         uses: ./.github/actions/setup-go-env
 
+      - name: Run golangci-lint v2 (gh-tl)
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version-file: ../../.golangci-lint-version
+          working-directory: extensions/gh-tl
+          args: --config=${{ github.workspace }}/.golangci.yml
+
+      - name: Run golangci-lint v2 (gh-ssh)
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version-file: ../../.golangci-lint-version
+          working-directory: extensions/gh-ssh
+          args: --config=${{ github.workspace }}/.golangci.yml
+
       - name: Run Go tests (gh-tl)
         working-directory: extensions/gh-tl
         run: |
@@ -54,10 +68,14 @@ jobs:
           jq empty distributions/catalog/DistributionInfo.json
           jq empty distributions/base/assets/terminal-profile.json
           jq empty distributions/cluster/assets/terminal-profile.json
+          jq empty distributions/home/assets/terminal-profile.json
           shellcheck distributions/shared/oobe-common.sh \
                      distributions/shared/systemd-mask.sh \
+                     distributions/shared/wsl-share-projects.sh \
                      distributions/base/etc/oobe.sh \
-                     distributions/cluster/etc/oobe.sh
+                     distributions/cluster/etc/oobe.sh \
+                     distributions/home/etc/oobe.sh \
+                     distributions/home/etc/home-add-user.sh
 
   build-and-package:
     name: Build Binaries, Packages & Generate Release Notes
@@ -73,23 +91,35 @@ jobs:
       - name: Setup Go Environment
         uses: ./.github/actions/setup-go-env
 
-      - name: Cross-Compile gh-tl Multi-Platform Binaries
-        working-directory: extensions/gh-tl
-        run: |
-          mkdir -p ../../output
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-windows-amd64.exe ./cmd/tl
-          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-linux-amd64 ./cmd/tl
-          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-linux-arm64 ./cmd/tl
-          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-tl-darwin-arm64 ./cmd/tl
+      - name: Cross-Compile gh-tl & gh-ssh via GoReleaser v2 (Tag Build)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: release --skip=publish --clean
 
-      - name: Cross-Compile gh-ssh Multi-Platform Binaries
-        working-directory: extensions/gh-ssh
+      - name: Cross-Compile gh-tl & gh-ssh via GoReleaser v2 (Snapshot Dispatch)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: release --snapshot --clean
+
+      - name: Stage GoReleaser Binaries and Checksums into output/
         run: |
-          mkdir -p ../../output
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-windows-amd64.exe ./cmd/gh-ssh
-          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-linux-amd64 ./cmd/gh-ssh
-          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-linux-arm64 ./cmd/gh-ssh
-          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../output/gh-ssh-darwin-arm64 ./cmd/gh-ssh
+          mkdir -p output
+          cp dist/gh-tl-windows-amd64.exe \
+             dist/gh-tl-linux-amd64 \
+             dist/gh-tl-linux-arm64 \
+             dist/gh-tl-darwin-arm64 \
+             dist/gh-ssh-windows-amd64.exe \
+             dist/gh-ssh-linux-amd64 \
+             dist/gh-ssh-linux-arm64 \
+             dist/gh-ssh-darwin-arm64 \
+             dist/cli-checksums.txt \
+             output/
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -112,13 +142,23 @@ jobs:
           build-args: '--build-arg BASE_IMAGE=tupynambalucas-dev-base:latest'
           output-dir: 'output'
 
+      - name: Build Home Sandbox Image & Package Rootfs
+        id: pkg-home
+        uses: ./.github/actions/package-wsl-distro
+        with:
+          distro-name: 'antigravity-home'
+          dockerfile-path: 'distributions/home/Dockerfile'
+          output-dir: 'output'
+
       - name: Stamp DistributionInfo.json with SHA-256 Hashes
         run: |
           BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
           CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
-          jq --arg base_sha "$BASE_SHA" --arg cluster_sha "$CLUSTER_SHA" \
+          HOME_SHA="${{ steps.pkg-home.outputs.sha256-digest }}"
+          jq --arg base_sha "$BASE_SHA" --arg cluster_sha "$CLUSTER_SHA" --arg home_sha "$HOME_SHA" \
             '.ModernDistributions["tupynambalucas-dev"][0].Amd64Url.Sha256 = $base_sha |
-             .ModernDistributions["tupynambalucas-dev-cluster"][0].Amd64Url.Sha256 = $cluster_sha' \
+             .ModernDistributions["tupynambalucas-dev-cluster"][0].Amd64Url.Sha256 = $cluster_sha |
+             .ModernDistributions["antigravity-home"][0].Amd64Url.Sha256 = $home_sha' \
             distributions/catalog/DistributionInfo.json > output/DistributionInfo.json
           cp virtualization/registry/tupynambalucas-dev.reg output/tupynambalucas-dev.reg
 
@@ -136,6 +176,7 @@ jobs:
         run: |
           BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
           CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
+          HOME_SHA="${{ steps.pkg-home.outputs.sha256-digest }}"
           cat << EOF >> output/RELEASE_NOTES.md
 
           ---
@@ -146,6 +187,7 @@ jobs:
           | :--- | :--- |
           | \`tupynambalucas-dev.wsl\` | \`${BASE_SHA}\` |
           | \`tupynambalucas-dev-cluster.wsl\` | \`${CLUSTER_SHA}\` |
+          | \`antigravity-home.wsl\` | \`${HOME_SHA}\` |
 
           ---
 
@@ -158,7 +200,7 @@ jobs:
           # 2. Automated Host Day-0 Governance (Registry, .wslconfig & Terminal Staging)
           gh tl host prepare
 
-          # 3. Stream & Initialize Sovereign WSL2 Developer Instance
+          # 3. Stream & Initialize Sovereign WSL2 Developer Instance (or antigravity-home)
           gh tl distro install tupynambalucas-dev
           \`\`\`
           EOF
@@ -195,8 +237,10 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             output/tupynambalucas-dev.wsl \
             output/tupynambalucas-dev-cluster.wsl \
+            output/antigravity-home.wsl \
             output/DistributionInfo.json \
             output/tupynambalucas-dev.reg \
+            output/cli-checksums.txt \
             output/gh-tl-windows-amd64.exe \
             output/gh-tl-linux-amd64 \
             output/gh-tl-linux-arm64 \

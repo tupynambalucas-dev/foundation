@@ -161,21 +161,23 @@ func RunSetupWithOptions(opts Options) error {
 
 		authTitle := fmt.Sprintf("[%s Auth] %s", opts.Org, hostname)
 		createdAuth, errAuth := github.RegisterAuthKey(authTitle, pubKeyContent)
-		if errAuth != nil {
+		switch {
+		case errAuth != nil:
 			if errors.Is(errAuth, github.ErrFineGrainedPAT) {
 				ui.PrintWarn("Authentication key upload skipped: Fine-Grained Personal Access Token cannot manage SSH keys via API")
 			} else {
 				ui.PrintWarn(fmt.Sprintf("Failed registering auth key: %v", errAuth))
 			}
-		} else if createdAuth {
+		case createdAuth:
 			ui.PrintPass(fmt.Sprintf("Authentication key registered: '%s'", authTitle))
-		} else {
+		default:
 			ui.PrintPass("Authentication key already registered on GitHub profile")
 		}
 
 		signTitle := fmt.Sprintf("[%s Sign] %s", opts.Org, hostname)
 		createdSign, errSign := github.RegisterSigningKey(signTitle, pubKeyContent)
-		if errSign != nil {
+		switch {
+		case errSign != nil:
 			if errors.Is(errSign, github.ErrFineGrainedPAT) {
 				ui.PrintWarn("Signing key upload skipped: Fine-Grained Personal Access Token cannot manage SSH keys via API")
 				ui.PrintInfo("Remediation Option 1 (Automated): Run 'gh auth login --web -s admin:public_key,admin:ssh_signing_key' and rerun 'gh tl onboard'")
@@ -183,9 +185,9 @@ func RunSetupWithOptions(opts Options) error {
 			} else {
 				ui.PrintWarn(fmt.Sprintf("Failed registering signing key: %v", errSign))
 			}
-		} else if createdSign {
+		case createdSign:
 			ui.PrintPass(fmt.Sprintf("Signing key registered: '%s'", signTitle))
-		} else {
+		default:
 			ui.PrintPass("Signing key already registered on GitHub profile")
 		}
 	} else {

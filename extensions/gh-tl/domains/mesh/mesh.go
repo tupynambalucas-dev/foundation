@@ -261,7 +261,7 @@ func parseTargets(raw string) []string {
 		return []string{"antigravity", "claude", "copilot"}
 	}
 	var out []string
-	for _, part := range strings.Split(raw, ",") {
+	for part := range strings.SplitSeq(raw, ",") {
 		if t := strings.TrimSpace(part); t != "" {
 			out = append(out, t)
 		}

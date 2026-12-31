@@ -12,12 +12,19 @@ import (
 	"github.com/tupynambalucas-dev/foundation/extensions/gh-ssh/internal/vault"
 )
 
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
+
 func main() {
 	var vaultDir string
 
 	rootCmd := &cobra.Command{
-		Use:   "gh-ssh",
-		Short: "Interactive SSH key vault, connection manager, and GitHub signing key extension",
+		Use:     "gh-ssh",
+		Version: fmt.Sprintf("%s (commit %s, built %s)", version, commit, date),
+		Short:   "Interactive SSH key vault, connection manager, and GitHub signing key extension",
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return menu.RunInteractive(resolveDir(vaultDir))
 		},

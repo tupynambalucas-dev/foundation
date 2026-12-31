@@ -34,7 +34,7 @@ func ResolveVaultDir() string {
 
 	if cwd, err := os.Getwd(); err == nil {
 		dir := cwd
-		for i := 0; i < 8; i++ {
+		for range 8 {
 			candidate := filepath.Join(dir, "user", "ssh")
 			if info, statErr := os.Stat(candidate); statErr == nil && info.IsDir() {
 				return candidate
@@ -86,7 +86,7 @@ func ListAgentPublicKeys() map[string]bool {
 	if err != nil {
 		return loaded
 	}
-	for _, line := range strings.Split(string(out), "\n") {
+	for line := range strings.SplitSeq(string(out), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) >= 2 {
 			loaded[fields[1]] = true

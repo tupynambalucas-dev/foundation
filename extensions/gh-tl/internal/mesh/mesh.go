@@ -75,7 +75,7 @@ func (o *DefaultOperator) ResolvePresetPlugins(presetExpr string) ([]string, err
 	}
 
 	seen := make(map[string]struct{})
-	for _, raw := range strings.Split(presetExpr, ",") {
+	for raw := range strings.SplitSeq(presetExpr, ",") {
 		key := strings.TrimSpace(raw)
 		if key == "" {
 			continue
@@ -119,27 +119,27 @@ func (o *DefaultOperator) ReadLockfile(path string) (*contracts.MeshLockfile, er
 
 // WriteLockfile serializes `.agent-mesh.json` deterministically.
 func (o *DefaultOperator) WriteLockfile(path string, lock *contracts.MeshLockfile) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return err
 	}
 	data, err := json.MarshalIndent(lock, "", "  ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, append(data, '\n'), 0o644)
+	return os.WriteFile(path, append(data, '\n'), 0o600)
 }
 
 // StagePhysicalCopy performs an atomic directory copy with backup/rollback safety and zero symlinks.
 func StagePhysicalCopy(srcDir, dstDir string) error {
 	parent := filepath.Dir(dstDir)
-	if err := os.MkdirAll(parent, 0o755); err != nil {
+	if err := os.MkdirAll(parent, 0o750); err != nil {
 		return err
 	}
 	tmpDir, err := os.MkdirTemp(parent, ".staging-mesh-*")
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	err = filepath.Walk(srcDir, func(path string, info os.FileInfo, walkErr error) error {
 		if walkErr != nil {
@@ -154,19 +154,19 @@ func StagePhysicalCopy(srcDir, dstDir string) error {
 		}
 		target := filepath.Join(tmpDir, rel)
 		if info.IsDir() {
-			return os.MkdirAll(target, 0o755)
+			return os.MkdirAll(target, 0o750)
 		}
 		in, err := os.Open(path)
 		if err != nil {
 			return err
 		}
-		defer in.Close()
+		defer func() { _ = in.Close() }()
 
 		out, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, info.Mode())
 		if err != nil {
 			return err
 		}
-		defer out.Close()
+		defer func() { _ = out.Close() }()
 
 		_, err = io.Copy(out, in)
 		return err
