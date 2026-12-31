@@ -7,7 +7,8 @@ When operating within the `org` umbrella workspace, also inherit root organizati
 ## Verification Commands (Commands-First)
 
 ```bash
-# Workspace-wide TypeScript build, lint, typecheck, and test
+# Cross-platform polyglot runner (Taskfile.yml) & workspace-wide TypeScript checks
+task --list
 pnpm build
 pnpm lint
 pnpm typecheck
@@ -27,7 +28,7 @@ cd extensions/gh-ssh && go vet ./... && go test -race ./...
 ## Architectural Boundaries & Ubiquitous Language
 
 - **Repository Slug**: `tupynambalucas-dev/foundation`
-- **Monorepo Workspace Orchestrator**: Root [`package.json`](./package.json), [`pnpm-workspace.yaml`](./pnpm-workspace.yaml), and [`turbo.json`](./turbo.json) driving unified task pipelines (`build`, `lint`, `typecheck`, `test`).
+- **Monorepo Workspace Orchestrator**: Root [`package.json`](./package.json), [`pnpm-workspace.yaml`](./pnpm-workspace.yaml), [`turbo.json`](./turbo.json), and [`Taskfile.yml`](./Taskfile.yml) driving unified task pipelines (`build`, `lint`, `typecheck`, `test`, Go, WSL2, and OpenTofu).
 - **Clean Root Invariant**: Go build manifests (`go.mod`, `go.sum`) reside strictly inside [`extensions/gh-tl/`](./extensions/gh-tl/go.mod) and [`extensions/gh-ssh/`](./extensions/gh-ssh/go.mod).
 - **Root CLI Invocations**: `tl <command>` (standalone) or `gh tl <command>` (GitHub CLI precompiled extension).
 - **Engineering Principles**:
