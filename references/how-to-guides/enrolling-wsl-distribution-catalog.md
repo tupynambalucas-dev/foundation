@@ -13,7 +13,7 @@ gh tl host prepare
 wsl --list --online
 ```
 
-Alternatively, double-click or import [`virtualization/registry/tupynambalucas-dev.reg`](../../virtualization/registry/tupynambalucas-dev.reg) to register:
+Alternatively, double-click or import [`distributions/host/tupynambalucas-dev.reg`](../../distributions/host/tupynambalucas-dev.reg) to register:
 
 ```ini
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Lxss]

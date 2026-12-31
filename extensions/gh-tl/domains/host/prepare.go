@@ -79,7 +79,7 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 
 				if err := operator.SetCatalogURL(catalogURL); err != nil {
 					ui.PrintWarn(fmt.Sprintf("Could not write registry key directly: %v", err))
-					ui.PrintInfo("To enroll manually, import virtualization/registry/tupynambalucas-dev.reg as Administrator.")
+					ui.PrintInfo("To enroll manually, import distributions/host/tupynambalucas-dev.reg as Administrator.")
 				} else {
 					ui.PrintPass(fmt.Sprintf("Enrolled catalog URL in HKLM\\...\\Lxss: %s", catalogURL))
 				}

@@ -21,6 +21,9 @@ distributions/
 ├── package.json                        # Workspace package manifest (JSON lint across all 3 distros)
 ├── catalog/
 │   └── DistributionInfo.json           # Authoritative Microsoft WSL ModernDistributions manifest
+├── host/
+│   ├── .wslconfig.example              # Authoritative Windows 11 WSL2 hypervisor bounds (16GB, 8 cores, sparseVhd)
+│   └── tupynambalucas-dev.reg          # Additive DistributionListUrlAppend registry entry (manual fallback)
 ├── shared/
 │   ├── assets/
 │   │   └── monygang.png                # Shared Windows Terminal background wallpaper (base & cluster)
@@ -57,5 +60,4 @@ make distro-build
 - [Cluster Kubernetes Distribution (`./cluster/README.md`)](./cluster/README.md)
 - [Household Remote Control Distribution (`./home/README.md`)](./home/README.md)
 - [Developer Toolchain & CLI (`../extensions/README.md`)](../extensions/README.md)
-- [Host Virtualization Governance (`../virtualization/README.md`)](../virtualization/README.md)
 - [Documentation Hub (`../references/README.md`)](../references/README.md)
