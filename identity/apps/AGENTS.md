@@ -27,20 +27,21 @@ pnpm --filter @tupynambalucas-dev/identity-portal-web build
 
 ## Navigation Table
 
-|     Provider     | App Slug            | Immutable ID / Identifier          | Manifest                                                          | Technical Spec                                            |
-| :--------------: | :------------------ | :--------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------- |
-|    **GitHub**    | `org-manager`       | App `5648756` / Bot `353527435`    | [`app.config.ts`](./github/org-manager/app.config.ts)             | [`README.md`](./github/org-manager/README.md)             |
-|    **GitHub**    | `org-automation`    | App `5650100` / Bot `353557933`    | [`app.config.ts`](./github/org-automation/app.config.ts)          | [`README.md`](./github/org-automation/README.md)          |
-|    **GitHub**    | `org-guardian`      | App `5959745` / Bot `362146655`    | [`app.config.ts`](./github/org-guardian/app.config.ts)            | [`README.md`](./github/org-guardian/README.md)            |
-|    **GitHub**    | `org-directory`     | App `6405702` / Keyless OIDC       | [`app.config.ts`](./github/org-directory/app.config.ts)           | [`README.md`](./github/org-directory/README.md)           |
-|    **GitHub**    | `developer-tools`   | App `5650238` / Bot `353560338`    | [`app.config.ts`](./github/developer-tools/app.config.ts)         | [`README.md`](./github/developer-tools/README.md)         |
-| **GitHub OAuth** | `cloudflare-access` | Client `Ov23liyVlU5e8jsIupNG`      | [`app.config.ts`](./github-oauth/cloudflare-access/app.config.ts) | [`README.md`](./github-oauth/cloudflare-access/README.md) |
-|    **GCloud**    | `org-sso`           | Project `tupynambalucas-sso`       | [`app.config.ts`](./gcloud/org-sso/app.config.ts)                 | [`README.md`](./gcloud/org-sso/README.md)                 |
-|    **GCloud**    | `org-workspace`     | Project `tupynambalucas-workspace` | [`app.config.ts`](./gcloud/org-workspace/app.config.ts)           | [`README.md`](./gcloud/org-workspace/README.md)           |
-|   **Discord**    | `org-comms`         | App `1580966648729309277` (Tier 1) | [`app.config.ts`](./discord/org-comms/app.config.ts)              | [`README.md`](./discord/org-comms/README.md)              |
-|   **Discord**    | `org-community`     | App `1581000101382459445` (Tier 2) | [`app.config.ts`](./discord/org-community/app.config.ts)          | [`README.md`](./discord/org-community/README.md)          |
-|   **Discord**    | `org-ops`           | App `1581000517096570933` (Tier 3) | [`app.config.ts`](./discord/org-ops/app.config.ts)                | [`README.md`](./discord/org-ops/README.md)                |
-|     **Meta**     | `org-meta`          | Graph API `v21.0` (Tenant Zero)    | [`app.config.ts`](./meta/org-meta/app.config.ts)                  | [`README.md`](./meta/org-meta/README.md)                  |
+|     Provider     | App Slug            | Immutable ID / Identifier           | Manifest                                                          | Technical Spec                                            |
+| :--------------: | :------------------ | :---------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------- |
+|    **GitHub**    | `org-manager`       | App `5648756` / Bot `353527435`     | [`app.config.ts`](./github/org-manager/app.config.ts)             | [`README.md`](./github/org-manager/README.md)             |
+|    **GitHub**    | `org-automation`    | App `5650100` / Bot `353557933`     | [`app.config.ts`](./github/org-automation/app.config.ts)          | [`README.md`](./github/org-automation/README.md)          |
+|    **GitHub**    | `org-guardian`      | App `5959745` / Bot `362146655`     | [`app.config.ts`](./github/org-guardian/app.config.ts)            | [`README.md`](./github/org-guardian/README.md)            |
+|    **GitHub**    | `org-directory`     | App `6405702` / Keyless OIDC        | [`app.config.ts`](./github/org-directory/app.config.ts)           | [`README.md`](./github/org-directory/README.md)           |
+|    **GitHub**    | `org-provisioner`   | Pending Registration / Keyless OIDC | [`app.config.ts`](./github/org-provisioner/app.config.ts)         | [`README.md`](./github/org-provisioner/README.md)         |
+|    **GitHub**    | `developer-tools`   | App `5650238` / Bot `353560338`     | [`app.config.ts`](./github/developer-tools/app.config.ts)         | [`README.md`](./github/developer-tools/README.md)         |
+| **GitHub OAuth** | `cloudflare-access` | Client `Ov23liyVlU5e8jsIupNG`       | [`app.config.ts`](./github-oauth/cloudflare-access/app.config.ts) | [`README.md`](./github-oauth/cloudflare-access/README.md) |
+|    **GCloud**    | `org-sso`           | Project `tupynambalucas-sso`        | [`app.config.ts`](./gcloud/org-sso/app.config.ts)                 | [`README.md`](./gcloud/org-sso/README.md)                 |
+|    **GCloud**    | `org-workspace`     | Project `tupynambalucas-workspace`  | [`app.config.ts`](./gcloud/org-workspace/app.config.ts)           | [`README.md`](./gcloud/org-workspace/README.md)           |
+|   **Discord**    | `org-comms`         | App `1580966648729309277` (Tier 1)  | [`app.config.ts`](./discord/org-comms/app.config.ts)              | [`README.md`](./discord/org-comms/README.md)              |
+|   **Discord**    | `org-community`     | App `1581000101382459445` (Tier 2)  | [`app.config.ts`](./discord/org-community/app.config.ts)          | [`README.md`](./discord/org-community/README.md)          |
+|   **Discord**    | `org-ops`           | App `1581000517096570933` (Tier 3)  | [`app.config.ts`](./discord/org-ops/app.config.ts)                | [`README.md`](./discord/org-ops/README.md)                |
+|     **Meta**     | `org-meta`          | Graph API `v21.0` (Tenant Zero)     | [`app.config.ts`](./meta/org-meta/app.config.ts)                  | [`README.md`](./meta/org-meta/README.md)                  |
 
 ## Operational & Security Guardrails
 
