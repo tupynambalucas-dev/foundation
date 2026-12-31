@@ -2,9 +2,9 @@
   "name": "@tupynambalucas-dev/foundation-distributions",
   "version": "1.0.0",
   "private": true,
-  "description": "WSL2 developer distributions and Microsoft ModernDistributions catalog manifests.",
+  "description": "WSL2 developer distributions, Windows host .wslconfig/registry templates, and Microsoft ModernDistributions catalog manifests.",
   "type": "module",
   "scripts": {
-    "lint": "node -e \"const fs=require('node:fs');for(const p of ['catalog/DistributionInfo.json','base/assets/terminal-profile.json','cluster/assets/terminal-profile.json','home/assets/terminal-profile.json']){JSON.parse(fs.readFileSync(p,'utf8'));}\""
+    "lint": "node -e \"const fs=require('node:fs');for(const p of ['catalog/DistributionInfo.json','base/assets/terminal-profile.json','cluster/assets/terminal-profile.json','home/assets/terminal-profile.json']){JSON.parse(fs.readFileSync(p,'utf8'));}const reg=fs.readFileSync('host/tupynambalucas-dev.reg','utf8');if(!reg.includes('tupynambalucas-dev/foundation/releases/latest/download/DistributionInfo.json'))throw new Error('Invalid registry catalog URL');const wsl=fs.readFileSync('host/.wslconfig.example','utf8');if(!wsl.includes('[wsl2]')||!wsl.includes('dnsTunneling=true'))throw new Error('Invalid .wslconfig.example');\""
   }
 }

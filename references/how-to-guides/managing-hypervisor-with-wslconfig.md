@@ -1,6 +1,6 @@
 # Managing Hypervisor Resources with `.wslconfig`
 
-How-to guide for deploying and tuning `%UserProfile%\.wslconfig` using the authoritative template in [`virtualization/config/.wslconfig.example`](../../virtualization/config/.wslconfig.example).
+How-to guide for deploying and tuning `%UserProfile%\.wslconfig` using the authoritative template in [`distributions/host/.wslconfig.example`](../../distributions/host/.wslconfig.example).
 
 ---
 

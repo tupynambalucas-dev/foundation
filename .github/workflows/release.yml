@@ -160,7 +160,7 @@ jobs:
              .ModernDistributions["tupynambalucas-dev-cluster"][0].Amd64Url.Sha256 = $cluster_sha |
              .ModernDistributions["antigravity-home"][0].Amd64Url.Sha256 = $home_sha' \
             distributions/catalog/DistributionInfo.json > output/DistributionInfo.json
-          cp virtualization/registry/tupynambalucas-dev.reg output/tupynambalucas-dev.reg
+          cp distributions/host/tupynambalucas-dev.reg output/tupynambalucas-dev.reg
 
       - name: Generate Release Notes via git-cliff
         id: cliff
