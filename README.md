@@ -12,13 +12,14 @@ Sovereign enterprise monorepo hosting WSL2 Distribution-as-Code (`.wsl` Modern D
 flowchart TD
     Root["Layer 1: foundation/ (pnpm@12.6.0 + Turborepo)"]
 
-    Distros["Layer 2: distributions/<br/>base/ & cluster/ (.wsl)"]
+    Distros["Layer 2: distributions/<br/>base/, cluster/ & home/ (.wsl)"]
     Virt["Layer 2: virtualization/<br/>registry/ & .wslconfig"]
     Identity["Layer 2: identity/<br/>apps/, directory/ & portal/{core,web,api}"]
     Infra["Layer 2: infra/<br/>gcp/ (OpenTofu IaC)"]
     Ext["Layer 2: extensions/<br/>gh-tl/ & gh-ssh/ (Go CLIs)"]
     Env["Layer 2: environment/<br/>standards/ & ide/vscode/"]
     Refs["Layer 2: references/<br/>Diataxis Documentation Hub"]
+    Upstreams["Layer 2: upstream/<br/>Read-Only Microsoft Mirrors"]
 
     Root --> Distros
     Root --> Virt
@@ -27,6 +28,7 @@ flowchart TD
     Root --> Ext
     Root --> Env
     Root --> Refs
+    Root --> Upstreams
 ```
 
 ```text
@@ -62,6 +64,7 @@ foundation/
 | **2** | **`distributions/`**        | `@tupynambalucas-dev/foundation-distributions`  | [`distributions/README.md`](./distributions/README.md)                   | [`distributions/AGENTS.md`](./distributions/AGENTS.md)                   | Declarative WSL2 `.wsl` rootfs builds, `DistributionInfo.json` catalog, and shared OOBE/systemd scripts.                           |
 | **3** | `distributions/base/`       | Sub-package                                     | [`distributions/base/README.md`](./distributions/base/README.md)         | [`distributions/base/AGENTS.md`](./distributions/base/AGENTS.md)         | `tupynambalucas-dev`: Ubuntu 26.04 LTS daily workstation with socket-activated Docker and `cf` CLI.                                |
 | **3** | `distributions/cluster/`    | Sub-package                                     | [`distributions/cluster/README.md`](./distributions/cluster/README.md)   | [`distributions/cluster/AGENTS.md`](./distributions/cluster/AGENTS.md)   | `tupynambalucas-dev-cluster`: Ubuntu 26.04 LTS Kubernetes engine (`k3d`, `kubectl`, `helm`, `sysctl`).                             |
+| **3** | `distributions/home/`       | Sub-package                                     | [`distributions/home/README.md`](./distributions/home/README.md)         | [`distributions/home/AGENTS.md`](./distributions/home/AGENTS.md)         | `antigravity-home`: Ubuntu 26.04 LTS isolated household Remote Control sandbox (`automount=false`, `interop=false`).               |
 | **2** | **`virtualization/`**       | `@tupynambalucas-dev/foundation-virtualization` | [`virtualization/README.md`](./virtualization/README.md)                 | [`virtualization/AGENTS.md`](./virtualization/AGENTS.md)                 | Windows Registry catalog injection (`tupynambalucas-dev.reg`) and `.wslconfig.example` hypervisor bounds.                          |
 | **2** | **`identity/`**             | Bounded Context                                 | [`identity/README.md`](./identity/README.md)                             | [`identity/AGENTS.md`](./identity/AGENTS.md)                             | Multi-provider app manifests (`github`, `gcloud`, `discord`, `meta`) and `identity-portal.tupynambalucas.dev`.                     |
 | **3** | `identity/apps/`            | Declarative SSOT Catalog                        | [`identity/apps/README.md`](./identity/apps/README.md)                   | [`identity/apps/AGENTS.md`](./identity/apps/AGENTS.md)                   | 3-file declarative app specifications validated by Zod v4 (`app.config.ts`, `description.md`, `README.md`).                        |
@@ -77,6 +80,7 @@ foundation/
 | **2** | **`environment/`**          | `@tupynambalucas-dev/foundation-environment`    | [`environment/README.md`](./environment/README.md)                       | [`environment/AGENTS.md`](./environment/AGENTS.md)                       | Universal editor standards (`lf`, 2 spaces) and VS Code workspace profiles.                                                        |
 | **3** | `environment/ide/vscode/`   | Sub-package                                     | [`environment/ide/vscode/README.md`](./environment/ide/vscode/README.md) | [`environment/ide/vscode/AGENTS.md`](./environment/ide/vscode/AGENTS.md) | Enterprise VS Code profiles and extension compatibility matrix.                                                                    |
 | **2** | **`references/`**           | Documentation Hub                               | [`references/README.md`](./references/README.md)                         | [`references/AGENTS.md`](./references/AGENTS.md)                         | Diataxis-structured technical documentation hub (`tutorials/`, `how-to-guides/`, `reference/`, `explanation/`).                    |
+| **2** | **`upstream/`**             | Upstream Mirrors                                | [`upstream/README.md`](./upstream/README.md)                             | [`upstream/AGENTS.md`](./upstream/AGENTS.md)                             | Read-only official Microsoft WSL and Windows Terminal mirrors (`upstream/mani.yaml`).                                              |
 
 ---
 
@@ -108,14 +112,18 @@ pnpm test
 
 ## 5. Development & Pipeline Scripts
 
-| Command                          | Description                                                                       |
-| :------------------------------- | :-------------------------------------------------------------------------------- |
-| `pnpm build`                     | Builds `identity/portal/{core,web,api}` (with 15-page SSG) and Go `gh-tl` binary. |
-| `pnpm typecheck`                 | Executes TypeScript project-reference typechecking across portal workspaces.      |
-| `pnpm test`                      | Runs all Cloudflare Worker API tests (`node:test`) and Go CLI unit tests.         |
-| `pnpm lint`                      | Executes domain validations (JSON/registry/`.wslconfig` checks and `go vet`).     |
-| `pnpm format:check`              | Verifies Prettier formatting compliance (`.prettierrc.json`, `lf`).               |
-| `pnpm tl:build` / `pnpm tl:test` | Builds and tests `@tupynambalucas-dev/foundation-gh-tl`.                          |
+| Command                                  | Description                                                                       |
+| :--------------------------------------- | :-------------------------------------------------------------------------------- |
+| `pnpm build`                             | Builds `identity/portal/{core,web,api}` (with 15-page SSG) and Go `gh-tl` binary. |
+| `pnpm typecheck`                         | Executes TypeScript project-reference typechecking across portal workspaces.      |
+| `pnpm test`                              | Runs all Cloudflare Worker API tests (`node:test`) and Go CLI unit tests.         |
+| `pnpm lint`                              | Executes domain validations (JSON/registry/`.wslconfig` checks and `go vet`).     |
+| `pnpm format:check`                      | Verifies Prettier formatting compliance (`.prettierrc.json`, `lf`).               |
+| `pnpm tl:build` / `pnpm tl:test`         | Builds and tests `@tupynambalucas-dev/foundation-gh-tl`.                          |
+| `make go-lint` / `make go-test`          | Runs `golangci-lint` v2, `go vet`, and `go test -race` across `gh-tl` & `gh-ssh`. |
+| `make distro-lint` / `make distro-build` | Validates JSON/ShellCheck and builds all 3 `.wsl` archives via Docker Buildx.     |
+| `make release-snapshot`                  | Runs `goreleaser release --snapshot --clean` to verify cross-compiled binaries.   |
+| `make upstream-overview`                 | Inspects cloned read-only Microsoft WSL/Terminal mirrors without `cd`.            |
 
 ---
 
