@@ -35,13 +35,14 @@ func RunVerify() error {
 	fmt.Print("[Gate 1/7] Inspecting Git version... ")
 	ver, raw, err := git.GetGitVersion()
 	minVer := git.Version{Major: 2, Minor: 36, Patch: 0}
-	if err != nil {
+	switch {
+	case err != nil:
 		ui.PrintFail("Git not found in PATH")
 		ui.PrintRemediation("Install Git >= 2.36.0 via 'winget install Git.Git' or 'brew install git'")
 		failedGates++
-	} else if ver.GreaterOrEqual(minVer) {
+	case ver.GreaterOrEqual(minVer):
 		ui.PrintPass(fmt.Sprintf("%s (>= 2.36.0)", raw))
-	} else {
+	default:
 		ui.PrintFail(fmt.Sprintf("Git %s detected. Minimum required is 2.36.0", ver.String()))
 		ui.PrintRemediation("Upgrade Git via 'winget upgrade Git.Git' or 'brew upgrade git'")
 		failedGates++
@@ -55,11 +56,12 @@ func RunVerify() error {
 	signingKeyConfig, _ := git.GetConfig("user.signingkey")
 
 	var activePubKeyPath string
-	if signingKeyConfig != "" && ssh.KeyExists(signingKeyConfig) {
+	switch {
+	case signingKeyConfig != "" && ssh.KeyExists(signingKeyConfig):
 		activePubKeyPath = signingKeyConfig
-	} else if ssh.KeyExists(defaultPubKey) {
+	case ssh.KeyExists(defaultPubKey):
 		activePubKeyPath = defaultPubKey
-	} else if ssh.KeyExists(legacyPubKey) {
+	case ssh.KeyExists(legacyPubKey):
 		activePubKeyPath = legacyPubKey
 	}
 
@@ -80,11 +82,12 @@ func RunVerify() error {
 				ui.PrintPass(fmt.Sprintf("Local key active: %s (online check skipped: gh unauthenticated)", filepath.Base(activePubKeyPath)))
 			} else {
 				enrolled, enrollErr := github.IsSigningKeyEnrolled(user.Login, pubKeyContent)
-				if enrollErr != nil {
+				switch {
+				case enrollErr != nil:
 					ui.PrintPass(fmt.Sprintf("Local key active: %s (online check warning: %v)", filepath.Base(activePubKeyPath), enrollErr))
-				} else if enrolled {
+				case enrolled:
 					ui.PrintPass(fmt.Sprintf("Key active locally and verified on GitHub profile (@%s)", user.Login))
-				} else {
+				default:
 					ui.PrintFail(fmt.Sprintf("Key exists locally (%s) but is NOT registered on GitHub profile (@%s) as a Signing Key", filepath.Base(activePubKeyPath), user.Login))
 					ui.PrintRemediation("Upload to https://github.com/settings/keys (Select 'Signing Key') or authenticate via 'gh auth login --web -s admin:ssh_signing_key' and run 'gh tl onboard'")
 					failedGates++
@@ -109,11 +112,11 @@ func RunVerify() error {
 	fmt.Print("[Gate 4/7] Inspecting Mani multi-repository orchestrator... ")
 	maniOut, err := git.CheckCommand("mani", "--version")
 	if err == nil {
-		firstLine := strings.Split(maniOut, "\n")[0]
+		firstLine, _, _ := strings.Cut(maniOut, "\n")
 		ui.PrintPass(firstLine)
 	} else {
 		ui.PrintFail("Mani CLI orchestrator not found in PATH")
-		ui.PrintRemediation("Install Mani via 'scoop install mani' or download from https://github.com/aliesbelik/mani/releases")
+		ui.PrintRemediation("Install Mani via 'go install github.com/alajmo/mani@v0.36.0' or download from https://github.com/alajmo/mani/releases")
 		failedGates++
 	}
 

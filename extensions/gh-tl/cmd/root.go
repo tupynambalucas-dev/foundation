@@ -16,6 +16,11 @@ workstation CLI for the tupynambalucas-dev ecosystem, orchestrating WSL2 custom
 distributions (.wsl), cryptographic SSH signing, Windows host readiness, and Agent Mesh sync.`,
 }
 
+// SetVersion configures the root CLI version string injected at build time.
+func SetVersion(v string) {
+	rootCmd.Version = v
+}
+
 // Execute runs the root CLI command suite.
 func Execute() error {
 	return rootCmd.Execute()

@@ -98,7 +98,7 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 					if _, err := os.Stat(targetPath); err == nil {
 						data, readErr := os.ReadFile(targetPath)
 						if readErr == nil {
-							_ = os.WriteFile(backupPath, data, 0644)
+							_ = os.WriteFile(backupPath, data, 0o600)
 							ui.PrintInfo(fmt.Sprintf("Existing .wslconfig backed up to %s", backupPath))
 						}
 					}
@@ -109,7 +109,7 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 						templateContent = string(raw)
 					}
 
-					if writeErr := os.WriteFile(targetPath, []byte(templateContent), 0644); writeErr != nil {
+					if writeErr := os.WriteFile(targetPath, []byte(templateContent), 0o600); writeErr != nil {
 						ui.PrintWarn(fmt.Sprintf("Failed writing %s: %v", targetPath, writeErr))
 					} else {
 						ui.PrintPass(fmt.Sprintf("Deployed authoritative .wslconfig to %s", targetPath))
@@ -123,12 +123,12 @@ func newPrepareCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 				localApp := os.Getenv("LOCALAPPDATA")
 				if localApp != "" {
 					fragmentDir := filepath.Join(localApp, "Microsoft", "Windows Terminal", "Fragments", "Microsoft.WSL")
-					if mkErr := os.MkdirAll(fragmentDir, 0755); mkErr == nil {
+					if mkErr := os.MkdirAll(fragmentDir, 0o750); mkErr == nil {
 						wallpaperTarget := filepath.Join(fragmentDir, "monygang.png")
 						wallpaperSource := filepath.Join("distributions", "shared", "assets", "monygang.png")
 
 						if srcData, srcErr := os.ReadFile(wallpaperSource); srcErr == nil {
-							if writeErr := os.WriteFile(wallpaperTarget, srcData, 0644); writeErr == nil {
+							if writeErr := os.WriteFile(wallpaperTarget, srcData, 0o600); writeErr == nil {
 								ui.PrintPass(fmt.Sprintf("Staged terminal wallpaper to %s", wallpaperTarget))
 							} else {
 								ui.PrintWarn(fmt.Sprintf("Could not write wallpaper: %v", writeErr))

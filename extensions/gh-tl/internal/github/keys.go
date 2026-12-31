@@ -105,8 +105,7 @@ func RegisterAuthKey(title, pubKey string) (bool, error) {
 
 	err = client.Post("user/keys", bytes.NewReader(payload), nil)
 	if err != nil {
-		var httpErr *api.HTTPError
-		if errors.As(err, &httpErr) {
+		if httpErr, ok := errors.AsType[*api.HTTPError](err); ok {
 			if httpErr.StatusCode == 422 {
 				// Key is already present on the account
 				if strings.Contains(strings.ToLower(httpErr.Message), "already") ||
@@ -144,8 +143,7 @@ func RegisterSigningKey(title, pubKey string) (bool, error) {
 
 	err = client.Post("user/ssh_signing_keys", bytes.NewReader(payload), nil)
 	if err != nil {
-		var httpErr *api.HTTPError
-		if errors.As(err, &httpErr) {
+		if httpErr, ok := errors.AsType[*api.HTTPError](err); ok {
 			if httpErr.StatusCode == 422 {
 				// Key is already present on the account
 				if strings.Contains(strings.ToLower(httpErr.Message), "already") ||

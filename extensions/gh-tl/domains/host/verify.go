@@ -125,7 +125,7 @@ func newVerifyCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 			// Gate 6: Recommended Cloudflare CLI (cf / cloudflare)
 			switch status, detail := probeCloudflareCLI(); status {
 			case cfCLIOfficial:
-				firstLine := strings.Split(detail, "\n")[0]
+				firstLine, _, _ := strings.Cut(detail, "\n")
 				ui.PrintPass(fmt.Sprintf("Gate 6 [Cloudflare CLI]: Official cf CLI detected (%s)", strings.TrimSpace(firstLine)))
 			case cfCLICloudFoundryCollision:
 				ui.PrintWarn("Gate 6 [Cloudflare CLI]: 'cf' on PATH appears to be Cloud Foundry CLI. Install official Cloudflare CLI via 'npm install --global cf' and invoke 'cloudflare'.")
