@@ -3,13 +3,14 @@
   <parent src="../AGENTS.md" type="bounded-context-rules" />
 </context-hierarchy>
 
-# GitHub CLI SSH Extension Agent Context Router (`foundation/extensions/gh-ssh`)
+# GitHub CLI SSH Extension Agent Context Router (`@tupynambalucas-dev/foundation-gh-ssh`)
 
 Layer-3 context router for `foundation/extensions/gh-ssh/`, a sovereign Go `gh` CLI extension managing the `user/ssh/` key vault, `ssh-agent` connect/disconnect lifecycle, interactive Ed25519 key creation, and GitHub Authentication vs. Signing key registration.
 
 ## Verification Commands (Commands-First)
 
 ```bash
+pnpm --filter @tupynambalucas-dev/foundation-gh-ssh test
 cd extensions/gh-ssh && go vet ./... && go test -race -v ./...
 cd extensions/gh-ssh && go build ./cmd/gh-ssh
 ```

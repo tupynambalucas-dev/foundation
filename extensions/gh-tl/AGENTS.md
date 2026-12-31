@@ -10,6 +10,7 @@ Layer-3 context router for `foundation/extensions/gh-tl/`, governing the Go CLI 
 ## Verification Commands (Commands-First)
 
 ```bash
+pnpm --filter @tupynambalucas-dev/foundation-gh-tl test
 cd extensions/gh-tl && go vet ./... && go test -race -v ./...
 cd extensions/gh-tl && go build ./cmd/tl
 ```
