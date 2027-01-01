@@ -29,7 +29,6 @@
     "distributions": {
       "release-type": "node",
       "package-name": "@tupynambalucas-dev/foundation-distributions",
-      "component": "wsl",
       "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
       "skip-github-release": false
