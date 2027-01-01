@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/tupynambalucas-dev/foundation/compare/gh-tl-v1.0.0...gh-tl-v1.1.0) (2027-01-01)
+
+
+### Features
+
+* **distributions:** restructure WSL2 flavors with Buildx Bake and os-common ([#108](https://github.com/tupynambalucas-dev/foundation/issues/108)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([3d24b9a](https://github.com/tupynambalucas-dev/foundation/commit/3d24b9a7506386bb1d00630412c437be82ace555))
+
 ## 1.0.0 (2027-01-01)
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/tupynambalucas-dev/foundation/compare/foundation-v1.0.0...foundation-v1.1.0) (2027-01-01)
+
+
+### Features
+
+* **distributions:** restructure WSL2 flavors with Buildx Bake and os-common ([#108](https://github.com/tupynambalucas-dev/foundation/issues/108)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([3d24b9a](https://github.com/tupynambalucas-dev/foundation/commit/3d24b9a7506386bb1d00630412c437be82ace555))
+
+
+### Bug Fixes
+
+* **ci:** pass base WSL2 rootfs to cluster build via Buildx oci-layout context ([#107](https://github.com/tupynambalucas-dev/foundation/issues/107)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([017e31c](https://github.com/tupynambalucas-dev/foundation/commit/017e31cd73f08647a931c703792b2a8712cda93d))
+* **release:** match GoReleaser Binary format in artifacts.json and guard /etc/resolv.conf ([#106](https://github.com/tupynambalucas-dev/foundation/issues/106)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([b3ea87a](https://github.com/tupynambalucas-dev/foundation/commit/b3ea87aa2c453f896f74324943e2f099db110718))
+* **release:** stage GoReleaser binaries via artifacts.json and create WSL2 Latest release ([#104](https://github.com/tupynambalucas-dev/foundation/issues/104)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([79ebaab](https://github.com/tupynambalucas-dev/foundation/commit/79ebaab355cf889f0df235af828ed4df87b58dbe))
+
 ## 1.0.0 (2027-01-01)
 
 
