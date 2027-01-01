@@ -29,10 +29,11 @@ provision_developer_account() {
   local dev_uid="${2:-1000}"
   local dev_gid="${3:-1000}"
   local create_projects="${4:-true}"
+  local dev_shell="${5:-/bin/bash}"
 
   if ! getent passwd "$dev_uid" >/dev/null 2>&1; then
     groupadd -g "$dev_gid" "$dev_user" 2>/dev/null || true
-    useradd -u "$dev_uid" -g "$dev_gid" -m -s /bin/zsh -G adm,cdrom,sudo,dip,plugdev,docker "$dev_user"
+    useradd -u "$dev_uid" -g "$dev_gid" -m -s "$dev_shell" -G adm,cdrom,sudo,dip,plugdev,docker "$dev_user"
     echo "${dev_user} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${dev_user}"
     chmod 0440 "/etc/sudoers.d/${dev_user}"
   fi

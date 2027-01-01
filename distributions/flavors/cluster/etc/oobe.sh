@@ -6,7 +6,7 @@ set -euo pipefail
 source /usr/lib/wsl/oobe-common.sh
 
 # Skip creating ~/projects directory so it can be linked cleanly to /mnt/wsl/projects
-provision_developer_account "tupy" "1000" "1000" "false"
+provision_developer_account "tupy" "1000" "1000" "false" "/bin/bash"
 
 # Link ~/projects to the bind-mounted ext4 workspace shared from tupynambalucas-development
 ln -sfn /mnt/wsl/projects /home/tupy/projects

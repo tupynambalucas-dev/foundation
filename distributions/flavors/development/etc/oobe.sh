@@ -5,7 +5,7 @@ set -euo pipefail
 # shellcheck source=/dev/null
 source /usr/lib/wsl/oobe-common.sh
 
-provision_developer_account "tupy" "1000" "1000" "true"
+provision_developer_account "tupy" "1000" "1000" "true" "/bin/zsh"
 
 # Expose /home/tupy/projects immediately on first boot (before next WSL restart)
 if [ -x /usr/local/bin/wsl-share-projects.sh ]; then

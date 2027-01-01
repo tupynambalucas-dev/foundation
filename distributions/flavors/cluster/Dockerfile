@@ -12,6 +12,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # 1. Networking & Kubernetes node prerequisites (enable always-on Docker/containerd)
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash-completion \
     conntrack \
     ebtables \
     ethtool \
@@ -35,14 +36,15 @@ RUN ARCH=$(dpkg --print-architecture) \
 # Note: /usr/lib/wsl/monygang.png and /usr/lib/wsl/oobe-common.sh are inherited from os-common
 COPY distributions/flavors/cluster/assets/tupynambalucas-cluster.ico /usr/lib/wsl/tupynambalucas-cluster.ico
 COPY distributions/flavors/cluster/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
+COPY distributions/flavors/cluster/etc/skel/.bashrc /etc/skel/.bashrc
 COPY distributions/flavors/cluster/etc/sysctl.d/99-kubernetes.conf /etc/sysctl.d/99-kubernetes.conf
 COPY distributions/flavors/cluster/etc/wsl.conf /etc/wsl.conf
 COPY distributions/flavors/cluster/etc/wsl-distribution.conf /etc/wsl-distribution.conf
 COPY distributions/flavors/cluster/etc/oobe.sh /etc/oobe.sh
 COPY distributions/shared/systemd-mask.sh /tmp/systemd-mask.sh
 
-RUN chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-cluster.ico /usr/lib/wsl/terminal-profile.json \
-    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-cluster.ico /usr/lib/wsl/terminal-profile.json \
+RUN chown root:root /etc/skel/.bashrc /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-cluster.ico /usr/lib/wsl/terminal-profile.json \
+    && chmod 0644 /etc/skel/.bashrc /etc/wsl.conf /etc/wsl-distribution.conf /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-cluster.ico /usr/lib/wsl/terminal-profile.json \
     && chmod 0755 /etc/oobe.sh /tmp/systemd-mask.sh \
     && /tmp/systemd-mask.sh
 
