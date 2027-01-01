@@ -16,6 +16,10 @@ inputs:
     description: 'Optional local Docker tag to --load into the daemon (e.g., for downstream FROM stages)'
     required: false
     default: ''
+  oci-output-dir:
+    description: 'Optional local OCI layout directory to export for downstream --build-context oci-layout:// stages'
+    required: false
+    default: ''
   output-dir:
     description: 'Directory where .wsl archive will be written'
     required: false
@@ -35,6 +39,17 @@ runs:
     - name: 'Create Output Directory'
       shell: bash
       run: mkdir -p "${{ inputs.output-dir }}"
+
+    - name: 'Export Local OCI Layout (Optional)'
+      if: ${{ inputs.oci-output-dir != '' }}
+      shell: bash
+      run: |
+        rm -rf "${{ inputs.oci-output-dir }}"
+        mkdir -p "${{ inputs.oci-output-dir }}"
+        docker buildx build -f "${{ inputs.dockerfile-path }}" \
+          ${{ inputs.build-args }} \
+          --target rootfs \
+          --output type=oci,dest="${{ inputs.oci-output-dir }}",tar=false .
 
     - name: 'Load Local Image Tag (Optional)'
       if: ${{ inputs.load-tag != '' }}

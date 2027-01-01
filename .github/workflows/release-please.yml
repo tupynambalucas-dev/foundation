@@ -191,7 +191,7 @@ jobs:
         with:
           distro-name: 'tupynambalucas-dev'
           dockerfile-path: 'distributions/base/Dockerfile'
-          load-tag: 'tupynambalucas-dev-base:latest'
+          oci-output-dir: 'output/base-oci'
           output-dir: 'output'
 
       - name: Build Cluster Image & Package Rootfs
@@ -200,7 +200,7 @@ jobs:
         with:
           distro-name: 'tupynambalucas-dev-cluster'
           dockerfile-path: 'distributions/cluster/Dockerfile'
-          build-args: '--build-arg BASE_IMAGE=tupynambalucas-dev-base:latest'
+          build-args: '--build-arg BASE_IMAGE=base_rootfs --build-context base_rootfs=oci-layout://./output/base-oci'
           output-dir: 'output'
 
       - name: Build Home Sandbox Image & Package Rootfs

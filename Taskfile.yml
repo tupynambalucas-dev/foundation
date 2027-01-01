@@ -102,11 +102,12 @@ tasks:
     platforms: [linux]
     cmds:
       - mkdir -p output
-      - docker buildx build -f distributions/base/Dockerfile --target rootfs -t tupynambalucas-dev-base:latest --load .
+      - rm -rf output/base-oci && mkdir -p output/base-oci
+      - docker buildx build -f distributions/base/Dockerfile --target rootfs --output type=oci,dest=output/base-oci,tar=false .
       - docker buildx build -f distributions/base/Dockerfile --target rootfs --output type=tar,dest=output/tupynambalucas-dev.tar .
       - gzip -9 -f output/tupynambalucas-dev.tar
       - mv output/tupynambalucas-dev.tar.gz output/tupynambalucas-dev.wsl
-      - docker buildx build -f distributions/cluster/Dockerfile --build-arg BASE_IMAGE=tupynambalucas-dev-base:latest --target rootfs --output type=tar,dest=output/tupynambalucas-dev-cluster.tar .
+      - docker buildx build -f distributions/cluster/Dockerfile --build-arg BASE_IMAGE=base_rootfs --build-context base_rootfs=oci-layout://./output/base-oci --target rootfs --output type=tar,dest=output/tupynambalucas-dev-cluster.tar .
       - gzip -9 -f output/tupynambalucas-dev-cluster.tar
       - mv output/tupynambalucas-dev-cluster.tar.gz output/tupynambalucas-dev-cluster.wsl
       - docker buildx build -f distributions/home/Dockerfile --target rootfs --output type=tar,dest=output/antigravity-home.tar .
