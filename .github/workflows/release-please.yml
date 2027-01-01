@@ -16,10 +16,116 @@ jobs:
     uses: tupynambalucas-dev/.github/.github/workflows/reusable-release-please.yml@main
     secrets: inherit
 
+  reconcile-tags-and-detect:
+    name: Reconcile Skipped-Release Tags & Detect Fan-Out Targets
+    needs: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      has_extensions: ${{ steps.detect.outputs.has_extensions }}
+      repos: ${{ steps.detect.outputs.repos }}
+      wsl_needs_assets: ${{ steps.detect.outputs.wsl_needs_assets }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Mint org-automation token for tag reconciliation & extension check
+        id: app_token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID || secrets.CI_BOT_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY || secrets.CI_BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Create missing Git tags for skip-github-release workspaces & detect unpublished targets
+        id: detect
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          TARGET_OWNER: ${{ github.repository_owner }}
+          SOURCE_REPO: ${{ github.repository }}
+          PATHS_RELEASED: ${{ needs.release-please.outputs.paths_released }}
+        run: |
+          set -euo pipefail
+
+          # 1. Satisfy Release Please contract for skip-github-release workspaces:
+          #    create lightweight Git tags (<component>-v<version>) if missing, without creating GitHub Releases.
+          COMMIT_SHA=$(git rev-parse HEAD)
+          while IFS=$'\t' read -r PKG_PATH COMP VERSION; do
+            [ -z "${PKG_PATH}" ] && continue
+            [ -z "${VERSION}" ] || [ "${VERSION}" = "null" ] && continue
+            if [ -n "${COMP}" ] && [ "${COMP}" != "null" ]; then
+              TAG_NAME="${COMP}-v${VERSION}"
+            else
+              TAG_NAME="v${VERSION}"
+            fi
+
+            if ! git ls-remote --exit-code --tags origin "refs/tags/${TAG_NAME}" >/dev/null 2>&1; then
+              echo "Creating missing workspace tag ${TAG_NAME} at ${COMMIT_SHA} (skip-github-release=true)"
+              gh api -X POST "repos/${SOURCE_REPO}/git/refs" \
+                -f ref="refs/tags/${TAG_NAME}" \
+                -f sha="${COMMIT_SHA}" >/dev/null
+            fi
+          done < <(jq -r --slurpfile m .release-please-manifest.json '
+            .packages | to_entries[]
+            | select(.value["skip-github-release"] == true)
+            | [.key, (.value.component // ""), ($m[0][.key] // "")]
+            | @tsv
+          ' release-please-config.json)
+
+          # 2. Detect gh-* extensions whose manifest version is not yet released in their thin distribution repo
+          EXTS=()
+          while IFS=$'\t' read -r EXT VERSION; do
+            [ -z "${EXT}" ] && continue
+            [ -z "${VERSION}" ] || [ "${VERSION}" = "null" ] && continue
+            CLEAN_TAG="v${VERSION}"
+            if ! gh release view "${CLEAN_TAG}" --repo "${TARGET_OWNER}/${EXT}" >/dev/null 2>&1; then
+              echo "Extension ${EXT} needs fan-out release ${CLEAN_TAG}"
+              EXTS+=("${EXT}")
+            else
+              echo "Extension ${EXT} already has release ${CLEAN_TAG} in ${TARGET_OWNER}/${EXT}"
+            fi
+          done < <(jq -r '
+            to_entries[]
+            | select(.key | startswith("extensions/gh-"))
+            | [(.key | sub("^extensions/"; "")), .value]
+            | @tsv
+          ' .release-please-manifest.json | sort)
+
+          if [ "${#EXTS[@]}" -eq 0 ]; then
+            echo "has_extensions=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "has_extensions=true" >> "${GITHUB_OUTPUT}"
+            {
+              echo "repos<<EOF"
+              printf '%s\n' "${EXTS[@]}"
+              echo "EOF"
+            } >> "${GITHUB_OUTPUT}"
+          fi
+
+          # 3. Check if distributions release needs WSL2 assets attached
+          WSL_VER=$(jq -r '.["distributions"] // empty' .release-please-manifest.json)
+          WSL_NEEDS="false"
+          if echo "${PATHS_RELEASED}" | grep -q '"distributions"'; then
+            WSL_NEEDS="true"
+          elif [ -n "${WSL_VER}" ]; then
+            WSL_TAG="v${WSL_VER}"
+            if gh release view "${WSL_TAG}" --repo "${SOURCE_REPO}" >/dev/null 2>&1; then
+              HAS_DIST_INFO=$(gh release view "${WSL_TAG}" --repo "${SOURCE_REPO}" --json assets --jq '[.assets[].name] | index("DistributionInfo.json") != null')
+              if [ "${HAS_DIST_INFO}" != "true" ]; then
+                WSL_NEEDS="true"
+              fi
+            fi
+          fi
+          echo "wsl_needs_assets=${WSL_NEEDS}" >> "${GITHUB_OUTPUT}"
+
   publish-wsl-assets:
     name: Build & Attach WSL2 Distribution Assets
-    needs: release-please
-    if: contains(needs.release-please.outputs.paths_released, '"distributions"')
+    needs: [release-please, reconcile-tags-and-detect]
+    if: needs.reconcile-tags-and-detect.outputs.wsl_needs_assets == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -141,8 +247,8 @@ jobs:
 
   publish-gh-extensions:
     name: Fan-Out Released GitHub CLI Extensions
-    needs: release-please
-    if: contains(needs.release-please.outputs.paths_released, '"extensions/gh-')
+    needs: [release-please, reconcile-tags-and-detect]
+    if: needs.reconcile-tags-and-detect.outputs.has_extensions == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -153,40 +259,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Discover released gh-* extensions
-        id: discover
-        env:
-          PATHS_RELEASED: ${{ needs.release-please.outputs.paths_released }}
-        run: |
-          mapfile -t EXTS < <(echo "${PATHS_RELEASED}" | jq -r '.[] | select(startswith("extensions/gh-")) | sub("^extensions/"; "")' | sort -u)
-          if [ "${#EXTS[@]}" -eq 0 ]; then
-            echo "has_extensions=false" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-          echo "has_extensions=true" >> "${GITHUB_OUTPUT}"
-          {
-            echo "repos<<EOF"
-            printf '%s\n' "${EXTS[@]}"
-            echo "EOF"
-          } >> "${GITHUB_OUTPUT}"
-
       - name: Setup Go Environment
-        if: steps.discover.outputs.has_extensions == 'true'
         uses: ./.github/actions/setup-go-env
 
       - name: Mint downscoped org-automation token for released gh-* repositories
         id: app_token
-        if: steps.discover.outputs.has_extensions == 'true'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ secrets.AUTOMATION_APP_ID || secrets.CI_BOT_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY || secrets.CI_BOT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ steps.discover.outputs.repos }}
+          repositories: ${{ needs.reconcile-tags-and-detect.outputs.repos }}
           permission-contents: write
 
       - name: Install GoReleaser v2
-        if: steps.discover.outputs.has_extensions == 'true'
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
@@ -194,12 +280,11 @@ jobs:
           install-only: true
 
       - name: Cross-compile, sync CHANGELOG.md, and publish each released extension
-        if: steps.discover.outputs.has_extensions == 'true'
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
           TARGET_OWNER: ${{ github.repository_owner }}
           SOURCE_REPO: ${{ github.repository }}
-          REPOS_LIST: ${{ steps.discover.outputs.repos }}
+          REPOS_LIST: ${{ needs.reconcile-tags-and-detect.outputs.repos }}
         run: |
           set -euo pipefail
           while IFS= read -r EXT; do
