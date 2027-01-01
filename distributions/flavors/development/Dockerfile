@@ -1,10 +1,9 @@
 # syntax=docker/dockerfile:1.7
-FROM ubuntu:26.04 AS builder
+ARG COMMON_IMAGE=common
+FROM ${COMMON_IMAGE} AS builder
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    LANG=en_US.UTF-8 \
-    LC_ALL=en_US.UTF-8 \
     NODE_MAJOR=22 \
     PNPM_VERSION=12.6.0 \
     CF_CLI_VERSION=0.15.0 \
@@ -20,57 +19,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     RCLONE_VERSION=1.76.1 \
     GOLANGCI_LINT_VERSION=2.16.0
 
-# 1. Remove Ubuntu default uid=1000 user to prevent OOBE collision with tupy (uid=1000)
-#    and install core OS packages, systemd, zsh, rsync, bzip2, and build essentials
-RUN userdel -r ubuntu 2>/dev/null || true \
-    && groupdel ubuntu 2>/dev/null || true \
-    && apt-get update && apt-get install -y --no-install-recommends \
-    bzip2 \
-    ca-certificates \
-    curl \
-    dbus \
-    git \
-    gnupg \
-    jq \
-    less \
-    locales \
-    lsb-release \
-    make \
-    openssh-client \
-    procps \
-    rsync \
-    sudo \
-    systemd \
-    systemd-sysv \
-    unzip \
-    wget \
-    xz-utils \
-    zip \
-    zsh \
-    && locale-gen en_US.UTF-8 \
-    && update-locale LANG=en_US.UTF-8
-
-# 2. GitHub CLI (gh), Docker CLI + Socket-Activated Engine, and Infisical CLI
-RUN install -m 0755 -d /etc/apt/keyrings \
-    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-    && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \
-    && curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc \
-    && chmod a+r /etc/apt/keyrings/docker.asc \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list \
-    && curl -1sLf 'https://artifacts-cli.infisical.com/setup.deb.sh' | bash \
-    && apt-get update && apt-get install -y --no-install-recommends \
-    gh \
-    docker-ce \
-    docker-ce-cli \
-    containerd.io \
-    docker-buildx-plugin \
-    docker-compose-plugin \
-    infisical \
-    && systemctl disable docker.service \
-    && systemctl enable docker.socket
-
-# 3. Node.js v22 LTS, pnpm v12, and official Cloudflare CLI (cf / cloudflare)
+# 1. Node.js v22 LTS, pnpm v12, and official Cloudflare CLI (cf / cloudflare)
 RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && corepack enable \
@@ -80,7 +29,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
     && chmod 0644 /etc/profile.d/cloudflare-cf.sh \
     && cf --version && cloudflare --version
 
-# 4. Go Runtime, Mani (alajmo/mani), Git/Backup Productivity Suite, and golangci-lint v2
+# 2. Go Runtime, Mani (alajmo/mani), Git/Backup Productivity Suite, and golangci-lint v2
 RUN set -euo pipefail \
     && ARCH="$(dpkg --print-architecture)" \
     && case "$ARCH" in \
@@ -151,21 +100,18 @@ RUN set -euo pipefail \
     && chmod 0755 /usr/local/bin/golangci-lint \
     && rm -rf "$TMPDIR"
 
-# 5. WSL Distribution Configuration, OOBE, Assets, Bind-Mount Helper, and Systemd Hygiene
-RUN mkdir -p /usr/lib/wsl
-COPY distributions/shared/assets/monygang.png /usr/lib/wsl/monygang.png
-COPY distributions/base/assets/tupynambalucas-dev.ico /usr/lib/wsl/tupynambalucas-dev.ico
-COPY distributions/base/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
-COPY distributions/base/etc/wsl.conf /etc/wsl.conf
-COPY distributions/base/etc/wsl-distribution.conf /etc/wsl-distribution.conf
-COPY distributions/shared/oobe-common.sh /usr/lib/wsl/oobe-common.sh
-COPY distributions/shared/wsl-share-projects.sh /usr/local/bin/wsl-share-projects.sh
-COPY distributions/base/etc/oobe.sh /etc/oobe.sh
+# 3. Development WSL Distribution Configuration, OOBE, Assets, Bind-Mount Helper, and Systemd Hygiene
+COPY distributions/flavors/development/assets/tupynambalucas-development.ico /usr/lib/wsl/tupynambalucas-development.ico
+COPY distributions/flavors/development/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
+COPY distributions/flavors/development/etc/wsl.conf /etc/wsl.conf
+COPY distributions/flavors/development/etc/wsl-distribution.conf /etc/wsl-distribution.conf
+COPY distributions/flavors/development/etc/wsl-share-projects.sh /usr/local/bin/wsl-share-projects.sh
+COPY distributions/flavors/development/etc/oobe.sh /etc/oobe.sh
 COPY distributions/shared/systemd-mask.sh /tmp/systemd-mask.sh
 
-RUN chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /usr/lib/wsl/oobe-common.sh /usr/local/bin/wsl-share-projects.sh /usr/lib/wsl/monygang.png /usr/lib/wsl/tupynambalucas-dev.ico /usr/lib/wsl/terminal-profile.json \
-    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /usr/lib/wsl/tupynambalucas-dev.ico /usr/lib/wsl/terminal-profile.json /usr/lib/wsl/monygang.png \
-    && chmod 0755 /etc/oobe.sh /usr/lib/wsl/oobe-common.sh /usr/local/bin/wsl-share-projects.sh /tmp/systemd-mask.sh \
+RUN chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /usr/local/bin/wsl-share-projects.sh /usr/lib/wsl/tupynambalucas-development.ico /usr/lib/wsl/terminal-profile.json \
+    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /usr/lib/wsl/tupynambalucas-development.ico /usr/lib/wsl/terminal-profile.json \
+    && chmod 0755 /etc/oobe.sh /usr/local/bin/wsl-share-projects.sh /tmp/systemd-mask.sh \
     && /tmp/systemd-mask.sh
 
 # Flatten into a clean single-layer rootfs for tar export

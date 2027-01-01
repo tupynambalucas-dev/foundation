@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Provisions an isolated, unprivileged household user (uid >= 2001, no sudo)
+# Provisions an isolated, unprivileged AI sandbox user (uid >= 2001, no sudo)
 # with systemd linger and per-user Antigravity CLI (~/.local/bin/agy).
 if [ "$(id -u)" -ne 0 ]; then
-  echo "ERROR: home-add-user must be executed as root (use: sudo home-add-user <name>)." >&2
+  echo "ERROR: ai-add-user must be executed as root (use: sudo ai-add-user <name>)." >&2
   exit 1
 fi
 
 if [ "$#" -ne 1 ]; then
-  echo "Usage: sudo home-add-user <username>" >&2
+  echo "Usage: sudo ai-add-user <username>" >&2
   exit 1
 fi
 
@@ -21,7 +21,7 @@ if ! [[ "$USERNAME" =~ ^[a-z][a-z0-9_-]{1,23}$ ]]; then
 fi
 
 case "$USERNAME" in
-  root|tupy|ubuntu|homeadmin|daemon|nobody|sys|sync)
+  root|tupy|ubuntu|aiadmin|homeadmin|daemon|nobody|sys|sync)
     echo "ERROR: Username '${USERNAME}' is reserved." >&2
     exit 1
     ;;
@@ -56,5 +56,5 @@ cat <<EOF
 User '${USERNAME}' provisioned successfully (uid=${NEXT_UID}, sudo=disabled, home=0700, linger=enabled).
 
 Next step — have '${USERNAME}' sign in with THEIR OWN Google Account and register Remote Control:
-  wsl -d antigravity-home -u ${USERNAME} -- bash -lc 'agy login && agy remote-control start --name "home-${USERNAME}"'
+  wsl -d tupynambalucas-ai -u ${USERNAME} -- bash -lc 'agy login && agy remote-control start --name "ai-${USERNAME}"'
 EOF

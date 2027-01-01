@@ -168,58 +168,54 @@ jobs:
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
           echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
 
-      - name: Validate distribution manifests and scripts
+      - name: Validate distribution manifests, Bake graph, and scripts
         run: |
           jq empty distributions/catalog/DistributionInfo.json
-          jq empty distributions/base/assets/terminal-profile.json
-          jq empty distributions/cluster/assets/terminal-profile.json
-          jq empty distributions/home/assets/terminal-profile.json
+          jq empty distributions/flavors/development/assets/terminal-profile.json
+          jq empty distributions/flavors/cluster/assets/terminal-profile.json
+          jq empty distributions/flavors/ai/assets/terminal-profile.json
           shellcheck distributions/shared/oobe-common.sh \
                      distributions/shared/systemd-mask.sh \
-                     distributions/shared/wsl-share-projects.sh \
-                     distributions/base/etc/oobe.sh \
-                     distributions/cluster/etc/oobe.sh \
-                     distributions/home/etc/oobe.sh \
-                     distributions/home/etc/home-add-user.sh
+                     distributions/flavors/development/etc/wsl-share-projects.sh \
+                     distributions/flavors/development/etc/oobe.sh \
+                     distributions/flavors/cluster/etc/oobe.sh \
+                     distributions/flavors/ai/etc/oobe.sh \
+                     distributions/flavors/ai/etc/ai-add-user.sh
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Build Base Image & Package Rootfs
-        id: pkg-base
-        uses: ./.github/actions/package-wsl-distro
-        with:
-          distro-name: 'tupynambalucas-dev'
-          dockerfile-path: 'distributions/base/Dockerfile'
-          oci-output-dir: 'output/base-oci'
-          output-dir: 'output'
+      - name: Build All WSL2 Flavors via Docker Buildx Bake
+        run: |
+          mkdir -p output
+          docker buildx bake -f distributions/docker-bake.hcl
 
-      - name: Build Cluster Image & Package Rootfs
-        id: pkg-cluster
-        uses: ./.github/actions/package-wsl-distro
-        with:
-          distro-name: 'tupynambalucas-dev-cluster'
-          dockerfile-path: 'distributions/cluster/Dockerfile'
-          build-args: '--build-arg BASE_IMAGE=base_rootfs --build-context base_rootfs=oci-layout://./output/base-oci'
-          output-dir: 'output'
-
-      - name: Build Home Sandbox Image & Package Rootfs
-        id: pkg-home
-        uses: ./.github/actions/package-wsl-distro
-        with:
-          distro-name: 'antigravity-home'
-          dockerfile-path: 'distributions/home/Dockerfile'
-          output-dir: 'output'
+      - name: Compress Tarballs (.wsl) & Compute SHA-256 Digests
+        id: pkg_wsl
+        run: |
+          set -euo pipefail
+          for name in tupynambalucas-development tupynambalucas-cluster tupynambalucas-ai; do
+            gzip -9 -f "output/${name}.tar"
+            mv "output/${name}.tar.gz" "output/${name}.wsl"
+            RAW_HASH=$(sha256sum "output/${name}.wsl" | awk '{print $1}')
+            SIZE_MB=$(du -m "output/${name}.wsl" | awk '{print $1}')
+            echo "${name}.wsl (${SIZE_MB} MiB) -> 0x${RAW_HASH}"
+            KEY=$(printf '%s' "${name}" | tr '-' '_')
+            echo "${KEY}_sha=0x${RAW_HASH}" >> "${GITHUB_OUTPUT}"
+          done
 
       - name: Stamp DistributionInfo.json with SHA-256 Hashes
         run: |
-          BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
-          CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
-          HOME_SHA="${{ steps.pkg-home.outputs.sha256-digest }}"
-          jq --arg base_sha "$BASE_SHA" --arg cluster_sha "$CLUSTER_SHA" --arg home_sha "$HOME_SHA" \
-            '.ModernDistributions["tupynambalucas-dev"][0].Amd64Url.Sha256 = $base_sha |
-             .ModernDistributions["tupynambalucas-dev-cluster"][0].Amd64Url.Sha256 = $cluster_sha |
-             .ModernDistributions["antigravity-home"][0].Amd64Url.Sha256 = $home_sha' \
+          DEV_SHA="${{ steps.pkg_wsl.outputs.tupynambalucas_development_sha }}"
+          CLUSTER_SHA="${{ steps.pkg_wsl.outputs.tupynambalucas_cluster_sha }}"
+          AI_SHA="${{ steps.pkg_wsl.outputs.tupynambalucas_ai_sha }}"
+          jq --arg dev_sha "$DEV_SHA" --arg cluster_sha "$CLUSTER_SHA" --arg ai_sha "$AI_SHA" \
+            '.ModernDistributions.tupynambalucas |= map(
+               if .Name == "tupynambalucas-development" then .Amd64Url.Sha256 = $dev_sha
+               elif .Name == "tupynambalucas-cluster" then .Amd64Url.Sha256 = $cluster_sha
+               elif .Name == "tupynambalucas-ai" then .Amd64Url.Sha256 = $ai_sha
+               else . end
+             )' \
             distributions/catalog/DistributionInfo.json > output/DistributionInfo.json
           cp distributions/host/tupynambalucas-dev.reg output/tupynambalucas-dev.reg
 
@@ -227,14 +223,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ steps.wsl_meta.outputs.tag }}
-          BASE_SHA: ${{ steps.pkg-base.outputs.sha256-digest }}
-          CLUSTER_SHA: ${{ steps.pkg-cluster.outputs.sha256-digest }}
-          HOME_SHA: ${{ steps.pkg-home.outputs.sha256-digest }}
+          DEV_SHA: ${{ steps.pkg_wsl.outputs.tupynambalucas_development_sha }}
+          CLUSTER_SHA: ${{ steps.pkg_wsl.outputs.tupynambalucas_cluster_sha }}
+          AI_SHA: ${{ steps.pkg_wsl.outputs.tupynambalucas_ai_sha }}
         run: |
           gh release upload "${RELEASE_TAG}" \
-            output/tupynambalucas-dev.wsl \
-            output/tupynambalucas-dev-cluster.wsl \
-            output/antigravity-home.wsl \
+            output/tupynambalucas-development.wsl \
+            output/tupynambalucas-cluster.wsl \
+            output/tupynambalucas-ai.wsl \
             output/DistributionInfo.json \
             output/tupynambalucas-dev.reg \
             --clobber
@@ -249,9 +245,9 @@ jobs:
 
           | Artifact Asset | Cryptographic Digest (0x prefix) |
           | :--- | :--- |
-          | \`tupynambalucas-dev.wsl\` | \`${BASE_SHA}\` |
-          | \`tupynambalucas-dev-cluster.wsl\` | \`${CLUSTER_SHA}\` |
-          | \`antigravity-home.wsl\` | \`${HOME_SHA}\` |
+          | \`tupynambalucas-development.wsl\` | \`${DEV_SHA}\` |
+          | \`tupynambalucas-cluster.wsl\` | \`${CLUSTER_SHA}\` |
+          | \`tupynambalucas-ai.wsl\` | \`${AI_SHA}\` |
 
           ---
 
@@ -265,8 +261,9 @@ jobs:
           # 2. Automated Host Day-0 Governance (Registry, .wslconfig & Terminal Staging)
           gh tl host prepare
 
-          # 3. Stream & Initialize Sovereign WSL2 Developer Instance (or antigravity-home)
-          gh tl distro install tupynambalucas-dev
+          # 3. Stream & Initialize Default Sovereign WSL2 Workstation (tupynambalucas-development)
+          #    Or install explicitly: tupynambalucas-development | tupynambalucas-cluster | tupynambalucas-ai
+          gh tl distro install tupynambalucas
           \`\`\`
           EOF
           gh release edit "${RELEASE_TAG}" --notes-file output/RELEASE_NOTES.md

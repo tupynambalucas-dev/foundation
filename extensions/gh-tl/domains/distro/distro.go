@@ -87,7 +87,11 @@ func newListCmd(inspector contracts.WSLDistroInspector) *cobra.Command {
 						status = fmt.Sprintf("Installed (%s, WSL %s)", inst.State, inst.Version)
 					}
 
-					fmt.Printf("  %s (%s)\n", ui.Bold(distroKey), v.Name)
+					defaultTag := ""
+					if v.Default {
+						defaultTag = " [default]"
+					}
+					fmt.Printf("  %s (%s)%s\n", ui.Bold(v.Name), distroKey, defaultTag)
 					fmt.Printf("    Friendly Name : %s\n", v.FriendlyName)
 					fmt.Printf("    Host Status   : %s\n", status)
 					if v.Amd64Url != nil {
@@ -164,7 +168,7 @@ func newInstallCmd(operator contracts.WSLDistroOperator) *cobra.Command {
 		Short: "Install a corporate WSL2 distribution natively via wsl.exe",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			distroName := "tupynambalucas-dev"
+			distroName := "tupynambalucas"
 			if len(args) > 0 && strings.TrimSpace(args[0]) != "" {
 				distroName = strings.TrimSpace(args[0])
 			}

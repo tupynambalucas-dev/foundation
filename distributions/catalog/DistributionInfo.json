@@ -1,35 +1,31 @@
 {
   "ModernDistributions": {
-    "tupynambalucas-dev": [
+    "tupynambalucas": [
       {
-        "Name": "tupynambalucas-dev-26.04",
-        "FriendlyName": "tupynambalucas-dev (Ubuntu 26.04 LTS Developer Workstation)",
+        "Name": "tupynambalucas-development",
+        "FriendlyName": "tupynambalucas-development (Ubuntu 26.04 LTS Developer Workstation)",
         "Default": true,
         "Amd64Url": {
-          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/tupynambalucas-dev.wsl",
-          "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_BASE"
+          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/tupynambalucas-development.wsl",
+          "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_DEVELOPMENT"
         }
-      }
-    ],
-    "tupynambalucas-dev-cluster": [
+      },
       {
-        "Name": "tupynambalucas-dev-cluster-26.04",
-        "FriendlyName": "tupynambalucas-dev-cluster (Ubuntu 26.04 LTS Kubernetes Engine k3d)",
-        "Default": true,
+        "Name": "tupynambalucas-cluster",
+        "FriendlyName": "tupynambalucas-cluster (Ubuntu 26.04 LTS Kubernetes Engine k3d)",
+        "Default": false,
         "Amd64Url": {
-          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/tupynambalucas-dev-cluster.wsl",
+          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/tupynambalucas-cluster.wsl",
           "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_CLUSTER"
         }
-      }
-    ],
-    "antigravity-home": [
+      },
       {
-        "Name": "antigravity-home-26.04",
-        "FriendlyName": "antigravity-home (Ubuntu 26.04 LTS Isolated Household Remote Control)",
-        "Default": true,
+        "Name": "tupynambalucas-ai",
+        "FriendlyName": "tupynambalucas-ai (Ubuntu 26.04 LTS Isolated AI Sandbox)",
+        "Default": false,
         "Amd64Url": {
-          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/antigravity-home.wsl",
-          "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_HOME"
+          "Url": "https://github.com/tupynambalucas-dev/foundation/releases/latest/download/tupynambalucas-ai.wsl",
+          "Sha256": "0xPLACEHOLDER_CALCULATED_BY_CI_AMD64_AI"
         }
       }
     ]

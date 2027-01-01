@@ -8,7 +8,7 @@ source /usr/lib/wsl/oobe-common.sh
 # Skip creating ~/projects directory so it can be linked cleanly to /mnt/wsl/projects
 provision_developer_account "tupy" "1000" "1000" "false"
 
-# Link ~/projects to the bind-mounted ext4 workspace shared from tupynambalucas-dev
+# Link ~/projects to the bind-mounted ext4 workspace shared from tupynambalucas-development
 ln -sfn /mnt/wsl/projects /home/tupy/projects
 chown -h tupy:tupy /home/tupy/projects
 

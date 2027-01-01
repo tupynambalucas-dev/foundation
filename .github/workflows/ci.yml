@@ -116,21 +116,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validate JSON catalogs, Terminal profiles, and IDE templates
+      - name: Validate JSON catalogs, Terminal profiles, Bake graph, and IDE templates
         run: |
           jq empty distributions/catalog/DistributionInfo.json
-          jq empty distributions/base/assets/terminal-profile.json
-          jq empty distributions/cluster/assets/terminal-profile.json
-          jq empty distributions/home/assets/terminal-profile.json
+          jq empty distributions/flavors/development/assets/terminal-profile.json
+          jq empty distributions/flavors/cluster/assets/terminal-profile.json
+          jq empty distributions/flavors/ai/assets/terminal-profile.json
           jq empty environment/ide/vscode/shared/settings.template.json
           jq empty environment/ide/vscode/shared/extensions.template.json
+          docker buildx bake -f distributions/docker-bake.hcl --print >/dev/null
 
-      - name: Run ShellCheck on WSL OOBE, Bind-Mount, Home Provisioner, and Systemd Masking Scripts
+      - name: Run ShellCheck on WSL OOBE, Bind-Mount, AI Provisioner, and Systemd Masking Scripts
         run: |
           shellcheck distributions/shared/oobe-common.sh \
                      distributions/shared/systemd-mask.sh \
-                     distributions/shared/wsl-share-projects.sh \
-                     distributions/base/etc/oobe.sh \
-                     distributions/cluster/etc/oobe.sh \
-                     distributions/home/etc/oobe.sh \
-                     distributions/home/etc/home-add-user.sh
+                     distributions/flavors/development/etc/wsl-share-projects.sh \
+                     distributions/flavors/development/etc/oobe.sh \
+                     distributions/flavors/cluster/etc/oobe.sh \
+                     distributions/flavors/ai/etc/oobe.sh \
+                     distributions/flavors/ai/etc/ai-add-user.sh

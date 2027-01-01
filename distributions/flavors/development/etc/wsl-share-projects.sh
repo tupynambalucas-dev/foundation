@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Expose /home/tupy/projects via MS_SHARED /mnt/wsl/projects for zero-copy
-# hot-reload with tupynambalucas-dev-cluster (uid=1000) while enforcing chmod 0700
-# so unprivileged household users in antigravity-home (uid>=2001) get Permission denied.
+# hot-reload with tupynambalucas-cluster (uid=1000) while enforcing chmod 0700
+# so unprivileged AI sandbox users in tupynambalucas-ai (uid>=2001) get Permission denied.
 SRC_DIR="/home/tupy/projects"
 DST_DIR="/mnt/wsl/projects"
 

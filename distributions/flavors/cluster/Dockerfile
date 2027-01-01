@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.7
-ARG BASE_IMAGE=tupynambalucas-dev-base:latest
-FROM ${BASE_IMAGE} AS builder
+ARG COMMON_IMAGE=common
+FROM ${COMMON_IMAGE} AS builder
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ENV DEBIAN_FRONTEND=noninteractive \
     K3D_VERSION=v5.8.3 \
@@ -9,7 +10,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     SKAFFOLD_VERSION=v2.13.2 \
     KUBESEAL_VERSION=0.27.1
 
-# 1. Networking & Kubernetes node prerequisites
+# 1. Networking & Kubernetes node prerequisites (enable always-on Docker/containerd)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     conntrack \
     ebtables \
@@ -31,20 +32,20 @@ RUN ARCH=$(dpkg --print-architecture) \
     && chmod 0755 /usr/local/bin/kubectl /usr/local/bin/k3d /usr/local/bin/helm /usr/local/bin/skaffold /usr/local/bin/kubeseal
 
 # 3. Apply Cluster WSL Config, Kernel Tuning (inotify/sysctl), and OOBE
-# Note: /usr/lib/wsl/monygang.png is already inherited from BASE_IMAGE
-COPY distributions/cluster/assets/tupynambalucas-dev-cluster.ico /usr/lib/wsl/tupynambalucas-dev-cluster.ico
-COPY distributions/cluster/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
-COPY distributions/cluster/etc/sysctl.d/99-kubernetes.conf /etc/sysctl.d/99-kubernetes.conf
-COPY distributions/cluster/etc/wsl.conf /etc/wsl.conf
-COPY distributions/cluster/etc/wsl-distribution.conf /etc/wsl-distribution.conf
-COPY distributions/cluster/etc/oobe.sh /etc/oobe.sh
+# Note: /usr/lib/wsl/monygang.png and /usr/lib/wsl/oobe-common.sh are inherited from os-common
+COPY distributions/flavors/cluster/assets/tupynambalucas-cluster.ico /usr/lib/wsl/tupynambalucas-cluster.ico
+COPY distributions/flavors/cluster/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
+COPY distributions/flavors/cluster/etc/sysctl.d/99-kubernetes.conf /etc/sysctl.d/99-kubernetes.conf
+COPY distributions/flavors/cluster/etc/wsl.conf /etc/wsl.conf
+COPY distributions/flavors/cluster/etc/wsl-distribution.conf /etc/wsl-distribution.conf
+COPY distributions/flavors/cluster/etc/oobe.sh /etc/oobe.sh
 COPY distributions/shared/systemd-mask.sh /tmp/systemd-mask.sh
 
-RUN rm -f /usr/lib/wsl/tupynambalucas-dev.ico \
-    && chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-dev-cluster.ico /usr/lib/wsl/terminal-profile.json \
-    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-dev-cluster.ico /usr/lib/wsl/terminal-profile.json \
+RUN chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-cluster.ico /usr/lib/wsl/terminal-profile.json \
+    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /etc/sysctl.d/99-kubernetes.conf /usr/lib/wsl/tupynambalucas-cluster.ico /usr/lib/wsl/terminal-profile.json \
     && chmod 0755 /etc/oobe.sh /tmp/systemd-mask.sh \
     && /tmp/systemd-mask.sh
 
+# Flatten into a clean single-layer rootfs for tar export
 FROM scratch AS rootfs
 COPY --from=builder / /
