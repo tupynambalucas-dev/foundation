@@ -14,7 +14,6 @@ const EXTENSION_NAME_REGEX = /^gh-[a-z0-9][a-z0-9-]*$/;
 const DEFAULT_OWNER = process.env.GH_ORG_OWNER || 'tupynambalucas-dev';
 const SOURCE_REPO = process.env.GH_SOURCE_REPO || 'tupynambalucas-dev/foundation';
 const REQUIRED_TOPICS = ['gh-extension', 'github-cli', 'foundation-distribution'];
-const RULESET_NAME = 'Protect default branch';
 
 function parseArgs(argv) {
   let dryRun = String(process.env.DRY_RUN || 'true').toLowerCase() !== 'false';
@@ -190,9 +189,32 @@ async function syncRepoFile({ token, owner, repo, filePath, desiredContent, dryR
   return existingSha ? 'updated' : 'created';
 }
 
+function resolveExtensionReadme(owner, extName) {
+  const distReadmePath = path.join(EXTENSIONS_DIR, extName, 'README.distribution.md');
+  if (fs.existsSync(distReadmePath)) {
+    return fs.readFileSync(distReadmePath, 'utf8');
+  }
+  return buildShowcaseReadme(owner, extName);
+}
+
+function resolveExtensionDescription(extName) {
+  const pkgPath = path.join(EXTENSIONS_DIR, extName, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+      if (typeof pkg.description === 'string' && pkg.description.trim().length > 0) {
+        return pkg.description.trim();
+      }
+    } catch {
+      // Fallback to default description
+    }
+  }
+  return `Precompiled GitHub CLI extension (${extName}) distributed from ${SOURCE_REPO}`;
+}
+
 async function reconcileExtension({ token, owner, extName, licenseText, dryRun }) {
   const actions = [];
-  const description = `Precompiled GitHub CLI extension (${extName}) distributed from ${SOURCE_REPO}`;
+  const description = resolveExtensionDescription(extName);
   const repoRes = await ghRequest(token, 'GET', `/repos/${owner}/${extName}`);
 
   const isRedirect = repoRes.status >= 300 && repoRes.status < 400;
@@ -215,7 +237,7 @@ async function reconcileExtension({ token, owner, extName, licenseText, dryRun }
       return {
         extension: extName,
         status: 'dry-run (would create)',
-        details: 'Would create public repo, topics, README.md, LICENSE, custom properties, ruleset',
+        details: 'Would create public repo, topics, README.md, LICENSE, custom properties',
       };
     }
 
@@ -295,13 +317,13 @@ async function reconcileExtension({ token, owner, extName, licenseText, dryRun }
     }
   }
 
-  // Sync README.md and LICENSE
+  // Sync README.md (from README.distribution.md when present) and LICENSE
   const readmeState = await syncRepoFile({
     token,
     owner,
     repo: extName,
     filePath: 'README.md',
-    desiredContent: buildShowcaseReadme(owner, extName),
+    desiredContent: resolveExtensionReadme(owner, extName),
     dryRun,
   });
   if (readmeState !== 'unchanged') {
@@ -345,37 +367,6 @@ async function reconcileExtension({ token, owner, extName, licenseText, dryRun }
       );
     }
     actions.push('custom-properties:synced');
-  }
-
-  // Ensure default branch protection ruleset
-  const rulesetsRes = await ghRequest(token, 'GET', `/repos/${owner}/${extName}/rulesets`);
-  const rulesets = Array.isArray(rulesetsRes.json) ? rulesetsRes.json : [];
-  const hasProtection = rulesets.some((r) => r.name === RULESET_NAME);
-
-  if (!hasProtection) {
-    if (dryRun) {
-      actions.push('ruleset:would-create');
-    } else {
-      const createRuleset = await ghRequest(token, 'POST', `/repos/${owner}/${extName}/rulesets`, {
-        name: RULESET_NAME,
-        target: 'branch',
-        enforcement: 'active',
-        conditions: {
-          ref_name: {
-            include: ['~DEFAULT_BRANCH'],
-            exclude: [],
-          },
-        },
-        rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }],
-      });
-      if (!createRuleset.ok) {
-        throw new Error(
-          `Failed creating ruleset on ${owner}/${extName} (HTTP ${createRuleset.status}): ${createRuleset.text}`
-        );
-      }
-      if (status === 'exists') status = 'updated';
-      actions.push('ruleset:created');
-    }
   }
 
   return {

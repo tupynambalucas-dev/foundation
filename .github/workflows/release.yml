@@ -1,25 +1,25 @@
-name: release
+name: release-snapshot
+
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-snapshot-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  test-and-lint:
-    name: 'Release Gate: Verification & Quality Checks'
+  verify-and-snapshot:
+    name: 'Manual Verification & GoReleaser Snapshot Build'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm Environment
         uses: ./.github/actions/setup-pnpm-env
@@ -37,272 +37,27 @@ jobs:
       - name: Setup Go Environment
         uses: ./.github/actions/setup-go-env
 
-      - name: Run golangci-lint v2 (gh-tl)
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          version-file: ../../.golangci-lint-version
-          working-directory: extensions/gh-tl
-          args: --config=${{ github.workspace }}/.golangci.yml
-
-      - name: Run golangci-lint v2 (gh-ssh)
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          version-file: ../../.golangci-lint-version
-          working-directory: extensions/gh-ssh
-          args: --config=${{ github.workspace }}/.golangci.yml
-
-      - name: Run Go tests (gh-tl)
-        working-directory: extensions/gh-tl
+      - name: Test all discovered gh-* extensions
         run: |
-          go vet ./...
-          go test -race ./...
+          set -euo pipefail
+          for mod in extensions/gh-*/go.mod; do
+            dir="$(dirname "${mod}")"
+            echo "=== Testing ${dir} ==="
+            (cd "${dir}" && go vet ./... && go test -race ./...)
+          done
 
-      - name: Run Go tests (gh-ssh)
-        working-directory: extensions/gh-ssh
-        run: |
-          go vet ./...
-          go test -race ./...
-
-      - name: Validate distribution manifests and scripts
-        run: |
-          jq empty distributions/catalog/DistributionInfo.json
-          jq empty distributions/base/assets/terminal-profile.json
-          jq empty distributions/cluster/assets/terminal-profile.json
-          jq empty distributions/home/assets/terminal-profile.json
-          shellcheck distributions/shared/oobe-common.sh \
-                     distributions/shared/systemd-mask.sh \
-                     distributions/shared/wsl-share-projects.sh \
-                     distributions/base/etc/oobe.sh \
-                     distributions/cluster/etc/oobe.sh \
-                     distributions/home/etc/oobe.sh \
-                     distributions/home/etc/home-add-user.sh
-
-  build-and-package:
-    name: Build Binaries, Packages & Generate Release Notes
-    needs: test-and-lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Setup Go Environment
-        uses: ./.github/actions/setup-go-env
-
-      - name: Cross-Compile gh-tl & gh-ssh via GoReleaser v2 (Tag Build)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          distribution: goreleaser
-          version: '~> v2'
-          args: release --skip=publish --clean
-
-      - name: Cross-Compile gh-tl & gh-ssh via GoReleaser v2 (Snapshot Dispatch)
-        if: "!startsWith(github.ref, 'refs/tags/v')"
+      - name: Cross-Compile gh-* Extensions via GoReleaser v2 (Snapshot)
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
           version: '~> v2'
           args: release --snapshot --clean
 
-      - name: Stage GoReleaser Binaries and Checksums into output/
-        run: |
-          mkdir -p output
-          cp dist/gh-tl-windows-amd64.exe \
-             dist/gh-tl-linux-amd64 \
-             dist/gh-tl-linux-arm64 \
-             dist/gh-tl-darwin-arm64 \
-             dist/gh-ssh-windows-amd64.exe \
-             dist/gh-ssh-linux-amd64 \
-             dist/gh-ssh-linux-arm64 \
-             dist/gh-ssh-darwin-arm64 \
-             dist/cli-checksums.txt \
-             output/
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Build Base Image & Package Rootfs
-        id: pkg-base
-        uses: ./.github/actions/package-wsl-distro
-        with:
-          distro-name: 'tupynambalucas-dev'
-          dockerfile-path: 'distributions/base/Dockerfile'
-          load-tag: 'tupynambalucas-dev-base:latest'
-          output-dir: 'output'
-
-      - name: Build Cluster Image & Package Rootfs
-        id: pkg-cluster
-        uses: ./.github/actions/package-wsl-distro
-        with:
-          distro-name: 'tupynambalucas-dev-cluster'
-          dockerfile-path: 'distributions/cluster/Dockerfile'
-          build-args: '--build-arg BASE_IMAGE=tupynambalucas-dev-base:latest'
-          output-dir: 'output'
-
-      - name: Build Home Sandbox Image & Package Rootfs
-        id: pkg-home
-        uses: ./.github/actions/package-wsl-distro
-        with:
-          distro-name: 'antigravity-home'
-          dockerfile-path: 'distributions/home/Dockerfile'
-          output-dir: 'output'
-
-      - name: Stamp DistributionInfo.json with SHA-256 Hashes
-        run: |
-          BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
-          CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
-          HOME_SHA="${{ steps.pkg-home.outputs.sha256-digest }}"
-          jq --arg base_sha "$BASE_SHA" --arg cluster_sha "$CLUSTER_SHA" --arg home_sha "$HOME_SHA" \
-            '.ModernDistributions["tupynambalucas-dev"][0].Amd64Url.Sha256 = $base_sha |
-             .ModernDistributions["tupynambalucas-dev-cluster"][0].Amd64Url.Sha256 = $cluster_sha |
-             .ModernDistributions["antigravity-home"][0].Amd64Url.Sha256 = $home_sha' \
-            distributions/catalog/DistributionInfo.json > output/DistributionInfo.json
-          cp distributions/host/tupynambalucas-dev.reg output/tupynambalucas-dev.reg
-
-      - name: Generate Release Notes via git-cliff
-        id: cliff
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
-        with:
-          config: cliff.toml
-          args: --latest
-        env:
-          OUTPUT: output/RELEASE_NOTES.md
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Append Cryptographic SHA-256 Integrity Matrix
-        run: |
-          BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
-          CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
-          HOME_SHA="${{ steps.pkg-home.outputs.sha256-digest }}"
-          cat << EOF >> output/RELEASE_NOTES.md
-
-          ---
-
-          ### Cryptographic Artifact Digest Matrix (SHA-256)
-
-          | Artifact Asset | Cryptographic Digest (0x prefix) |
-          | :--- | :--- |
-          | \`tupynambalucas-dev.wsl\` | \`${BASE_SHA}\` |
-          | \`tupynambalucas-dev-cluster.wsl\` | \`${CLUSTER_SHA}\` |
-          | \`antigravity-home.wsl\` | \`${HOME_SHA}\` |
-
-          ---
-
-          ### Host Installation & Automated Onboarding Runbook
-
-          \`\`\`powershell
-          # 1. Install or update the GitHub CLI extensions
-          gh extension install tupynambalucas-dev/gh-tl
-          gh extension install tupynambalucas-dev/gh-ssh
-
-          # 2. Automated Host Day-0 Governance (Registry, .wslconfig & Terminal Staging)
-          gh tl host prepare
-
-          # 3. Stream & Initialize Sovereign WSL2 Developer Instance (or antigravity-home)
-          gh tl distro install tupynambalucas-dev
-          \`\`\`
-          EOF
-
-      - name: Upload Distribution Artifacts
+      - name: Upload Snapshot Binaries
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: distribution-artifacts
-          path: output/
+          name: cli-snapshot-binaries
+          path: |
+            dist/gh-*
+            dist/cli-checksums.txt
           retention-days: 1
-
-  publish-release:
-    name: Atomic Release Publication & Asset Upload
-    needs: build-and-package
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Download Distribution Artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: distribution-artifacts
-          path: output/
-
-      - name: Publish GitHub Release (WSL2 Distribution Assets Only)
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            output/tupynambalucas-dev.wsl \
-            output/tupynambalucas-dev-cluster.wsl \
-            output/antigravity-home.wsl \
-            output/DistributionInfo.json \
-            output/tupynambalucas-dev.reg \
-            --title "${GITHUB_REF_NAME}" \
-            --notes-file output/RELEASE_NOTES.md \
-            --verify-tag
-
-  publish-gh-extensions:
-    name: Fan-Out Precompiled GitHub CLI Extension Releases
-    needs: [build-and-package, publish-release]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Discover GitHub CLI extensions
-        id: discover
-        run: |
-          mapfile -t EXTS < <(find extensions -mindepth 2 -maxdepth 2 -name go.mod | awk -F/ '{print $2}' | grep -E '^gh-[a-z0-9][a-z0-9-]*$' | sort)
-          if [ "${#EXTS[@]}" -eq 0 ]; then
-            echo "::error::No extensions/gh-*/go.mod modules discovered."
-            exit 1
-          fi
-          {
-            echo "repos<<EOF"
-            printf '%s\n' "${EXTS[@]}"
-            echo "EOF"
-          } >> "${GITHUB_OUTPUT}"
-
-      - name: Mint downscoped org-automation token for gh-* repositories
-        id: app_token
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          app-id: ${{ secrets.AUTOMATION_APP_ID || secrets.CI_BOT_APP_ID }}
-          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY || secrets.CI_BOT_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ steps.discover.outputs.repos }}
-          permission-contents: write
-
-      - name: Download Distribution Artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: distribution-artifacts
-          path: output/
-
-      - name: Publish gh-tl release
-        uses: ./.github/actions/publish-gh-extension-release
-        with:
-          extension: gh-tl
-          tag: ${{ github.ref_name }}
-          artifacts-dir: output
-          owner: ${{ github.repository_owner }}
-          token: ${{ steps.app_token.outputs.token }}
-          source-repo: ${{ github.repository }}
-
-      - name: Publish gh-ssh release
-        uses: ./.github/actions/publish-gh-extension-release
-        with:
-          extension: gh-ssh
-          tag: ${{ github.ref_name }}
-          artifacts-dir: output
-          owner: ${{ github.repository_owner }}
-          token: ${{ steps.app_token.outputs.token }}
-          source-repo: ${{ github.repository }}

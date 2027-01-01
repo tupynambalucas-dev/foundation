@@ -18,6 +18,8 @@ on:
       - main
     paths:
       - 'extensions/gh-*/go.mod'
+      - 'extensions/gh-*/README.distribution.md'
+      - 'extensions/gh-*/package.json'
 
 permissions:
   contents: read
