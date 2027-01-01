@@ -106,14 +106,40 @@ jobs:
             } >> "${GITHUB_OUTPUT}"
           fi
 
-          # 3. Check if distributions release needs WSL2 assets attached
+          # 3. Ensure distributions GitHub Release (Latest) exists and check if WSL2 assets are attached
           WSL_VER=$(jq -r '.["distributions"] // empty' .release-please-manifest.json)
           WSL_NEEDS="false"
-          if echo "${PATHS_RELEASED}" | grep -q '"distributions"'; then
-            WSL_NEEDS="true"
-          elif [ -n "${WSL_VER}" ]; then
+          if [ -n "${WSL_VER}" ]; then
             WSL_TAG="v${WSL_VER}"
-            if gh release view "${WSL_TAG}" --repo "${SOURCE_REPO}" >/dev/null 2>&1; then
+            if ! gh release view "${WSL_TAG}" --repo "${SOURCE_REPO}" >/dev/null 2>&1; then
+              echo "Creating foundation WSL2 release ${WSL_TAG} (Latest) from distributions/CHANGELOG.md"
+              NOTES_FILE="$(mktemp)"
+              if [ -f distributions/CHANGELOG.md ]; then
+                awk -v ver="${WSL_VER}" '
+                  BEGIN { found = 0 }
+                  /^## \[?/ {
+                    if (found) exit
+                    if (index($0, "[" ver "]") > 0 || index($0, " " ver " ") > 0 || index($0, " " ver "(") > 0) {
+                      found = 1
+                      print
+                      next
+                    }
+                  }
+                  found { print }
+                ' distributions/CHANGELOG.md > "${NOTES_FILE}" || true
+              fi
+              if [ ! -s "${NOTES_FILE}" ]; then
+                printf '## %s\n\nSovereign WSL2 distribution release.\n' "${WSL_TAG}" > "${NOTES_FILE}"
+              fi
+              gh release create "${WSL_TAG}" \
+                --repo "${SOURCE_REPO}" \
+                --target "${COMMIT_SHA}" \
+                --title "Foundation WSL2 Distributions ${WSL_TAG}" \
+                --notes-file "${NOTES_FILE}" \
+                --latest
+              rm -f "${NOTES_FILE}"
+              WSL_NEEDS="true"
+            else
               HAS_DIST_INFO=$(gh release view "${WSL_TAG}" --repo "${SOURCE_REPO}" --json assets --jq '[.assets[].name] | index("DistributionInfo.json") != null')
               if [ "${HAS_DIST_INFO}" != "true" ]; then
                 WSL_NEEDS="true"
@@ -302,7 +328,22 @@ jobs:
             GORELEASER_CURRENT_TAG="${CLEAN_TAG}" goreleaser release --skip=publish --clean
 
             STAGE_DIR="$(mktemp -d)"
-            cp dist/${EXT}-* "${STAGE_DIR}/"
+            COPIED=0
+            while IFS=$'\t' read -r ART_PATH ART_NAME; do
+              [ -z "${ART_PATH}" ] && continue
+              cp "${ART_PATH}" "${STAGE_DIR}/${ART_NAME}"
+              COPIED=$((COPIED + 1))
+            done < <(jq -r --arg ext "${EXT}" '
+              .[]
+              | select(.type == "UploadableBinary" and (.name | startswith($ext + "-")))
+              | [.path, .name]
+              | @tsv
+            ' dist/artifacts.json)
+            if [ "${COPIED}" -eq 0 ]; then
+              echo "::error::No UploadableBinary artifacts found for ${EXT} in dist/artifacts.json"
+              cat dist/artifacts.json
+              exit 1
+            fi
             if [ -f dist/cli-checksums.txt ]; then
               cp dist/cli-checksums.txt "${STAGE_DIR}/"
             fi
