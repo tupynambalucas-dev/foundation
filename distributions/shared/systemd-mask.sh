@@ -24,6 +24,7 @@ for unit in "${CONFLICTING_UNITS[@]}"; do
 done
 
 # Ensure rootfs hygiene invariants required by WSL 2.4.4+
-rm -f /etc/resolv.conf
+# Note: /etc/resolv.conf is bind-mounted by Docker BuildKit during RUN; ignore EBUSY if busy.
+rm -f /etc/resolv.conf 2>/dev/null || true
 # shellcheck disable=SC2114,SC2115
 rm -rf /boot/* /var/lib/apt/lists/* /tmp/* /var/tmp/*
