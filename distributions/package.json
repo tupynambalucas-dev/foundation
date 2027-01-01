@@ -1,6 +1,6 @@
 {
   "name": "@tupynambalucas-dev/foundation-distributions",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "WSL2 developer distributions, Windows host .wslconfig/registry templates, and Microsoft ModernDistributions catalog manifests.",
   "type": "module",
