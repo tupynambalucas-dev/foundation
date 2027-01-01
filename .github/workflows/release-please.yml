@@ -15,8 +15,6 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      issues: write
-      pull-requests: write
     uses: tupynambalucas-dev/.github/.github/workflows/reusable-release-please.yml@main
     secrets: inherit
 
