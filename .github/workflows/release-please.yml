@@ -335,7 +335,7 @@ jobs:
               COPIED=$((COPIED + 1))
             done < <(jq -r --arg ext "${EXT}" '
               .[]
-              | select(.type == "UploadableBinary" and (.name | startswith($ext + "-")))
+              | select(.type == "Binary" and .extra.Format == "binary" and (.name | startswith($ext + "-")))
               | [.path, .name]
               | @tsv
             ' dist/artifacts.json)
