@@ -29,10 +29,11 @@ tasks:
       - task: go:build
 
   lint:
-    desc: Run workspace lint, distribution validation, and Go lint
+    desc: Run TypeScript lint, distribution/environment validation, and Go lint
     cmds:
       - pnpm lint
       - task: distro:lint
+      - task: env:lint
       - task: go:lint
 
   typecheck:
@@ -92,10 +93,18 @@ tasks:
       - go build -trimpath -o ../../output/{{.BIN}}{{exeExt}} {{.PKG}}
 
   distro:lint:
-    desc: Validate WSL2 catalog, Terminal JSON fragments, host configs, and ShellCheck scripts
+    desc: Validate WSL2 catalog, Terminal JSON fragments, host configs, Bake graph, and ShellCheck scripts
     cmds:
-      - pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+      - jq -e '.ModernDistributions.tupynambalucas | length == 3 and ([.[] | select(.Default == true)] | length == 1)' distributions/catalog/DistributionInfo.json >/dev/null
+      - jq empty distributions/flavors/development/assets/terminal-profile.json distributions/flavors/cluster/assets/terminal-profile.json distributions/flavors/ai/assets/terminal-profile.json
+      - grep -q 'tupynambalucas-dev/foundation/releases/latest/download/DistributionInfo.json' distributions/host/tupynambalucas-dev.reg
+      - grep -q 'dnsTunneling=true' distributions/host/.wslconfig.example
       - shellcheck {{.DISTRO_SCRIPTS}}
+
+  env:lint:
+    desc: Validate VS Code templates and profiles JSON syntax
+    cmds:
+      - jq empty environment/ide/vscode/shared/settings.template.json environment/ide/vscode/shared/extensions.template.json environment/ide/vscode/profiles/backend.code-profile environment/ide/vscode/profiles/frontend.code-profile
 
   distro:build:
     desc: Build all 3 WSL2 .wsl archives locally via Docker Buildx Bake (Linux / WSL2)

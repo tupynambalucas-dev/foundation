@@ -19,7 +19,6 @@ Layer-2 Bounded Context defining declarative, reproducible WSL2 Linux distributi
 ```text
 distributions/
 ├── docker-bake.hcl                     # Declarative Docker Buildx Bake DAG (os-common -> development, cluster; ai)
-├── package.json                        # Workspace package manifest (catalog, Terminal JSON, Bake, .reg, .wslconfig lint)
 ├── catalog/
 │   └── DistributionInfo.json           # Authoritative Microsoft WSL ModernDistributions.tupynambalucas manifest
 ├── host/

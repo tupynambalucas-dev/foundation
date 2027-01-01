@@ -14,8 +14,9 @@ pnpm lint
 pnpm typecheck
 pnpm test
 
-# Distributions, Identity Portal, Directory Reconciler, GCP IaC & Go CLI scoped checks
-pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+# Distributions, Environment, Identity Portal, Directory Reconciler, GCP IaC & Go CLI scoped checks
+task distro:lint
+task env:lint
 pnpm --filter @tupynambalucas-dev/identity-core build
 pnpm --filter @tupynambalucas-dev/identity-apps build
 pnpm --filter @tupynambalucas-dev/identity-portal-web build

@@ -27,31 +27,27 @@
       "skip-github-release": true
     },
     "distributions": {
-      "release-type": "node",
-      "package-name": "@tupynambalucas-dev/foundation-distributions",
+      "release-type": "simple",
       "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
       "skip-github-release": true
     },
     "environment": {
-      "release-type": "node",
-      "package-name": "@tupynambalucas-dev/foundation-environment",
+      "release-type": "simple",
       "component": "environment",
       "include-component-in-tag": true,
       "changelog-path": "CHANGELOG.md",
       "skip-github-release": true
     },
     "extensions/gh-tl": {
-      "release-type": "node",
-      "package-name": "@tupynambalucas-dev/foundation-gh-tl",
+      "release-type": "go",
       "component": "gh-tl",
       "include-component-in-tag": true,
       "changelog-path": "CHANGELOG.md",
       "skip-github-release": true
     },
     "extensions/gh-ssh": {
-      "release-type": "node",
-      "package-name": "@tupynambalucas-dev/foundation-gh-ssh",
+      "release-type": "go",
       "component": "gh-ssh",
       "include-component-in-tag": true,
       "changelog-path": "CHANGELOG.md",

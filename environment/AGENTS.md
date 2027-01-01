@@ -2,14 +2,14 @@
   <parent src="../AGENTS.md" type="global-rules" />
 </context-hierarchy>
 
-# Developer Environment Bounded Context Agent Context Router (`@tupynambalucas-dev/foundation-environment`)
+# Developer Environment Bounded Context Agent Context Router (`foundation/environment`)
 
 Layer-2 context router for `foundation/environment/`, governing universal editor standards, formatting specifications (`lf`, 2 spaces, UTF-8), and enterprise VS Code workspace profile declarations.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas-dev/foundation-environment lint
+task env:lint
 ```
 
 ## Architectural Boundaries & Ubiquitous Language
