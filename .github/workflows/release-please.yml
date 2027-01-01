@@ -11,10 +11,6 @@ permissions:
   issues: write
   pull-requests: write
 
-concurrency:
-  group: release-please-${{ github.repository }}-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   release-please:
     uses: tupynambalucas-dev/.github/.github/workflows/reusable-release-please.yml@main
