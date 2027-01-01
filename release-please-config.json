@@ -31,7 +31,7 @@
       "package-name": "@tupynambalucas-dev/foundation-distributions",
       "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
-      "skip-github-release": false
+      "skip-github-release": true
     },
     "environment": {
       "release-type": "node",
