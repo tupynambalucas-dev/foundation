@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/tupynambalucas-dev/foundation/compare/gh-tl-v1.1.0...gh-tl-v1.1.1) (2027-01-01)
+
+
+### Code Refactoring
+
+* **workspace:** remove non-Node package.json shims and use native Release Please types ([#111](https://github.com/tupynambalucas-dev/foundation/issues/111)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([97ebcfe](https://github.com/tupynambalucas-dev/foundation/commit/97ebcfe58eabc07b3b3cd905654c602e667b2ae3))
+
 ## [1.1.0](https://github.com/tupynambalucas-dev/foundation/compare/gh-tl-v1.0.0...gh-tl-v1.1.0) (2027-01-01)
 
 

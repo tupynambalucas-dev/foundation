@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/tupynambalucas-dev/foundation/compare/v1.1.0...v1.2.0) (2027-01-01)
+
+
+### Features
+
+* **distributions:** configure zsh+starship/bash shells and clean CI workflows ([@tupynambalucas](https://github.com/tupynambalucas)) ([5f05180](https://github.com/tupynambalucas-dev/foundation/commit/5f051800d88e17e29401acce37de61616987a8d3))
+
+
+### Code Refactoring
+
+* **workspace:** remove non-Node package.json shims and use native Release Please types ([#111](https://github.com/tupynambalucas-dev/foundation/issues/111)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([97ebcfe](https://github.com/tupynambalucas-dev/foundation/commit/97ebcfe58eabc07b3b3cd905654c602e667b2ae3))
+
 ## [1.1.0](https://github.com/tupynambalucas-dev/foundation/compare/v1.0.0...v1.1.0) (2027-01-01)
 
 
