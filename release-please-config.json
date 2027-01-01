@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "4595aed61760975318ece8167425aec9f944673d",
+  "group-pull-request-title-pattern": "chore(release): release main",
+  "pull-request-title-pattern": "chore(release): release ${component} ${version}",
+  "include-commit-authors": true,
+  "component-no-space": true,
+  "changelog-sections": [
+    { "type": "feat", "section": "Features", "hidden": false },
+    { "type": "fix", "section": "Bug Fixes", "hidden": false },
+    { "type": "perf", "section": "Performance Improvements", "hidden": false },
+    { "type": "docs", "section": "Documentation", "hidden": false },
+    { "type": "refactor", "section": "Code Refactoring", "hidden": false },
+    { "type": "revert", "section": "Reverts", "hidden": false },
+    { "type": "build", "section": "Build System", "hidden": true },
+    { "type": "ci", "section": "Continuous Integration", "hidden": true },
+    { "type": "chore", "section": "Miscellaneous Chores", "hidden": true },
+    { "type": "style", "section": "Styles", "hidden": true },
+    { "type": "test", "section": "Tests", "hidden": true }
+  ],
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/foundation",
+      "component": "foundation",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "distributions": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/foundation-distributions",
+      "component": "wsl",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": false
+    },
+    "environment": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/foundation-environment",
+      "component": "environment",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "extensions/gh-tl": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/foundation-gh-tl",
+      "component": "gh-tl",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "extensions/gh-ssh": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/foundation-gh-ssh",
+      "component": "gh-ssh",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "identity/core": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/identity-core",
+      "component": "identity-core",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "identity/apps": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/identity-apps",
+      "component": "identity-apps",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "identity/portal/web": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/identity-portal-web",
+      "component": "identity-portal-web",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    },
+    "identity/portal/api": {
+      "release-type": "node",
+      "package-name": "@tupynambalucas-dev/identity-portal-api",
+      "component": "identity-portal-api",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "skip-github-release": true
+    }
+  },
+  "plugins": ["node-workspace"]
+}

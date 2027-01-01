@@ -1,0 +1,254 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release-please-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    uses: tupynambalucas-dev/.github/.github/workflows/reusable-release-please.yml@main
+    secrets: inherit
+
+  publish-wsl-assets:
+    name: Build & Attach WSL2 Distribution Assets
+    needs: release-please
+    if: contains(needs.release-please.outputs.paths_released, '"distributions"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve WSL2 release tag from manifest
+        id: wsl_meta
+        run: |
+          VERSION=$(jq -r '.["distributions"]' .release-please-manifest.json)
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+
+      - name: Validate distribution manifests and scripts
+        run: |
+          jq empty distributions/catalog/DistributionInfo.json
+          jq empty distributions/base/assets/terminal-profile.json
+          jq empty distributions/cluster/assets/terminal-profile.json
+          jq empty distributions/home/assets/terminal-profile.json
+          shellcheck distributions/shared/oobe-common.sh \
+                     distributions/shared/systemd-mask.sh \
+                     distributions/shared/wsl-share-projects.sh \
+                     distributions/base/etc/oobe.sh \
+                     distributions/cluster/etc/oobe.sh \
+                     distributions/home/etc/oobe.sh \
+                     distributions/home/etc/home-add-user.sh
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build Base Image & Package Rootfs
+        id: pkg-base
+        uses: ./.github/actions/package-wsl-distro
+        with:
+          distro-name: 'tupynambalucas-dev'
+          dockerfile-path: 'distributions/base/Dockerfile'
+          load-tag: 'tupynambalucas-dev-base:latest'
+          output-dir: 'output'
+
+      - name: Build Cluster Image & Package Rootfs
+        id: pkg-cluster
+        uses: ./.github/actions/package-wsl-distro
+        with:
+          distro-name: 'tupynambalucas-dev-cluster'
+          dockerfile-path: 'distributions/cluster/Dockerfile'
+          build-args: '--build-arg BASE_IMAGE=tupynambalucas-dev-base:latest'
+          output-dir: 'output'
+
+      - name: Build Home Sandbox Image & Package Rootfs
+        id: pkg-home
+        uses: ./.github/actions/package-wsl-distro
+        with:
+          distro-name: 'antigravity-home'
+          dockerfile-path: 'distributions/home/Dockerfile'
+          output-dir: 'output'
+
+      - name: Stamp DistributionInfo.json with SHA-256 Hashes
+        run: |
+          BASE_SHA="${{ steps.pkg-base.outputs.sha256-digest }}"
+          CLUSTER_SHA="${{ steps.pkg-cluster.outputs.sha256-digest }}"
+          HOME_SHA="${{ steps.pkg-home.outputs.sha256-digest }}"
+          jq --arg base_sha "$BASE_SHA" --arg cluster_sha "$CLUSTER_SHA" --arg home_sha "$HOME_SHA" \
+            '.ModernDistributions["tupynambalucas-dev"][0].Amd64Url.Sha256 = $base_sha |
+             .ModernDistributions["tupynambalucas-dev-cluster"][0].Amd64Url.Sha256 = $cluster_sha |
+             .ModernDistributions["antigravity-home"][0].Amd64Url.Sha256 = $home_sha' \
+            distributions/catalog/DistributionInfo.json > output/DistributionInfo.json
+          cp distributions/host/tupynambalucas-dev.reg output/tupynambalucas-dev.reg
+
+      - name: Upload WSL2 Assets & Append SHA-256 Matrix to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.wsl_meta.outputs.tag }}
+          BASE_SHA: ${{ steps.pkg-base.outputs.sha256-digest }}
+          CLUSTER_SHA: ${{ steps.pkg-cluster.outputs.sha256-digest }}
+          HOME_SHA: ${{ steps.pkg-home.outputs.sha256-digest }}
+        run: |
+          gh release upload "${RELEASE_TAG}" \
+            output/tupynambalucas-dev.wsl \
+            output/tupynambalucas-dev-cluster.wsl \
+            output/antigravity-home.wsl \
+            output/DistributionInfo.json \
+            output/tupynambalucas-dev.reg \
+            --clobber
+
+          EXISTING_BODY=$(gh release view "${RELEASE_TAG}" --json body --jq '.body')
+          cat <<EOF > output/RELEASE_NOTES.md
+          ${EXISTING_BODY}
+
+          ---
+
+          ### Cryptographic Artifact Digest Matrix (SHA-256)
+
+          | Artifact Asset | Cryptographic Digest (0x prefix) |
+          | :--- | :--- |
+          | \`tupynambalucas-dev.wsl\` | \`${BASE_SHA}\` |
+          | \`tupynambalucas-dev-cluster.wsl\` | \`${CLUSTER_SHA}\` |
+          | \`antigravity-home.wsl\` | \`${HOME_SHA}\` |
+
+          ---
+
+          ### Host Installation & Automated Onboarding Runbook
+
+          \`\`\`powershell
+          # 1. Install or update the GitHub CLI extensions
+          gh extension install tupynambalucas-dev/gh-tl
+          gh extension install tupynambalucas-dev/gh-ssh
+
+          # 2. Automated Host Day-0 Governance (Registry, .wslconfig & Terminal Staging)
+          gh tl host prepare
+
+          # 3. Stream & Initialize Sovereign WSL2 Developer Instance (or antigravity-home)
+          gh tl distro install tupynambalucas-dev
+          \`\`\`
+          EOF
+          gh release edit "${RELEASE_TAG}" --notes-file output/RELEASE_NOTES.md
+
+  publish-gh-extensions:
+    name: Fan-Out Released GitHub CLI Extensions
+    needs: release-please
+    if: contains(needs.release-please.outputs.paths_released, '"extensions/gh-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Discover released gh-* extensions
+        id: discover
+        env:
+          PATHS_RELEASED: ${{ needs.release-please.outputs.paths_released }}
+        run: |
+          mapfile -t EXTS < <(echo "${PATHS_RELEASED}" | jq -r '.[] | select(startswith("extensions/gh-")) | sub("^extensions/"; "")' | sort -u)
+          if [ "${#EXTS[@]}" -eq 0 ]; then
+            echo "has_extensions=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "has_extensions=true" >> "${GITHUB_OUTPUT}"
+          {
+            echo "repos<<EOF"
+            printf '%s\n' "${EXTS[@]}"
+            echo "EOF"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Setup Go Environment
+        if: steps.discover.outputs.has_extensions == 'true'
+        uses: ./.github/actions/setup-go-env
+
+      - name: Mint downscoped org-automation token for released gh-* repositories
+        id: app_token
+        if: steps.discover.outputs.has_extensions == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID || secrets.CI_BOT_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY || secrets.CI_BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.discover.outputs.repos }}
+          permission-contents: write
+
+      - name: Install GoReleaser v2
+        if: steps.discover.outputs.has_extensions == 'true'
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          install-only: true
+
+      - name: Cross-compile, sync CHANGELOG.md, and publish each released extension
+        if: steps.discover.outputs.has_extensions == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          TARGET_OWNER: ${{ github.repository_owner }}
+          SOURCE_REPO: ${{ github.repository }}
+          REPOS_LIST: ${{ steps.discover.outputs.repos }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r EXT; do
+            [ -z "${EXT}" ] && continue
+            VERSION=$(jq -r --arg p "extensions/${EXT}" '.[$p]' .release-please-manifest.json)
+            if [ -z "${VERSION}" ] || [ "${VERSION}" = "null" ]; then
+              echo "::error::Version not found in .release-please-manifest.json for extensions/${EXT}"
+              exit 1
+            fi
+            CLEAN_TAG="v${VERSION}"
+            echo "=== Building & publishing ${EXT} @ ${CLEAN_TAG} ==="
+
+            # Local-only bare SemVer tag for GoReleaser v2 OSS ldflags injection
+            git tag -f "${CLEAN_TAG}"
+            GORELEASER_CURRENT_TAG="${CLEAN_TAG}" goreleaser release --skip=publish --clean
+
+            STAGE_DIR="$(mktemp -d)"
+            cp dist/${EXT}-* "${STAGE_DIR}/"
+            if [ -f dist/cli-checksums.txt ]; then
+              cp dist/cli-checksums.txt "${STAGE_DIR}/"
+            fi
+
+            NOTES_EXTRACT="${STAGE_DIR}/changelog-section.md"
+            CHANGELOG_PATH="extensions/${EXT}/CHANGELOG.md"
+            if [ -f "${CHANGELOG_PATH}" ]; then
+              awk -v ver="${VERSION}" '
+                BEGIN { found = 0 }
+                /^## \[?/ {
+                  if (found) exit
+                  if (index($0, "[" ver "]") > 0 || index($0, " " ver " ") > 0 || index($0, " " ver "(") > 0) {
+                    found = 1
+                    print
+                    next
+                  }
+                }
+                found { print }
+              ' "${CHANGELOG_PATH}" > "${NOTES_EXTRACT}" || true
+            fi
+
+            EXT_NAME="${EXT}" \
+            RELEASE_TAG="${CLEAN_TAG}" \
+            ARTIFACTS_DIR="${STAGE_DIR}" \
+            CHANGELOG_FILE="${CHANGELOG_PATH}" \
+            NOTES_SECTION_FILE="${NOTES_EXTRACT}" \
+            bash .github/actions/publish-gh-extension-release/publish.sh
+
+            rm -rf "${STAGE_DIR}"
+          done <<< "${REPOS_LIST}"
