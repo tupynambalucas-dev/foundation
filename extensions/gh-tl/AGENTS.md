@@ -3,14 +3,14 @@
   <parent src="../AGENTS.md" type="bounded-context-rules" />
 </context-hierarchy>
 
-# Developer CLI & GitHub Extension Agent Context Router (`@tupynambalucas-dev/foundation-gh-tl`)
+# Developer CLI & GitHub Extension Agent Context Router (`foundation/extensions/gh-tl`)
 
-Layer-3 context router for `foundation/extensions/gh-tl/`, governing the Go CLI application (`tl` standalone and `gh tl` GitHub CLI extension), its internal adapters, and its pnpm workspace manifest.
+Layer-3 context router for `foundation/extensions/gh-tl/`, governing the sovereign Go CLI application (`tl` standalone and `gh tl` GitHub CLI extension) and its internal adapters.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas-dev/foundation-gh-tl test
+task go:test
 cd extensions/gh-tl && go vet ./... && go test -race -v ./...
 cd extensions/gh-tl && go build ./cmd/tl
 ```

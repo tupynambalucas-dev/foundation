@@ -316,14 +316,6 @@ importers:
         specifier: catalog:tooling-stack
         version: 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
 
-  distributions: {}
-
-  environment: {}
-
-  extensions/gh-ssh: {}
-
-  extensions/gh-tl: {}
-
   identity/apps:
     dependencies:
       '@tupynambalucas-dev/identity-core':

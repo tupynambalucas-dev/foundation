@@ -2,14 +2,14 @@
   <parent src="../AGENTS.md" type="global-rules" />
 </context-hierarchy>
 
-# WSL2 Distribution-as-Code Bounded Context Agent Context Router (`@tupynambalucas-dev/foundation-distributions`)
+# WSL2 Distribution-as-Code Bounded Context Agent Context Router (`foundation/distributions`)
 
 Layer-2 context router for `foundation/distributions/`, governing declarative Docker Buildx Bake rootfs images (`docker-bake.hcl`), the shared `os-common` base image (`shared/Dockerfile`), the Microsoft WSL `ModernDistributions.tupynambalucas` catalog (`catalog/DistributionInfo.json`), Windows host hypervisor/registry templates (`host/`), OOBE provisioning scripts, Windows Terminal JSON fragments, and workspace validation.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+task distro:lint
 docker buildx bake -f distributions/docker-bake.hcl --print
 shellcheck distributions/shared/oobe-common.sh distributions/shared/systemd-mask.sh distributions/flavors/development/etc/wsl-share-projects.sh distributions/flavors/development/etc/oobe.sh distributions/flavors/cluster/etc/oobe.sh distributions/flavors/ai/etc/oobe.sh distributions/flavors/ai/etc/ai-add-user.sh
 ```
@@ -29,7 +29,6 @@ shellcheck distributions/shared/oobe-common.sh distributions/shared/systemd-mask
 |  **3**  | **Cluster Flavor (`flavors/cluster/`)**         | [`flavors/cluster/AGENTS.md`](./flavors/cluster/AGENTS.md)         | [`flavors/cluster/README.md`](./flavors/cluster/README.md)         | `tupynambalucas-cluster.wsl` (Ubuntu 26.04 LTS lean `k3d` Kubernetes engine).        |
 |  **3**  | **AI Sandbox Flavor (`flavors/ai/`)**           | [`flavors/ai/AGENTS.md`](./flavors/ai/AGENTS.md)                   | [`flavors/ai/README.md`](./flavors/ai/README.md)                   | `tupynambalucas-ai.wsl` (Ubuntu 26.04 LTS isolated multi-user AI runtime sandbox).   |
 | **Cfg** | **Buildx Bake Graph (`docker-bake.hcl`)**       | -                                                                  | [`docker-bake.hcl`](./docker-bake.hcl)                             | Declarative multi-target Buildx Bake DAG (`os-common` -> `development` / `cluster`). |
-| **Cfg** | **Package Manifest (`package.json`)**           | -                                                                  | [`package.json`](./package.json)                                   | Workspace lint across catalog, Terminal JSON, Bake file, `.reg`, and `.wslconfig`.   |
 
 ## Operational & Security Guardrails
 

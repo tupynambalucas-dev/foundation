@@ -10,7 +10,7 @@ Layer-3 context router for `foundation/distributions/flavors/ai/`, governing the
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+task distro:lint
 shellcheck distributions/flavors/ai/etc/oobe.sh distributions/flavors/ai/etc/ai-add-user.sh
 ```
 

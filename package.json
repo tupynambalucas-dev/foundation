@@ -26,9 +26,7 @@
     "test": "turbo run test",
     "clean": "turbo run clean",
     "format:check": "prettier --check .",
-    "format:write": "prettier --write .",
-    "tl:build": "pnpm --filter @tupynambalucas-dev/foundation-gh-tl build",
-    "tl:test": "pnpm --filter @tupynambalucas-dev/foundation-gh-tl test"
+    "format:write": "prettier --write ."
   },
   "devDependencies": {
     "@eslint/js": "catalog:tooling-stack",

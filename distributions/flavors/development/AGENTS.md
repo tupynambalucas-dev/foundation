@@ -10,7 +10,7 @@ Layer-3 context router for `foundation/distributions/flavors/development/`, gove
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+task distro:lint
 shellcheck distributions/flavors/development/etc/oobe.sh distributions/flavors/development/etc/wsl-share-projects.sh
 ```
 

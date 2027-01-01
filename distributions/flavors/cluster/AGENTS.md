@@ -10,7 +10,7 @@ Layer-3 context router for `foundation/distributions/flavors/cluster/`, governin
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas-dev/foundation-distributions lint
+task distro:lint
 shellcheck distributions/flavors/cluster/etc/oobe.sh
 ```
 
