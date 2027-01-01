@@ -28,11 +28,21 @@ updates:
           - '*'
 
   - package-ecosystem: 'docker'
-    directory: '/distributions/base'
+    directory: '/distributions/shared'
     schedule:
       interval: 'monthly'
 
   - package-ecosystem: 'docker'
-    directory: '/distributions/cluster'
+    directory: '/distributions/flavors/development'
+    schedule:
+      interval: 'monthly'
+
+  - package-ecosystem: 'docker'
+    directory: '/distributions/flavors/cluster'
+    schedule:
+      interval: 'monthly'
+
+  - package-ecosystem: 'docker'
+    directory: '/distributions/flavors/ai'
     schedule:
       interval: 'monthly'

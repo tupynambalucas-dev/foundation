@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Isolated OOBE for antigravity-home:
-# Reserves uid=1000 strictly for local maintenance account 'homeadmin'.
+# Isolated OOBE for tupynambalucas-ai:
+# Reserves uid=1000 strictly for local maintenance account 'aiadmin'.
 # Never bridges Windows %USERPROFILE%, SSH keys, or .gitconfig.
-ADMIN_USER="homeadmin"
+ADMIN_USER="aiadmin"
 ADMIN_UID="1000"
 ADMIN_GID="1000"
 
@@ -17,5 +17,5 @@ fi
 
 chmod 0700 "/home/${ADMIN_USER}"
 
-echo "antigravity-home initialized with local admin '${ADMIN_USER}' (uid=${ADMIN_UID})."
-echo "Add isolated household users (uid >= 2001, no sudo) with: sudo home-add-user <username>"
+echo "tupynambalucas-ai initialized with local admin '${ADMIN_USER}' (uid=${ADMIN_UID})."
+echo "Add isolated AI users (uid >= 2001, no sudo) with: sudo ai-add-user <username>"

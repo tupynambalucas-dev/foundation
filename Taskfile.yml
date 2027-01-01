@@ -9,11 +9,11 @@ vars:
   DISTRO_SCRIPTS: >-
     distributions/shared/oobe-common.sh
     distributions/shared/systemd-mask.sh
-    distributions/shared/wsl-share-projects.sh
-    distributions/base/etc/oobe.sh
-    distributions/cluster/etc/oobe.sh
-    distributions/home/etc/oobe.sh
-    distributions/home/etc/home-add-user.sh
+    distributions/flavors/development/etc/wsl-share-projects.sh
+    distributions/flavors/development/etc/oobe.sh
+    distributions/flavors/cluster/etc/oobe.sh
+    distributions/flavors/ai/etc/oobe.sh
+    distributions/flavors/ai/etc/ai-add-user.sh
 
 tasks:
   default:
@@ -98,21 +98,16 @@ tasks:
       - shellcheck {{.DISTRO_SCRIPTS}}
 
   distro:build:
-    desc: Build all 3 WSL2 .wsl archives locally via Docker Buildx (Linux / WSL2)
+    desc: Build all 3 WSL2 .wsl archives locally via Docker Buildx Bake (Linux / WSL2)
     platforms: [linux]
     cmds:
       - mkdir -p output
-      - rm -rf output/base-oci && mkdir -p output/base-oci
-      - docker buildx build -f distributions/base/Dockerfile --target rootfs --output type=oci,dest=output/base-oci,tar=false .
-      - docker buildx build -f distributions/base/Dockerfile --target rootfs --output type=tar,dest=output/tupynambalucas-dev.tar .
-      - gzip -9 -f output/tupynambalucas-dev.tar
-      - mv output/tupynambalucas-dev.tar.gz output/tupynambalucas-dev.wsl
-      - docker buildx build -f distributions/cluster/Dockerfile --build-arg BASE_IMAGE=base_rootfs --build-context base_rootfs=oci-layout://./output/base-oci --target rootfs --output type=tar,dest=output/tupynambalucas-dev-cluster.tar .
-      - gzip -9 -f output/tupynambalucas-dev-cluster.tar
-      - mv output/tupynambalucas-dev-cluster.tar.gz output/tupynambalucas-dev-cluster.wsl
-      - docker buildx build -f distributions/home/Dockerfile --target rootfs --output type=tar,dest=output/antigravity-home.tar .
-      - gzip -9 -f output/antigravity-home.tar
-      - mv output/antigravity-home.tar.gz output/antigravity-home.wsl
+      - docker buildx bake -f distributions/docker-bake.hcl
+      - |
+        for name in tupynambalucas-development tupynambalucas-cluster tupynambalucas-ai; do
+          gzip -9 -f "output/${name}.tar"
+          mv "output/${name}.tar.gz" "output/${name}.wsl"
+        done
 
   identity:directory:test:
     desc: Run keyless Cloud Identity directory reconciler unit tests
