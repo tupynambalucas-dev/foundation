@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LC_ALL=en_US.UTF-8
 
 # 1. Remove Ubuntu default uid=1000 user to prevent OOBE collision with tupy (uid=1000)
-#    and install shared core OS packages, systemd, zsh, rsync, bzip2, and base utilities
+#    and install shared core OS packages, systemd, rsync, bzip2, and base utilities
 RUN userdel -r ubuntu 2>/dev/null || true \
     && groupdel ubuntu 2>/dev/null || true \
     && apt-get update && apt-get install -y --no-install-recommends \
@@ -32,7 +32,6 @@ RUN userdel -r ubuntu 2>/dev/null || true \
     wget \
     xz-utils \
     zip \
-    zsh \
     && locale-gen en_US.UTF-8 \
     && update-locale LANG=en_US.UTF-8
 

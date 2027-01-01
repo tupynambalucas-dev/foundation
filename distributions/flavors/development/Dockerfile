@@ -17,11 +17,16 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LAZYGIT_VERSION=0.69.0 \
     RESTIC_VERSION=0.20.0 \
     RCLONE_VERSION=1.76.1 \
-    GOLANGCI_LINT_VERSION=2.16.0
+    GOLANGCI_LINT_VERSION=2.16.0 \
+    STARSHIP_VERSION=1.28.1
 
-# 1. Node.js v22 LTS, pnpm v12, and official Cloudflare CLI (cf / cloudflare)
+# 1. Interactive Zsh shell, native plugins, Node.js v22 LTS, pnpm v12, and official Cloudflare CLI
 RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs \
+    && apt-get install -y --no-install-recommends \
+      nodejs \
+      zsh \
+      zsh-autosuggestions \
+      zsh-syntax-highlighting \
     && corepack enable \
     && corepack prepare pnpm@${PNPM_VERSION} --activate \
     && npm install --global cf@${CF_CLI_VERSION} \
@@ -98,19 +103,29 @@ RUN set -euo pipefail \
     && awk -v f="${GCL_TAR}" '$2 == f || $2 == ("*" f) {print}' gcl_checksums.txt | sha256sum -c - \
     && tar -xzf "${GCL_TAR}" --strip-components=1 -C /usr/local/bin "golangci-lint-${GOLANGCI_LINT_VERSION}-linux-${ARCH}/golangci-lint" \
     && chmod 0755 /usr/local/bin/golangci-lint \
+    # starship (fast Rust shell prompt with SHA-256 verification)
+    && STARSHIP_TAR="starship-${ARCH_RUST}-unknown-linux-musl.tar.gz" \
+    && curl -fsSL "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/${STARSHIP_TAR}" -o "${STARSHIP_TAR}" \
+    && curl -fsSL "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/${STARSHIP_TAR}.sha256" -o starship.sha256 \
+    && printf '%s  %s\n' "$(cat starship.sha256)" "${STARSHIP_TAR}" | sha256sum -c - \
+    && tar -C /usr/local/bin -xzf "${STARSHIP_TAR}" starship \
+    && chmod 0755 /usr/local/bin/starship \
     && rm -rf "$TMPDIR"
 
-# 3. Development WSL Distribution Configuration, OOBE, Assets, Bind-Mount Helper, and Systemd Hygiene
+# 3. Development WSL Distribution Configuration, Shell Skeleton, OOBE, Assets, Bind-Mount Helper, and Systemd Hygiene
+RUN mkdir -p /etc/skel/.config
 COPY distributions/flavors/development/assets/tupynambalucas-development.ico /usr/lib/wsl/tupynambalucas-development.ico
 COPY distributions/flavors/development/assets/terminal-profile.json /usr/lib/wsl/terminal-profile.json
+COPY distributions/flavors/development/etc/skel/.zshrc /etc/skel/.zshrc
+COPY distributions/flavors/development/etc/skel/.config/starship.toml /etc/skel/.config/starship.toml
 COPY distributions/flavors/development/etc/wsl.conf /etc/wsl.conf
 COPY distributions/flavors/development/etc/wsl-distribution.conf /etc/wsl-distribution.conf
 COPY distributions/flavors/development/etc/wsl-share-projects.sh /usr/local/bin/wsl-share-projects.sh
 COPY distributions/flavors/development/etc/oobe.sh /etc/oobe.sh
 COPY distributions/shared/systemd-mask.sh /tmp/systemd-mask.sh
 
-RUN chown root:root /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /usr/local/bin/wsl-share-projects.sh /usr/lib/wsl/tupynambalucas-development.ico /usr/lib/wsl/terminal-profile.json \
-    && chmod 0644 /etc/wsl.conf /etc/wsl-distribution.conf /usr/lib/wsl/tupynambalucas-development.ico /usr/lib/wsl/terminal-profile.json \
+RUN chown -R root:root /etc/skel/.zshrc /etc/skel/.config /etc/wsl.conf /etc/wsl-distribution.conf /etc/oobe.sh /usr/local/bin/wsl-share-projects.sh /usr/lib/wsl/tupynambalucas-development.ico /usr/lib/wsl/terminal-profile.json \
+    && chmod 0644 /etc/skel/.zshrc /etc/skel/.config/starship.toml /etc/wsl.conf /etc/wsl-distribution.conf /usr/lib/wsl/tupynambalucas-development.ico /usr/lib/wsl/terminal-profile.json \
     && chmod 0755 /etc/oobe.sh /usr/local/bin/wsl-share-projects.sh /tmp/systemd-mask.sh \
     && /tmp/systemd-mask.sh
 
