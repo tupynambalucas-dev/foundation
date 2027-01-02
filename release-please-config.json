@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "group-pull-request-title-pattern": "chore(release): release main",
-  "pull-request-title-pattern": "chore(release): release ${component} ${version}",
   "include-commit-authors": true,
   "component-no-space": true,
+  "sequential-calls": true,
+  "make-latest": false,
   "changelog-sections": [
     { "type": "feat", "section": "Features", "hidden": false },
     { "type": "fix", "section": "Bug Fixes", "hidden": false },
@@ -30,6 +30,7 @@
       "release-type": "go",
       "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
+      "make-latest": true,
       "skip-github-release": true
     },
     "environment": {
@@ -86,5 +87,11 @@
       "skip-github-release": true
     }
   },
-  "plugins": ["node-workspace"]
+  "plugins": [
+    {
+      "type": "node-workspace",
+      "always-link-local": false
+    },
+    "sentence-case"
+  ]
 }
