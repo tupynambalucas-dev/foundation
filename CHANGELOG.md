@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.1](https://github.com/tupynambalucas-dev/foundation/compare/foundation-v1.2.0...foundation-v1.2.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **ci:** Migrate release-please to client-id and auto-clear stale pending labels ([#114](https://github.com/tupynambalucas-dev/foundation/issues/114)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([518d8c3](https://github.com/tupynambalucas-dev/foundation/commit/518d8c3e0c6acb65b8d51ab8dc89a75d29cd1697))
+* **ci:** Remove duplicate permissions keys in release-please.yml ([#115](https://github.com/tupynambalucas-dev/foundation/issues/115)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([0bceb16](https://github.com/tupynambalucas-dev/foundation/commit/0bceb160e7a0b6f0079604264e136c77f35fb093))
+* **release:** Align release-please defaults, workspace plugin, and workflow permissions ([#118](https://github.com/tupynambalucas-dev/foundation/issues/118)) ([@tupynambalucas](https://github.com/tupynambalucas)) ([ce175bd](https://github.com/tupynambalucas-dev/foundation/commit/ce175bdfc1a3463de4c8c61e8b3087ccbf8fd289))
+
 ## [1.2.0](https://github.com/tupynambalucas-dev/foundation/compare/foundation-v1.1.0...foundation-v1.2.0) (2027-01-01)
 
 
