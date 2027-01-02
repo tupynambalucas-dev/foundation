@@ -16,10 +16,10 @@ packages:
   - 'identity/portal/*'
 
 catalog:
-  '@cloudflare/workers-types': '^5.20261225.1'
+  '@cloudflare/workers-types': '^5.20261227.1'
   '@types/node': ^26.6.12
   'typescript': ^7.1.2
-  'tsx': ^4.23.16
+  'tsx': ^4.23.18
   'rimraf': '^6.1.7'
   'lefthook': '^2.3.3'
   'turbo': 2.11.18
